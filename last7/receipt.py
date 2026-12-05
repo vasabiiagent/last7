@@ -48,9 +48,9 @@ def _window_delta(readings: list, name: str) -> dict:
     return out
 
 
-def collect(root: Path, m: Optional[dict], now: Optional[float] = None) -> dict:
+def collect(root: Path, m: Optional[dict], now: Optional[float] = None, *, for_html: bool = False) -> dict:
     now = time.time() if now is None else now
-    data = summarize(root, m, store.all_events(root), usage.samples(root), now)
+    data = summarize(root, m, store.all_events(root), usage.samples(root), now, for_html=for_html)
     try:
         valid, _ = checkpoint.list_all(root)
         data["available_checkpoints"] = len(valid)
@@ -59,7 +59,8 @@ def collect(root: Path, m: Optional[dict], now: Optional[float] = None) -> dict:
     return data
 
 
-def summarize(root: Path, m: Optional[dict], events: list, readings: list, now: float) -> dict:
+def summarize(root: Path, m: Optional[dict], events: list, readings: list, now: float,
+              *, for_html: bool = False) -> dict:
     start = m["started_t"] if m else 0
     end = m.get("finished_t", now) if m else now
     events = [e for e in events if start <= e["t"] <= end]
@@ -129,7 +130,7 @@ def summarize(root: Path, m: Optional[dict], events: list, readings: list, now: 
     if not tot["tool_calls"]:
         limits.append("No tool events recorded in this period.")
 
-    return {
+    result = {
         "schema": SCHEMA, "schema_version": SCHEMA_VERSION,
         "generator": {"name": "last7", "version": __version__},
         "generated_at": _iso(now),
@@ -156,6 +157,32 @@ def summarize(root: Path, m: Optional[dict], events: list, readings: list, now: 
         "recovery": ["Run `last7 resume` (newest checkpoint) and `git status`; LAST7 never restores code."],
         "limitations": limits,
     }
+    if for_html:
+        result["usage_at_capture"] = _usage_at_capture(readings, now)
+    return result
+
+
+def _usage_at_capture(readings: list, now: float) -> dict:
+    """Provide report freshness metadata without changing the receipt schema."""
+    out = {}
+    for key in ("five_hour", "seven_day"):
+        sample = next((r for r in reversed(readings) if (r.get(key) or {}).get("used_pct") is not None), None)
+        if sample:
+            window = sample[key]
+            reset = window.get("resets_at")
+            try:
+                reset_at = _iso(reset) if reset is not None else None
+            except (ValueError, OverflowError, OSError):
+                reset_at = None
+            out[key] = {"stale": usage.window_state(window, sample["t"], now) == "stale",
+                        "reset_at": reset_at}
+    context_samples = [r for r in readings if r.get("context_pct") is not None]
+    if context_samples:
+        peak = max(reversed(context_samples), key=lambda r: r["context_pct"])
+        out["context"] = {"at": _iso(peak["t"]), "stale": now - peak["t"] > usage.STALE_AFTER_S}
+    if readings:
+        out["latest"] = {"stale": now - readings[-1]["t"] > usage.STALE_AFTER_S}
+    return out
 
 
 def _fmt_dur(s: int) -> str:
@@ -283,30 +310,49 @@ def receipt_rows(d: dict, include_details: bool = False) -> list:
 
 def to_svg(d: dict, *, include_details: bool = False, demo: bool = False) -> str:
     """Render a static, self-contained receipt with no external references."""
-    rows = receipt_rows(d, include_details)
-    def safe(value):
-        return escape(sanitize(str(value)))
+    rows = receipt_rows(d)
+    mission_title = d["title"] if include_details else None
+    top = 178 if mission_title else 150
+    height = top + 276
     title = "DEMO DATA / Intelligence Receipt" if demo else "Intelligence Receipt"
-    height = 288 + 38 * len(rows)
+    badge = "DEMO DATA" if demo else "LOCAL EVIDENCE"
+
+    def safe(value: str) -> str:
+        # XML 1.0 excludes these code points even when escaped.
+        return escape(sanitize(value).replace("\ufffe", "").replace("\uffff", "")
+                      .encode("utf-8", "replace").decode())
+
     body = [
-        f'<rect width="640" height="{height}" rx="18" fill="#101010"/>',
-        '<text x="32" y="52" font-size="31" font-weight="700" fill="#FB923C">&lt; LAST7</text>',
-        f'<text x="32" y="88" font-size="23" fill="#fff">{title}</text>',
-        '<text x="32" y="114" font-size="14" fill="#A3A3A3">Make every token count.</text>',
-        '<rect x="32" y="136" width="576" height="1" fill="#525252"/>',
+        f'<rect width="720" height="{height}" rx="22" fill="#101216"/>',
+        '<rect x="28" y="27" width="48" height="38" rx="8" fill="#FB923C"/>',
+        '<text x="52" y="53" text-anchor="middle" font-family="monospace" '
+        'font-size="18" font-weight="800" fill="#1B1009">&lt;/7</text>',
+        '<text x="88" y="53" font-size="21" font-weight="800" letter-spacing="2" fill="#F6F4F1">LAST7</text>',
+        '<rect x="540" y="30" width="152" height="29" rx="6" fill="#2B211B" stroke="#58402F"/>',
+        f'<text x="616" y="49" text-anchor="middle" font-size="12" font-weight="750" '
+        f'letter-spacing="1.1" fill="#FFC397">{badge}</text>',
+        '<text x="28" y="106" font-size="34" font-weight="750" fill="#F6F4F1">Intelligence receipt</text>',
+        '<text x="30" y="129" font-size="14" fill="#B3B8C2">Make every token count.</text>',
     ]
-    for y, (label, value) in enumerate(rows, 1):
-        offset = 136 + 38 * y
-        body.append(f'<text x="32" y="{offset}" fill="#ddd">{safe(label)}</text>')
-        body.append(f'<text x="345" y="{offset}" fill="#fff">{safe(value[:27])}</text>')
-    for offset, line in enumerate((
-        "Metrics reflect locally retained records.",
-        "Duration comes from the latest session reading.",
-        "Cost is an estimate. Tokens saved are not measured.",
-        "github.com/vasabiiagent/last7",
-    )):
-        body.append(f'<text x="32" y="{height - 92 + offset * 22}" font-size="13" fill="#A3A3A3">{line}</text>')
+    if mission_title:
+        short = mission_title if len(mission_title) <= 68 else mission_title[:67] + "…"
+        body.append(f'<svg x="30" y="140" width="660" height="24">'
+                    f'<text y="17" font-size="15" fill="#FFC397">Mission · {safe(short)}</text></svg>')
+    for i, (label, value) in enumerate(rows):
+        x, y = 28 + (i % 3) * 224, top + (i // 3) * 100
+        body.extend([
+            f'<rect x="{x}" y="{y}" width="216" height="91" rx="10" fill="#191C22" stroke="#30353E"/>',
+            f'<text x="{x + 14}" y="{y + 27}" font-size="13" fill="#B3B8C2">{safe(label)}</text>',
+            f'<text x="{x + 14}" y="{y + 66}" font-size="24" font-weight="750" fill="#F6F4F1">{safe(value)}</text>',
+        ])
+    body.extend([
+        f'<rect x="28" y="{height - 65}" width="664" height="1" fill="#30353E"/>',
+        f'<text x="30" y="{height - 42}" font-size="13" fill="#B3B8C2">'
+        'Observed records · Estimated cost · Tokens saved: unmeasured</text>',
+        f'<text x="30" y="{height - 20}" font-size="12" font-family="monospace" fill="#FB923C">'
+        'github.com/vasabiiagent/last7</text>',
+    ])
     return ('<?xml version="1.0" encoding="UTF-8"?>\n'
-            f'<svg xmlns="http://www.w3.org/2000/svg" width="640" height="{height}" viewBox="0 0 640 {height}" '
-            'role="img" aria-label="LAST7 Intelligence Receipt" font-family="Menlo, Consolas, monospace">'
-            f'<title>LAST7 {title}</title>' + "".join(body) + "</svg>\n")
+            f'<svg xmlns="http://www.w3.org/2000/svg" width="720" height="{height}" viewBox="0 0 720 {height}" '
+            'role="img" aria-labelledby="receipt-title" font-family="system-ui,Segoe UI,sans-serif">'
+            f'<title id="receipt-title">LAST7 {title}</title>' + "".join(body) + "</svg>\n")

@@ -43,6 +43,7 @@ def build(cmd: str) -> argparse.ArgumentParser:
             p.add_argument("--checkpoint-at", type=float, metavar="PCT", help="smart-guard recovery threshold")
     elif cmd == "demo":
         p.add_argument("--svg", metavar="PATH", help="save the synthetic receipt as an SVG")
+        p.add_argument("--html", metavar="PATH", help="save the synthetic HTML report")
         p.add_argument("--force", action="store_true")
     elif cmd == "mission":
         p.add_argument("action", choices=["start", "status", "finish", "confirm", "verify"])
@@ -55,7 +56,8 @@ def build(cmd: str) -> argparse.ArgumentParser:
         p.add_argument("--run-tests", action="store_true", help="authorize running test objectives (no shell)")
         p.add_argument("--yes", action="store_true", help="skip the run confirmation prompt")
     elif cmd in ("report", "receipt"):
-        p.add_argument("--format", choices=["markdown", "json"], default="markdown")
+        p.add_argument("--format", choices=["markdown", "json"],
+                       help="select an explicit export format")
         p.add_argument("--all-events", action="store_true", help="ignore missions; summarize all stored events")
         detail = p.add_mutually_exclusive_group()
         detail.add_argument("--concise", dest="detailed", action="store_false")
@@ -173,14 +175,10 @@ def _live(a, root: Path) -> int:
         if watch:
             print("\x1b[?1049h", end="", flush=True)
         while True:
-            lines = dashboard.lines(dashboard.collect(root), plain=plain)
-            if plain:
-                print("\n".join(lines))
-                return EXIT_OK
-            first, *rest = ui.wrap(lines).splitlines()
-            frame = "\n".join([ui.paint(first, "brand"), *rest])
+            frame = dashboard.render(dashboard.collect(root), plain=plain)
             if frame != previous:
-                print(("\x1b[H" if watch else "") + frame + ("\x1b[J" if watch else ""), flush=True)
+                print(("\x1b[H" if watch else "") + frame + ("\x1b[J" if watch else "\n"),
+                      end="", flush=True)
                 previous = frame
             if not watch:
                 return EXIT_OK
@@ -277,13 +275,13 @@ def _mission(a, root: Path) -> int:
         return EXIT_WRITE
 
 
-def _data(a, root: Path) -> dict:
+def _data(a, root: Path, *, for_html: bool = False) -> dict:
     m = None
     if not a.all_events:
         m = mission.active(root) or mission.latest_finished(root)
         if m and not m.get("finished_at"):
             mission.evaluate(root, m)
-    return receipt.collect(root, m)
+    return receipt.collect(root, m, for_html=for_html)
 
 
 def _write_explicit(path_s: str, text: str, force: bool) -> int:
@@ -306,10 +304,10 @@ def _write_explicit(path_s: str, text: str, force: bool) -> int:
 
 def _report(a, root: Path, is_receipt: bool) -> int:
     if not is_receipt and (a.html or a.open):
-        if not a.html or not a.output or a.format != "markdown":
+        if not a.html or not a.output or a.format == "json":
             raise ValueError("--html requires --output PATH and cannot be combined with --format json")
         from . import html_report
-        rc = _write_explicit(a.output, html_report.render(_data(a, root), a.detailed), a.force)
+        rc = _write_explicit(a.output, html_report.render(_data(a, root, for_html=True), a.detailed), a.force)
         if not rc and a.open:
             import webbrowser
             if not webbrowser.open(Path(a.output).expanduser().resolve().as_uri()):
@@ -317,6 +315,9 @@ def _report(a, root: Path, is_receipt: bool) -> int:
                 return EXIT_WRITE
         return rc
     data = _data(a, root)
+    if not is_receipt and not a.format and not a.output and ui.terminal_enabled():
+        print(dashboard.render_report(data, a.detailed))
+        return EXIT_OK
     if is_receipt and not a.include_details:
         data = receipt.shareable(data)
     text = (receipt.to_json(data) if a.format == "json" else receipt.to_markdown(data, a.detailed, local_report=not is_receipt))
@@ -337,10 +338,17 @@ def main(cmd: str, argv: list) -> int:
         from . import bench
         return bench.run_cli(a)
     if cmd == "demo":
-        from . import demo
-        sections, svg = demo.run()
+        from . import demo, html_report
+        records = demo.fixture()
+        sections, svg = demo.run(records)
         print("\n\n".join(sections))
-        return _write_explicit(a.svg, svg, a.force) if a.svg else EXIT_OK
+        if a.svg:
+            rc = _write_explicit(a.svg, svg, a.force)
+            if rc:
+                return rc
+        if a.html:
+            return _write_explicit(a.html, html_report.render(records[0], True, demo=True), a.force)
+        return EXIT_OK
     root = _root(a.path)
     if root is None:
         return EXIT_BAD_PATH

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.1 - Presentation polish
+
+- Shared interactive renderer for the live dashboard, watch mode and synthetic demo, with ASCII panels, capacity meters and a compact layout for smaller terminals.
+- A terminal report dashboard and a responsive, offline HTML report with historical quota readings, detector advisories, objective verification and collapsible evidence.
+- Redesigned SVG receipt with privacy-safe defaults, plus refreshed first-run guidance and generated demo examples.
+
 ## 0.4.0 - Developer experience
 
 - Guided project-local setup with Smart Guard, Monitor Only and Continuity Only profiles. Setup previews configuration changes, preserves existing statuslines and checks the hook launcher from an isolated Python process.

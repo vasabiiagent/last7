@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>LAST7 Mission Report</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg:#0e1014; --panel:#171a20; --line:#30353e; --text:#f6f4f1;
+  --muted:#b3b8c2; --orange:#fb923c; --soft:#251d18; --green:#86e5b3;
+}
+* { box-sizing:border-box; }
+html { scroll-padding-top:1rem; }
+body {
+  margin:0; color:var(--text); background:var(--bg);
+  font: .9375rem/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  overflow-wrap:anywhere;
+}
+.shell { max-width:88rem; margin-inline:auto; padding-inline:clamp(1rem, 3.5vw, 3.5rem); }
+.top { background:#13151a; border-bottom:1px solid var(--line); }
+.top .shell { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.75rem 2rem; padding-block:1rem; }
+.brand { display:inline-flex; align-items:center; gap:.65rem; font-weight:800; letter-spacing:.09em; }
+.mark { padding:.34rem .45rem; border-radius:.45rem; background:var(--orange); color:#1b1009; font:800 1rem ui-monospace,monospace; }
+nav { display:flex; flex-wrap:wrap; gap:.45rem 1.35rem; }
+a { color:var(--muted); text-decoration:none; }
+a:hover, a:focus-visible { color:var(--orange); text-decoration:underline; }
+main { padding-block:1.55rem 2.5rem; }
+.hero {
+  display:flex; align-items:end; justify-content:space-between; flex-wrap:wrap; gap:1rem 2rem;
+  padding:clamp(1.1rem, 3vw, 2rem); margin-bottom:1.45rem;
+  background:linear-gradient(112deg,#211b19,#171a20 72%); border:1px solid #45372d;
+  border-top:2px solid var(--orange); border-radius:.8rem;
+}
+.hero p { margin:.3rem 0 0; }
+.kicker, .card h3 { font-weight:750; font-size:.72rem; text-transform:uppercase; letter-spacing:.1em; }
+.kicker { color:var(--orange); }
+h1 { margin:.25rem 0 0; font-size:clamp(1.9rem, 4vw, 3.25rem); letter-spacing:-.045em; line-height:1.08; }
+h2 { margin:0; font-size:1.13rem; letter-spacing:-.015em; }
+h3, p, figure { margin:0; }
+.meta, small, .muted, time { color:var(--muted); }
+small, .meta { font-size:.79rem; }
+.pill { display:inline-block; padding:.15rem .5rem; border:1px solid #5b4332; border-radius:.4rem; color:#ffc397; background:var(--soft); font-size:.72rem; font-weight:700; }
+.pill.stale { background:#4d2d18; color:#ffca9d; }
+.section-head { display:flex; align-items:baseline; flex-wrap:wrap; gap:.2rem .75rem; margin-bottom:.65rem; }
+.metrics, .analysis, .outcomes { display:grid; gap:.8rem; }
+.metrics { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.analysis { grid-template-columns:minmax(0, 1.45fr) minmax(0, 1fr); margin-top:1rem; }
+.outcomes { grid-template-columns:repeat(2,minmax(0,1fr)); margin-top:.8rem; }
+.card { min-width:0; padding:1rem; border:1px solid var(--line); border-radius:.7rem; background:var(--panel); }
+.card h3 { color:var(--muted); }
+.metric-head { display:flex; align-items:start; justify-content:space-between; flex-wrap:wrap; gap:.25rem; }
+.value { display:block; font-size:clamp(1.45rem, 2.6vw, 2.2rem); font-weight:760; line-height:1.25; letter-spacing:-.045em; font-variant-numeric:tabular-nums; margin:.4rem 0; }
+.value span { font-size:.8rem; color:var(--muted); letter-spacing:0; font-weight:500; }
+.bar { display:block; width:100%; height:.45rem; margin:.65rem 0; border-radius:1rem; overflow:hidden; }
+.track { fill:#353a43; } .fill { fill:var(--orange); }
+.dim-bar .fill { fill:#a68d79; }
+.card time { white-space:normal; }
+.stats { display:flex; flex-wrap:wrap; gap:.6rem 1.6rem; margin:.8rem 0 1rem; }
+.stat b { display:block; font-size:1.4rem; line-height:1.05; font-variant-numeric:tabular-nums; }
+.chart { display:grid; grid-template-columns:minmax(4rem, auto) minmax(0,1fr) auto; align-items:center; gap:.25rem .75rem; }
+.chart .bar { margin:0; }
+.chart figcaption { grid-column:1/-1; margin-bottom:.3rem; }
+.chart strong { text-align:right; font-variant-numeric:tabular-nums; }
+.advisories { display:grid; gap:.6rem; margin-top:.75rem; }
+.advisory { border:1px solid var(--line); border-left:3px solid var(--orange); border-radius:.45rem; padding:.55rem .65rem; background:#1d1c20; }
+.advisory p, .outcomes p { margin-top:.3rem; }
+.verified { color:var(--green); }
+details, .limits { margin-top:.8rem; }
+summary { cursor:pointer; font-weight:700; }
+details ul, .limits ul { padding-left:1.15rem; margin:.5rem 0 0; }
+details li + li, .limits li + li { margin-top:.25rem; }
+code { color:#ffc397; font-size:.85em; }
+footer { margin-top:1rem; color:var(--muted); font-size:.79rem; }
+@media (max-width:64rem) {
+  .metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width:44rem) {
+  .analysis, .outcomes { grid-template-columns:1fr; }
+  .top .shell { align-items:flex-start; }
+}
+@media (max-width:31rem) {
+  .metrics { grid-template-columns:1fr; }
+}
+@media print {
+  :root { color-scheme:light; --bg:#fff; --panel:#fff; --line:#aaa; --text:#151515; --muted:#404040; --orange:#9a3412; --soft:#fff7ed; --green:#17623d; }
+  .top,.advisory,.hero { background:#fff; } .pill,.pill.stale,code { color:#72310d; background:white; }
+  .mark { color:white; } .card { break-inside:avoid; }
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="shell">
+<div class="brand"><span class="mark" aria-hidden="true">/7</span> LAST7</div>
+<nav aria-label="Report sections"><a href="#usage">Usage</a><a href="#operations">Activity</a><a href="#advisories">Advisories</a><a href="#verification">Verification</a><a href="#recovery">Recovery</a><a href="#details">Details</a></nav>
+</div></header>
+<main class="shell">
+<header class="hero"><div><p class="kicker">DEMO DATA / SYNTHETIC FIXTURE / FINISHED MISSION</p><h1>Synthetic mission</h1>
+<p class="muted">Mission intelligence report</p></div>
+<div class="meta"><div>Generated <time datetime="2027-01-15T08:00:00Z">2027-01-15 08:00:00 UTC</time></div><div>Observed from <time datetime="2027-01-15T07:50:00Z">2027-01-15 07:50:00 UTC</time> · 10m 0s</div></div></header>
+<section id="usage"><div class="section-head"><h2>Recorded usage</h2>
+<p class="muted">Account quotas are historical snapshots. Staleness is assessed at report generation.</p></div>
+<div class="metrics"><article class="card"><div class="metric-head"><h3>5-hour capacity</h3><span class="pill">Historical</span></div><strong class="value">42% <span>used at capture</span></strong><svg class="bar" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect class="track" width="100" height="8"/><rect class="fill" width="42.0000" height="8"/></svg><small>Recorded <time datetime="2027-01-15T08:00:00Z">2027-01-15 08:00:00 UTC</time></small></article><article class="card"><div class="metric-head"><h3>Weekly capacity</h3><span class="pill">Historical</span></div><strong class="value">18% <span>used at capture</span></strong><svg class="bar" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect class="track" width="100" height="8"/><rect class="fill" width="18.0000" height="8"/></svg><small>Recorded <time datetime="2027-01-15T08:00:00Z">2027-01-15 08:00:00 UTC</time></small></article><article class="card"><div class="metric-head"><h3>Peak context utilization</h3></div><strong class="value">32%</strong><svg class="bar" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect class="track" width="100" height="8"/><rect class="fill" width="32.0000" height="8"/></svg><small>Recorded <time datetime="2027-01-15T08:00:00Z">2027-01-15 08:00:00 UTC</time></small></article><article class="card"><div class="metric-head"><h3>Estimated session cost</h3><span class="pill">Recorded change</span></div><strong class="value">$0.1800</strong><small>Change across comparable session readings. Latest cumulative estimate $0.2100.</small></article></div></section>
+<div class="analysis"><section class="card" id="operations"><h2>Observed activity</h2><div class="stats"><div class="stat"><b>6</b><small>Tool operations</small></div><div class="stat"><b>1</b><small>Confirmed failures</small></div><div class="stat"><b>0</b><small>Subagent starts</small></div></div><figure class="chart"><figcaption class="muted">Operations by type · share of tool operations</figcaption><span>Reads</span><svg class="bar" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect class="track" width="100" height="8"/><rect class="fill" width="83.3333" height="8"/></svg><strong>5</strong><span>Writes</span><svg class="bar" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect class="track" width="100" height="8"/><rect class="fill" width="0.0000" height="8"/></svg><strong>0</strong><span>Commands</span><svg class="bar" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect class="track" width="100" height="8"/><rect class="fill" width="16.6667" height="8"/></svg><strong>1</strong><span>Searches</span><svg class="bar" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect class="track" width="100" height="8"/><rect class="fill" width="0.0000" height="8"/></svg><strong>0</strong><span>Other</span><svg class="bar" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect class="track" width="100" height="8"/><rect class="fill" width="0.0000" height="8"/></svg><strong>0</strong></figure></section><section class="card" id="advisories"><h2>Detector advisories</h2><p class="muted">1 suspected patterns · 0 confirmed repeated failures</p><div class="advisories"><article class="advisory"><h3>repeated read · suspected</h3><p>same file read 5 times with no observed change (suspected waste)</p></article></div></section></div>
+<div class="outcomes"><section class="card" id="verification"><h2>Mission verification</h2><strong class="value verified">1/2 <span>verified</span></strong><svg class="bar" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect class="track" width="100" height="8"/><rect class="fill" width="50.0000" height="8"/></svg><p>0 automatic · 1 manual · 0 failed · 1 unverified</p></section><section class="card" id="recovery"><h2>Recovery status</h2><strong class="value">0 <span>project checkpoints</span></strong><p>Run <code>last7 checkpoint</code> to save a local recovery point.</p></section></div>
+<details class="card" id="details"><summary>Technical details</summary><ul><li>2 usage readings · First <time datetime="2027-01-15T07:51:40Z">2027-01-15 07:51:40 UTC</time> · Last <time datetime="2027-01-15T08:00:00Z">2027-01-15 08:00:00 UTC</time></li><li>5-hour · 42% to 42% · +0 percentage points · account-wide change between two readings; not attributed to this mission · Reset scheduled at capture for <time datetime="2027-01-15T10:00:00Z">2027-01-15 10:00:00 UTC</time></li><li>Weekly · 18% to 18% · +0 percentage points · account-wide change between two readings; not attributed to this mission · Reset scheduled at capture for <time datetime="2027-01-18T08:00:00Z">2027-01-18 08:00:00 UTC</time></li><li>4 extra repeated executions estimated by the detector.</li><li>Test objectives · 0 run · 0 passed · 0 failed · 0 not run</li><li>Objective #1 · manual · verified (manual)</li><li>Objective #2 · file · unverified (none)</li><li>Detector · repeated read · suspected · 5 observations</li></ul></details>
+<section class="card limits"><h2>Measurement limitations</h2><ul class="muted"><li>Tokens saved: not measured. No baseline exists for this mission.</li><li>Rate-limit percentages are account-wide; they are not attributed to this mission.</li><li>Context tokens/percentages describe the current context window, not cumulative usage.</li><li>Events exist only for sessions where LAST7 hooks were installed and enabled.</li></ul></section>
+<footer>LAST7 v0.4.1 · Make every token count.</footer>
+</main></body></html>

@@ -1,5 +1,6 @@
 """Project-local setup and removal using the existing Claude integration."""
 import json
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -68,14 +69,29 @@ def remove_integration(a, root: Path, confirm, *, continuity: bool = False) -> i
 
 
 def initialize(a, root: Path, confirm) -> int:
-    print(ui.banner(), end="")
-    print("Project  " + clean(str(root), 200))
-    print("LAST7 observes Claude Code locally, flags repeated work, and records verified "
-          "objectives. It also creates handoffs and checkpoints for your next session.")
+    interactive = ui.terminal_enabled()
+    width = max(1, shutil.get_terminal_size((80, 24)).columns - 1)
+    project_line = "Project  " + clean(str(root), 200)
+    if interactive:
+        print(ui.heading("Project setup", width) + "\n")
+        print(ui.wrap([project_line, "Configure local Claude Code observation for this project."], width))
+    else:
+        print(ui.banner(), end="")
+        print(project_line)
+        print("LAST7 observes Claude Code locally, flags repeated work, and records verified "
+              "objectives. It also creates handoffs and checkpoints for your next session.")
     print(ui.status("ok", f"Python {sys.version.split()[0]}"))
     claude_check()
-    for profile, description in PROFILES.items():
-        print(f"  {profile.upper().replace('-', ' ')}  {description}")
+    if interactive:
+        if a.profile is None and not a.yes:
+            print("\n" + ui.panel_grid([("Choose a profile", [
+                "smart-guard       Watch usage and see repeat advisories (default)",
+                "monitor-only      Watch usage silently",
+                "continuity-only   Save checkpoints and handoffs manually",
+            ])], width))
+    else:
+        for profile, description in PROFILES.items():
+            print(f"  {profile.upper().replace('-', ' ')}  {description}")
     profile = a.profile
     if profile is None and not a.yes and sys.stdin.isatty():
         profile = input("Profile [smart-guard]: ").strip().lower() or "smart-guard"
@@ -117,7 +133,11 @@ def initialize(a, root: Path, confirm) -> int:
         if config["state"] != "configured":
             print(ui.status("warn", config["state"]))
         print("In Claude Code, check /status and /hooks to verify settings loaded.")
-    print("Next: last7 live")
+    if interactive:
+        print("\n" + ui.panel_grid([("Next", ["last7 live     View the local dashboard",
+                                              "last7 report   Review recorded evidence"])], width))
+    else:
+        print("Next: last7 live")
     return 0
 
 

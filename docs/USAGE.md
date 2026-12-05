@@ -22,6 +22,7 @@ last7 live --watch              # refresh in a capable terminal; Ctrl+C to exit
 last7 live --plain              # one plain-text snapshot
 last7 report --concise
 last7 report --detailed
+last7 report --format markdown
 last7 report --format json --all-events
 last7 report --html --output report.html
 last7 report --html --output report.html --open --force
@@ -31,7 +32,8 @@ last7 receipt --svg receipt.svg
 
 Use `--include-details` to put local mission details in a receipt. Review reports before sharing because local reports can include mission titles and evidence. All exports stay local until you share them. Files require an explicit path, and existing regular files require `--force`.
 
-- Quota fields are account-wide and depend on the session type and Claude Code version. An absent reading is unknown. A reading over ten minutes old, or one past its window reset, appears stale in the dashboard.
+- On a supported terminal, `last7 report` displays a dashboard. Redirected output and `--output` default to Markdown. An explicit `--format` works in terminals and scripts.
+- Quota fields are account-wide and depend on the session type and Claude Code version. An absent reading is unknown. A reading over ten minutes old, or one past its window reset, appears stale. HTML reports label each quota reading as historical and assess its staleness as of report generation.
 - Context utilization describes a context window. Cost figures come from Claude Code's client-side estimate. A report's estimated cost change uses successive retained readings from the same session.
 - Dashboard counts cover locally retained records and can span multiple sessions. Repeated operations are detector findings, and suspected waste may be legitimate. Confirmed failures are observed failure events.
 - LAST7 has no baseline for tokens saved. Account-wide quota changes cannot be attributed to individual missions.
@@ -58,7 +60,7 @@ Checkpoints and handoff files transfer project state and developer notes. `last7
 
 ```sh
 last7 demo
-last7 demo --svg docs/examples/receipt.svg --force
+last7 demo --html docs/examples/report.html --svg docs/examples/receipt.svg --force
 ```
 
 Both commands use bundled synthetic fixtures. You can copy the dashboard text from stdout or capture it with your terminal recorder. The demo leaves project runtime data untouched. To verify a real Claude Code session, follow [the live verification protocol](BENCHMARK.md).

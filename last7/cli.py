@@ -25,8 +25,9 @@ def _context_args(p: argparse.ArgumentParser) -> None:
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="last7",
-        description=f"{TAGLINE} Generate LAST7.md, a handoff for the next AI coding agent.",
-        epilog="subcommands: checkpoint, checkpoints, resume, doctor, kit, init, live, report, receipt, demo, settings, uninstall, guard, mission, bench "
+        description=f"{TAGLINE} Start with last7 init, then last7 live and last7 report. "
+                    "Run last7 without a subcommand to generate a handoff.",
+        epilog="More commands: demo, receipt, checkpoint, checkpoints, resume, doctor, kit, settings, uninstall, guard, mission, bench "
                "(see `last7 <cmd> --help`)",
     )
     p.add_argument("--version", action="version", version=f"LAST7 v{__version__}")
