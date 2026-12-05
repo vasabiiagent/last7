@@ -20,7 +20,7 @@ class ScannerTests(TempDirCase):
         self.assertEqual(r["languages"]["Python"], 2)
         self.assertIn("pyproject.toml", r["configs"])
         self.assertEqual(r["todo_total"], 2)
-        self.assertIn(("src/app.py", 1, "TODO"), r["todos"])
+        self.assertIn(("src/app.py", 1, "TODO", "high"), r["todos"])
         self.assertTrue(any(s.startswith("src/ ") for s in r["structure"]))
 
     def test_todo_line_text_not_copied(self):

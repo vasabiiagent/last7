@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "last7"
-version = "0.1.0"
+version = "0.2.0"
 description = "New Agent. Same Mission. A local-first CLI for transferring context between AI coding agents."
 readme = "README.md"
 license = { text = "MIT" }

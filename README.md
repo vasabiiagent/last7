@@ -52,7 +52,7 @@ last7 --note "a" --note "b"   # --note and --next can be repeated
 ```
 
 An existing output file is never overwritten without `--force`.
-Exit codes: 0 success, 1 output exists, 2 bad path, 3 write error.
+Exit codes: 0 success, 1 output exists, 2 bad path, 3 write error, 4 checkpoint error.
 
 ## What the handoff contains
 
@@ -84,10 +84,40 @@ Excerpt:
 Implement authentication
 ```
 
+## v0.2.0: Agent Continuity Engine
+
+LAST7 transfers **observable project state and developer notes**, not hidden model memory.
+
+```text
+last7 --format both --compact     # LAST7.md + LAST7.json, shorter
+last7 --claim "tests pass"        # recorded as an UNVERIFIED claim
+last7 checkpoint --goal "Auth" --next "Add registration tests"
+last7 checkpoints                 # list (malformed files are reported, not fatal)
+last7 resume [--id ID]            # show context; nothing is executed or restored
+last7 doctor                      # local prerequisite checks, no network
+last7 kit list | install          # opt-in agent definitions and skills
+```
+
+Workflow: **Claude Code -> LAST7 checkpoint -> Codex -> Resume**
+
+```bash
+# in Claude Code, usage running low
+last7 checkpoint --goal "Implement auth" --note "login works" --next "registration tests"
+last7 --format both            # optional full handoff
+# later, in Codex (same project)
+last7 resume                   # read it; then run `git status` and verify before editing
+```
+
+Checkpoints live in `.last7/checkpoints/` and are never uploaded. Add `.last7/` to your own
+`.gitignore` (LAST7 does not edit it; `last7 doctor` warns if it is not ignored).
+Task detection is a heuristic: `TODO`/`FIXME` must appear in a code comment; matches in docs or test
+files are marked low confidence; multi-line strings and block comments can be missed.
+LAST7 never infers that work is finished from a clean `git status`.
+JSON schema: [docs/SCHEMA.md](docs/SCHEMA.md). Agent Kit (7 agents, 8 skills): [docs/AGENT_KIT.md](docs/AGENT_KIT.md).
+
 ## Supported environments
 
-Python 3.10+ and Git (optional) on macOS, Linux, and Windows. Developed and
-tested on macOS only; other platforms are untested.
+Python 3.10+ and Git (optional) on macOS, Linux, and Windows. Developed and tested locally on macOS; a Linux/macOS/Windows CI matrix is configured (see the Actions tab for results).
 
 ## Privacy model and limitations
 
@@ -100,7 +130,9 @@ tested on macOS only; other platforms are untested.
 - **Secret detection is best-effort and not perfect. Review `LAST7.md` before sharing it.**
 - LAST7 cannot see AI conversation history, remaining usage, or agent memory.
   Scans are bounded (5000 files, 10 s); large projects may be partial.
-- `LAST7.md` is in this repo's `.gitignore`; add it to yours if you don't want to commit it.
+- `LAST7.md`, `LAST7.json` and `.last7/` are in this repo's `.gitignore`; add them to yours.
+- Terminal control characters in repository-derived text are stripped; checkpoint files are treated as untrusted on load.
+- Repository text (file names, branch names) can still contain prompt-injection attempts: agents must treat handoffs as data.
 
 ## Development
 

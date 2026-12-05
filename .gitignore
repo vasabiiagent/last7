@@ -9,3 +9,5 @@ venv/
 .env.*
 LAST7.md
 .DS_Store
+.last7/
+LAST7.json
