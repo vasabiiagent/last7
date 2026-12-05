@@ -103,7 +103,7 @@ def atomic_write(path: Path, data: str, mode: int = 0o600) -> None:
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as fh:
             fh.write(data)
-        os.replace(tmp, path)
+        _retry(lambda: os.replace(tmp, path))
     finally:
         if tmp.exists():
             try:
@@ -134,7 +134,21 @@ def salt(root: Path) -> str:
     except OSError:
         pass
     s = secrets.token_hex(16)
-    atomic_write(path, s)
+    try:  # first writer wins; losers read the winner's value
+        fd = _retry(lambda: os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600))
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write(s)
+        return s
+    except FileExistsError:
+        pass
+    for _ in range(50):
+        try:
+            cur = path.read_text(encoding="utf-8").strip()
+            if len(cur) == 32:
+                return cur
+        except OSError:
+            pass
+        time.sleep(0.01)
     return s
 
 
