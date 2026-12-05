@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 from typing import Optional
 
-from . import TAGLINE, __version__, checkpoint, doctor, git, handoff, kit, scanner, ui
+from . import TAGLINE, __version__, checkpoint, cli3, doctor, git, handoff, kit, scanner, ui
 from .handoff import clean
 
 EXIT_OK, EXIT_EXISTS, EXIT_BAD_PATH, EXIT_WRITE, EXIT_CHECKPOINT = 0, 1, 2, 3, 4
@@ -25,8 +25,9 @@ def _context_args(p: argparse.ArgumentParser) -> None:
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="last7",
-        description=f"{TAGLINE} Generate LAST7.md, a handoff for the next AI coding agent.",
-        epilog="subcommands: checkpoint, checkpoints, resume, doctor, kit (see `last7 <cmd> --help`)",
+        description=f"{TAGLINE} Make every token count. Generate LAST7.md, a handoff for the next AI coding agent.",
+        epilog="subcommands: checkpoint, checkpoints, resume, doctor, kit, guard, live, mission, report, receipt, bench "
+               "(see `last7 <cmd> --help`)",
     )
     p.add_argument("--version", action="version", version=f"LAST7 v{__version__}")
     _context_args(p)
@@ -231,6 +232,8 @@ def _kit(args) -> int:
 
 def main(argv: Optional[list] = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
+    if argv and argv[0] in cli3.COMMANDS:
+        return cli3.main(argv[0], argv[1:])
     if argv and argv[0] in SUBCOMMANDS:
         cmd = argv[0]
         args = _sub_parser(cmd).parse_args(argv[1:])

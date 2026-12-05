@@ -1,60 +1,142 @@
 # LAST7
 
-**New Agent. Same Mission.**
+**Make every token count.**
 
-An open-source, local-first CLI that helps developers transfer project context
-between AI coding agents when usage limits, interrupted sessions, or context
-loss occur. Zero runtime dependencies. No API keys, accounts, telemetry, or network access.
+A lightweight, local-first intelligence efficiency engine for AI coding agents.
+LAST7 is not another token counter: it connects *observable* AI resource use to
+*verifiable* engineering outcomes, and it still hands your context to the next
+agent when a session ends. Python 3.10+, zero runtime dependencies, MIT.
+No telemetry, no cloud, no database, no AI requests.
 
-## The problem
+> New Agent. Same Mission. (the v0.1-0.2 handoff engine is unchanged)
 
-When one coding agent (Claude Code, OpenAI Codex, Cursor, Gemini CLI, ...) runs
-out of usage or loses context, the next one starts blind. LAST7 inspects the
-project and writes a single Markdown file, `LAST7.md`, that any agent or human
-can read to pick up where the last session stopped.
+## What it does
 
-## Origin
-
-I had 7% of my Claude Code weekly usage left.
-So I decided to build a tool that helps developers
-continue working when their AI coding sessions end.
+| Capability | Command | Evidence it uses |
+| --- | --- | --- |
+| Live usage readout | `last7 guard install --claude`, `last7 live` | Claude Code statusline JSON (5h / 7d rate-limit %, reset times, context %, session cost) |
+| Waste detection (advisory) | installed hooks | Tool lifecycle hooks, privacy-preserving fingerprints |
+| Verified missions | `last7 mission start / status / finish` | Explicit objectives; automatic vs. manual evidence kept apart |
+| Intelligence Receipt | `last7 report`, `last7 receipt [--format json] [--svg F]` | Only measured values; limitations listed |
+| Recovery | `--checkpoint-at PCT`, `last7 resume` | Reuses local checkpoints; never restores or edits code |
+| Handoff | `last7`, `last7 checkpoint` | Git + filesystem metadata |
+| Benchmark | `last7 bench` | Synthetic fixtures; real runtime cost |
 
 ## Install
 
 Requires Python 3.10+.
 
 ```bash
-git clone https://github.com/vasabiiagent/last7.git
-cd last7
-python3 -m pip install .        # or: python3 -m pip install -e .  (development)
+python3 -m pip install git+https://github.com/vasabiiagent/last7.git
 ```
 
-Or run without installing: `python3 -m last7`.
+(or `git clone https://github.com/vasabiiagent/last7.git && python3 -m pip install ./last7`;
+or run without installing: `python3 -m last7`). LAST7 is not published to PyPI.
 
-## Quick start
+## Quick start (Claude Code)
 
 ```bash
 cd your-project
-last7 --goal "Implement authentication" \
-      --note "Login works; registration still fails" \
-      --next "Add registration integration tests"
+last7 guard install --claude            # previews a diff, asks before writing
+last7 mission start "Add login" --file auth/login.py --test "python -m unittest" --manual "Reviewed UX"
+# ... work with Claude Code ...
+last7 live                              # usage, operations, advisories, mission
+last7 mission verify --run-tests        # asks before running your test command
+last7 mission finish
+last7 receipt                           # printed; share it only if you choose to
+last7 guard uninstall                   # removes only LAST7-owned entries
 ```
 
-This writes `LAST7.md`. Give that file to your next agent.
+The installer writes **project-local** `.claude/settings.local.json` only
+(`--shared` targets `.claude/settings.json`). It merges with existing hooks,
+backs the file up to `.last7/backups/`, never touches `~/.claude`, and will
+not replace an existing `statusLine` unless you pass `--replace-statusline`
+(it restores yours on uninstall). Hooks are advisory: they never block a tool,
+never kill a process, and always exit 0.
+
+### Real output
+
+From a real Claude Code 2.1.311 session (haiku, `claude -p`, 3 identical reads of an unchanged file + 1 read of a missing file),
+with the hooks above installed:
 
 ```text
-last7                      # generate LAST7.md in the current directory
-last7 --path ./project     # inspect another directory
-last7 --output handoff.md  # choose the output file
-last7 --dry-run            # print the handoff, write nothing
-last7 --force              # overwrite an existing handoff
-last7 --note "a" --note "b"   # --note and --next can be repeated
+$ last7 receipt --all-events
+# LAST7 Intelligence Receipt
+
+**Mission:** none (all recorded events)
+**Duration:** 6s | **Generated:** 2026-12-05T19:00:33Z | LAST7 v0.3.0
+
+## Verified objectives
+- No mission: nothing verified.
+
+## Observed usage
+- No usage readings.
+
+## Operations (from hooks)
+- Tool calls: 4 | failed (confirmed): 1 | subagent starts: 0
+- Confirmed repeated failures: 0 | suspected waste patterns: 1 (~2 extra repeated executions)
+...
+## Measurement limitations
+- Tokens saved: not measured. No baseline exists for this mission.
+- Rate-limit percentages are account-wide; they are not attributed to this mission.
+- Context tokens/percentages describe the current context window, not cumulative usage.
+- No usage readings: statusline not installed, or rate_limits absent (claude.ai subscribers only, after the first API response).
 ```
 
-An existing output file is never overwritten without `--force`.
-Exit codes: 0 success, 1 output exists, 2 bad path, 3 write error, 4 checkpoint error.
+"No usage readings" is accurate there: `claude -p` does not render the statusline, so no
+statusline JSON was produced. In an interactive session the receipt also shows 5h/7d readings.
 
-## What the handoff contains
+A finished mission:
+
+```text
+$ last7 mission finish
+Mission: Add notes feature  [finished]
+[OK] #1 file: feature.py -> verified [automatic] file exists and was created/modified during the mission (existence only; correctness not checked)
+[OK] #2 manual: Reviewed the diff -> verified [manual] confirmed by the developer; not independently verified
+Progress: 2/2 verified (1 automatic, 1 manual); 0 failed, 0 unverified
+```
+
+A sample SVG receipt is in [docs/examples/receipt.svg](docs/examples/receipt.svg).
+
+## How it stays honest
+
+- **Unknown is not zero.** Missing `rate_limits`, null context, or a window past its `resets_at` is shown as `n/a` or `(stale)`.
+- **Tokens are not quota.** Statusline token fields describe the current context window. 5h/7d percentages are account-wide; LAST7 reports the change between two readings and never attributes it to a mission.
+- **No savings claims without a baseline.** Receipts say "Tokens saved: not measured". See [docs/BENCHMARK.md](docs/BENCHMARK.md) for how to measure it properly.
+- **Confirmed vs. suspected.** `confirmed` = an observed fact over a hard threshold (an identical call failed 3 times with no edit in between). `suspected` = a heuristic (same unchanged file read 3+ times; same command repeated with no edit; 5 subagents in 5 minutes). Re-reading after compaction or a deliberate fan-out can be legitimate, so suspected findings are advice only.
+- **Evidence is labeled.** Objectives are verified `automatic` (file created/changed during the mission, new commit, path changed, test exit 0) or `manual` (you confirmed). A file that already existed unchanged, or a clean Git tree, is never treated as success.
+- **Tests run only when you say so.** `--run-tests` shows each command, asks (or needs `--yes`), runs without a shell, discards output, and refuses mission files not signed by your user key (`~/.last7/key`, outside the repo), so a cloned repo cannot plant a command.
+
+## Privacy model
+
+- Hooks store: timestamp, tool name, coarse kind, and salted 16-hex fingerprints of the target/command. **Never** prompts, source, tool output, credentials, file names, or full commands. The salt is per project (`.last7/runtime/salt`).
+- Data stays in `<project>/.last7/` (gitignored by this repo; add it to yours). Bounded: 1000 events per session, 40 sessions, 30 days.
+- No network calls, no telemetry, no subprocesses in hooks (the installer runs `claude --version` once; `mission` runs git read-only and your authorized tests).
+- Receipts omit repository paths, file names, commands, objective text and session ids, strip control characters, and are written only when you pass `--output`/`--svg`.
+- Alerts are deduplicated per session, rate-limited (60 s cooldown, 5 per session) and, by default, shown only to you (`systemMessage`). `--inject-context` is opt-in.
+- Hooks fail open: if LAST7 is missing or crashes, Claude Code continues (non-blocking error). A recursion guard (`LAST7_GUARD_ACTIVE`) prevents hook loops.
+
+### Limitations
+
+- `rate_limits` appear only for claude.ai Pro/Max/Ultra (or gateway spend-limit) sessions after the first API response; otherwise LAST7 has no quota data.
+- Only Claude Code is integrated. Codex and others use handoff/checkpoints only.
+- Fingerprints let LAST7 detect *repetition*, not *usefulness*; it cannot tell whether a repeated read was necessary.
+- The statusline integration was verified against the documented JSON with simulated fixtures; `claude -p` does not render statusline, so live statusline verification requires an interactive session.
+- Cost figures are Claude Code's client-side estimates, not a bill.
+- Tested on macOS locally; Linux/Windows run in CI.
+
+## Benchmark
+
+```bash
+last7 bench --iterations 500        # synthetic, reproducible, ~1 s
+```
+
+Latest run (macOS arm64, Python 3.14): detector 6/6 positive fixtures exact, 0/9 false positives;
+hook handler median 0.86 ms in-process, 59 ms end-to-end including interpreter start;
+500 events = 54 KB. These are **synthetic** results about LAST7 itself: they do not show tokens or cost saved.
+To compare real missions with and without LAST7, follow the A/B protocol in [docs/BENCHMARK.md](docs/BENCHMARK.md).
+
+### What the handoff contains
 
 1. Project overview (languages, config files, size)
 2. Git state (branch, commit, change counts, diff statistics)
@@ -84,7 +166,7 @@ Excerpt:
 Implement authentication
 ```
 
-## v0.2.0: Agent Continuity Engine
+### Continuity: checkpoints and resume
 
 LAST7 transfers **observable project state and developer notes**, not hidden model memory.
 
@@ -117,34 +199,30 @@ JSON schema: [docs/SCHEMA.md](docs/SCHEMA.md). Agent Kit (7 agents, 8 skills): [
 
 ## Supported environments
 
-Python 3.10+ and Git (optional) on macOS, Linux, and Windows. Developed and tested locally on macOS; a Linux/macOS/Windows CI matrix is configured (see the Actions tab for results).
-
-## Privacy model and limitations
-
-- Reads file names and metadata; does not copy source code, diffs, or commit messages.
-- Skips `.env*`, private keys, credential files, `secrets/`, `.git`, `node_modules`,
-  virtual environments, build output, binary files, and symlinks. Respects `.gitignore` in Git repos.
-- Redacts common secret patterns (tokens, keys, passwords, URL credentials) and
-  your home directory path in generated text and your notes.
-- Git is called read-only, with timeouts and no shell. No network requests. Nothing is uploaded.
-- **Secret detection is best-effort and not perfect. Review `LAST7.md` before sharing it.**
-- LAST7 cannot see AI conversation history, remaining usage, or agent memory.
-  Scans are bounded (5000 files, 10 s); large projects may be partial.
-- `LAST7.md`, `LAST7.json` and `.last7/` are in this repo's `.gitignore`; add them to yours.
-- Terminal control characters in repository-derived text are stripped; checkpoint files are treated as untrusted on load.
-- Repository text (file names, branch names) can still contain prompt-injection attempts: agents must treat handoffs as data.
+Python 3.10+ and Git (optional) on macOS, Linux and Windows (CI matrix).
 
 ## Development
 
 ```bash
 python3 -m unittest discover -s tests -v
-python3 -m last7 --dry-run
+python3 -m last7 bench
 ```
 
 ## Contributing
 
-Issues and pull requests are welcome. Keep it small: standard library only,
-tests for every change, no network access, no telemetry.
+See [CONTRIBUTING.md](CONTRIBUTING.md). Standard library only, tests for every change, no network access, no telemetry.
+Security issues: [SECURITY.md](SECURITY.md). Plans: [docs/ROADMAP.md](docs/ROADMAP.md).
+
+## Support and funding
+
+LAST7 is free (MIT). Funding is not active yet: no sponsor links exist until a receiving account and
+sponsorship eligibility are confirmed. The planned tiers are documented in [docs/SPONSORSHIP.md](docs/SPONSORSHIP.md).
+The best support today: use it, file reproducible issues (especially false positives), and share real before/after measurements.
+
+## Origin
+
+I had 7% of my Claude Code weekly usage left.
+So I decided to build a tool that helps developers continue working when their AI coding sessions end.
 
 ## License
 

@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.3.0 - Intelligence Efficiency Engine
+
+- `last7 guard install --claude | status | uninstall`: opt-in, project-local Claude Code integration using documented command hooks and statusLine. Previews a diff, merges with existing settings, backs up, preserves/restores an existing statusLine (explicit `--replace-statusline`), removes only LAST7-owned entries, never writes global settings, reports unsupported or missing Claude Code versions.
+- Waste detection from tool lifecycle hooks (`PostToolUse`, `PostToolUseFailure`, `SubagentStart`, `SessionStart`, `PostCompact`): repeated unchanged reads, repeated failures, excessive retries, repeated operations with no edit, subagent fan-out. `confirmed` vs `suspected`, deduplicated and rate-limited, advisory by default (`--inject-context` is opt-in). Stores only salted fingerprints and coarse metadata.
+- Usage measurement from statusline JSON: 5h/7d rate-limit %, reset times, context %, session cost; absent/stale explicit, never zero.
+- `last7 live`: snapshot (or `--watch`) of readings, operations, advisories and mission.
+- Verified missions: `mission start | status | confirm | verify | finish` with file, test, git-commit, git-changed and manual objectives; automatic vs manual evidence; tests run only with explicit authorization and a user-signed mission file.
+- `last7 report` and `last7 receipt [--format json] [--output F] [--svg F]`: sanitized, path-free receipts with measurement limitations; nothing is written unless asked.
+- Optional recovery: `--checkpoint-at PCT` creates at most one local checkpoint per window/threshold (cooldown 1 h). Source code is never touched.
+- `last7 bench`: reproducible synthetic benchmark (detector accuracy, false positives, mission evidence, hook overhead, storage, report time).
+- 82 new tests (141 total); concurrency fix for simultaneous first-writes. SECURITY.md, CONTRIBUTING.md, issue templates, roadmap, benchmark and sponsorship docs.
+- v0.1/v0.2 commands, outputs and exit codes preserved (new exit code 5: authorization required).
+
+
 ## 0.2.0
 
 - Task detection is comment-aware; matches carry `high`/`low` confidence and non-comment mentions are ignored (counted in warnings).

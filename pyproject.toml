@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "last7"
-version = "0.2.0"
-description = "New Agent. Same Mission. A local-first CLI for transferring context between AI coding agents."
+version = "0.3.0"
+description = "Make every token count. A local-first intelligence efficiency engine for AI coding agents: waste detection, verified missions, receipts, and agent handoff."
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"
 dependencies = []
-keywords = ["ai", "cli", "developer-tools", "agent-handoff"]
+keywords = ["ai", "cli", "developer-tools", "agent-handoff", "claude-code", "token-efficiency", "hooks", "observability"]
 
 [project.scripts]
 last7 = "last7.cli:main"

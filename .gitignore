@@ -11,3 +11,4 @@ LAST7.md
 .DS_Store
 .last7/
 LAST7.json
+.claude/settings.local.json
