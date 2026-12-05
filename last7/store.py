@@ -28,6 +28,49 @@ def sid_key(session_id: str) -> str:
     return hashlib.sha256(str(session_id).encode("utf-8", "replace")).hexdigest()[:16]
 
 
+def _retry(fn, tries: int = 20):
+    """Windows raises PermissionError for races POSIX tolerates (mkdir, open); retry briefly."""
+    for i in range(tries):
+        try:
+            return fn()
+        except PermissionError:
+            if i == tries - 1:
+                raise
+            time.sleep(0.005 * (i + 1))
+
+
+def append_line(path: Path, line: str) -> None:
+    """Append one line. POSIX O_APPEND is atomic; Windows is not, so guard it with a lock file."""
+    data = line.encode("utf-8")
+    lock = path.with_name(path.name + ".lock")
+    held = False
+    if os.name == "nt":
+        for i in range(400):
+            try:
+                os.close(os.open(lock, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600))
+                held = True
+                break
+            except OSError:
+                try:
+                    if time.time() - lock.stat().st_mtime > 5:
+                        lock.unlink()  # stale lock from a crashed writer
+                except OSError:
+                    pass
+                time.sleep(0.005)
+    try:
+        fd = _retry(lambda: os.open(path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600))
+        try:
+            os.write(fd, data)
+        finally:
+            os.close(fd)
+    finally:
+        if held:
+            try:
+                lock.unlink()
+            except OSError:
+                pass
+
+
 def _safe_dir(root: Path, *parts: str, create: bool = False) -> Path:
     cur = root.resolve()
     for part in (".last7", *parts):
@@ -35,7 +78,7 @@ def _safe_dir(root: Path, *parts: str, create: bool = False) -> Path:
         if cur.is_symlink():
             raise StoreError(f"refusing symlinked directory: {cur.name}")
         if create and not cur.exists():
-            cur.mkdir(mode=0o700, exist_ok=True)  # concurrent sessions may race here
+            _retry(lambda: cur.mkdir(mode=0o700, exist_ok=True))  # concurrent sessions may race here
         if cur.exists() and not cur.is_dir():
             raise StoreError(f"not a directory: {cur.name}")
     return cur
@@ -109,11 +152,7 @@ def append_event(root: Path, session_id: str, event: dict) -> None:
         raise StoreError("refusing symlinked event file")
     line = json.dumps(event, separators=(",", ":")) + "\n"
     new = not path.exists()
-    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
-    try:
-        os.write(fd, line.encode("utf-8"))
-    finally:
-        os.close(fd)
+    append_line(path, line)
     if new:
         _prune(d)
     elif path.stat().st_size > COMPACT_BYTES:

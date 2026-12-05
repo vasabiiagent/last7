@@ -85,11 +85,7 @@ def record(root: Path, m: dict) -> bool:
         if same and m["t"] - last["t"] < MIN_SAMPLE_GAP_S:
             return False
     line = json.dumps(m, separators=(",", ":")) + "\n"
-    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
-    try:
-        os.write(fd, line.encode("utf-8"))
-    finally:
-        os.close(fd)
+    store.append_line(path, line)
     if path.stat().st_size > store.COMPACT_BYTES:
         keep = store.read_events(path)[-300:]
         store.atomic_write(path, "".join(json.dumps(e, separators=(",", ":")) + "\n" for e in keep))
