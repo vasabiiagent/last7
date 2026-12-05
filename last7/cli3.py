@@ -1,16 +1,16 @@
-"""v0.3 commands: guard, live, mission, report, receipt, bench."""
+"""Project setup, Guard, dashboards, missions and reports."""
 import argparse
 import json
-import os
+import math
 import sys
 import time
 from pathlib import Path
 
-from . import guard, mission, receipt, store, ui, usage, waste
+from . import dashboard, guard, mission, receipt, setup, store, ui
 from .handoff import clean
 
 EXIT_OK, EXIT_BAD_PATH, EXIT_WRITE, EXIT_AUTH, EXIT_EXISTS = 0, 2, 3, 5, 1
-COMMANDS = {"guard", "live", "mission", "report", "receipt", "bench"}
+COMMANDS = {"guard", "live", "mission", "report", "receipt", "bench", "init", "settings", "uninstall", "demo"}
 
 
 def build(cmd: str) -> argparse.ArgumentParser:
@@ -25,6 +25,7 @@ def build(cmd: str) -> argparse.ArgumentParser:
                        help="approve replacing an existing statusLine (this project only)")
         p.add_argument("--checkpoint-at", type=float, metavar="PCT",
                        help="create one local checkpoint when measured usage reaches PCT percent")
+        p.add_argument("--observe-only", action="store_true", help=argparse.SUPPRESS)
         p.add_argument("--inject-context", action="store_true",
                        help="also add each (deduplicated) alert to the model's context; default: user-visible only")
         p.add_argument("--yes", action="store_true", help="apply without the confirmation prompt")
@@ -33,6 +34,16 @@ def build(cmd: str) -> argparse.ArgumentParser:
     elif cmd == "live":
         p.add_argument("--watch", action="store_true", help="refresh until interrupted")
         p.add_argument("--interval", type=float, default=2.0)
+        p.add_argument("--plain", action="store_true", help="print a single plain-text snapshot")
+    elif cmd in ("init", "uninstall"):
+        p.add_argument("--yes", action="store_true", help="approve changes without a terminal prompt")
+        p.add_argument("--dry-run", action="store_true", help="preview changes without writing")
+        if cmd == "init":
+            p.add_argument("--profile", choices=setup.PROFILES)
+            p.add_argument("--checkpoint-at", type=float, metavar="PCT", help="smart-guard recovery threshold")
+    elif cmd == "demo":
+        p.add_argument("--svg", metavar="PATH", help="save the synthetic receipt as an SVG")
+        p.add_argument("--force", action="store_true")
     elif cmd == "mission":
         p.add_argument("action", choices=["start", "status", "finish", "confirm", "verify"])
         p.add_argument("arg", nargs="?", help="start: mission title; confirm: objective number")
@@ -46,10 +57,18 @@ def build(cmd: str) -> argparse.ArgumentParser:
     elif cmd in ("report", "receipt"):
         p.add_argument("--format", choices=["markdown", "json"], default="markdown")
         p.add_argument("--all-events", action="store_true", help="ignore missions; summarize all stored events")
-        if cmd == "receipt":
-            p.add_argument("--output", help="write the receipt to this file (explicit action; nothing is auto-shared)")
+        detail = p.add_mutually_exclusive_group()
+        detail.add_argument("--concise", dest="detailed", action="store_false")
+        detail.add_argument("--detailed", dest="detailed", action="store_true")
+        p.set_defaults(detailed=cmd == "report")
+        p.add_argument("--output", help="write to an explicit file path")
+        p.add_argument("--force", action="store_true", help="overwrite an existing regular file")
+        if cmd == "report":
+            p.add_argument("--html", action="store_true", help="render self-contained HTML (requires --output)")
+            p.add_argument("--open", action="store_true", help="open the saved HTML in the default browser")
+        else:
+            p.add_argument("--include-details", action="store_true", help="include local mission details")
             p.add_argument("--svg", help="write a self-contained SVG receipt to this file")
-            p.add_argument("--force", action="store_true")
     elif cmd == "bench":
         p.add_argument("--iterations", type=int, default=200)
         p.add_argument("--json", action="store_true")
@@ -82,7 +101,7 @@ def _confirm(prompt: str) -> bool:
 
 def _guard(a, root: Path) -> int:
     if a.action == "hook":
-        out = guard.handle_hook(_read_stdin(), inject=a.inject_context)
+        out = guard.handle_hook(_read_stdin(), inject=a.inject_context, observe_only=a.observe_only)
         if out:
             print(out)
         return 0
@@ -110,7 +129,6 @@ def _guard(a, root: Path) -> int:
         return EXIT_WRITE
     rel = plan["path"].relative_to(root).as_posix()
     print(ui.banner())
-    exe, ver = guard.claude_version()
     for lvl, msg in guard.status(root)[:1]:
         print(ui.status(lvl, msg))
     for lvl, msg in plan["notes"]:
@@ -146,50 +164,32 @@ def sanitize_line(text: str) -> str:
 
 
 def _live(a, root: Path) -> int:
-    def frame() -> list:
-        now = time.time()
-        L = [ui.banner()]
-        s = usage.latest(root)
-        if s is None:
-            L.append("Usage:   no readings (statusline not installed, or rate_limits absent).")
-        else:
-            age = int(now - s["t"])
-            L.append(f"Usage:   {usage.statusline_text(s, now)[6:]}  (measured {age}s ago"
-                     + (", STALE)" if age > usage.STALE_AFTER_S else ")"))
-            L.append("         5h/7d are account-wide; context/cost belong to the measured session.")
-        ev = store.all_events(root)
-        by = {}
-        for e in ev:
-            by.setdefault(e["sid"], []).append(e)
-        fs = [f for evs in by.values() for f in waste.analyze(evs)]
-        t = waste.totals(ev)
-        L.append(f"Ops:     {t['tool_calls']} tool calls, {t['failed_calls']} failed, "
-                 f"{t['subagent_starts']} subagent starts ({len(by)} session(s) recorded)")
-        for f in fs[:5]:
-            L.append(f"  - {f['level']}: {waste.describe(f)}")
-        try:
-            m = mission.active(root)
-        except mission.MissionError:
-            m = None
-        if m:
-            mission.evaluate(root, m)
-            pr = mission.progress(m)
-            L.append(f"Mission: {m['title']} - " + (f"{pr['verified']}/{pr['total']} objectives verified"
-                                                     if pr["total"] else "no objectives defined"))
-        else:
-            L.append("Mission: none (start one: last7 mission start \"title\" --file ...)")
-        return L
+    if not math.isfinite(a.interval) or a.interval <= 0:
+        raise ValueError("--interval must be a positive number")
+    plain = a.plain or not ui.terminal_enabled()
+    watch = a.watch and not plain
+    previous = None
     try:
+        if watch:
+            print("\x1b[?1049h", end="", flush=True)
         while True:
-            lines = frame()
-            if a.watch and sys.stdout.isatty():
-                print("\x1b[2J\x1b[H", end="")
-            print("\n".join(lines))
-            if not a.watch:
-                return 0
+            lines = dashboard.lines(dashboard.collect(root), plain=plain)
+            if plain:
+                print("\n".join(lines))
+                return EXIT_OK
+            first, *rest = ui.wrap(lines).splitlines()
+            frame = "\n".join([ui.paint(first, "brand"), *rest])
+            if frame != previous:
+                print(("\x1b[H" if watch else "") + frame + ("\x1b[J" if watch else ""), flush=True)
+                previous = frame
+            if not watch:
+                return EXIT_OK
             time.sleep(max(0.5, a.interval))
     except KeyboardInterrupt:
-        return 0
+        return EXIT_OK
+    finally:
+        if watch:
+            print("\x1b[?1049l", end="", flush=True)
 
 
 def _print_mission(m: dict, root: Path) -> None:
@@ -288,14 +288,16 @@ def _data(a, root: Path) -> dict:
 
 def _write_explicit(path_s: str, text: str, force: bool) -> int:
     p = Path(path_s).expanduser()
-    if p.is_symlink() or (p.exists() and not force):
-        print(f"error: {p} exists (or is a symlink). Use --force to overwrite a regular file.", file=sys.stderr)
-        return EXIT_EXISTS
-    if p.is_symlink():
-        return EXIT_EXISTS
     try:
-        p.write_text(text, encoding="utf-8")
-    except OSError as exc:
+        if force and p.exists() and p.is_file() and not p.is_symlink():
+            store.atomic_write(p, text)
+        else:
+            with p.open("x", encoding="utf-8") as file:
+                file.write(text)
+    except FileExistsError:
+        print(f"error: {p} exists. --force only overwrites regular files.", file=sys.stderr)
+        return EXIT_EXISTS
+    except (OSError, store.StoreError) as exc:
         print(f"error: could not write {p}: {clean(str(exc), 150)}", file=sys.stderr)
         return EXIT_WRITE
     print(f"Wrote {p}. Review before sharing; LAST7 never uploads anything.", file=sys.stderr)
@@ -303,17 +305,30 @@ def _write_explicit(path_s: str, text: str, force: bool) -> int:
 
 
 def _report(a, root: Path, is_receipt: bool) -> int:
-    d = _data(a, root)
-    text = receipt.to_json(d) if a.format == "json" else receipt.to_markdown(d, detailed=not is_receipt)
-    if is_receipt and (a.output or a.svg):
-        rc = 0
-        if a.output:
-            rc = _write_explicit(a.output, text, a.force)
-        if a.svg and not rc:
-            rc = _write_explicit(a.svg, receipt.to_svg(d), a.force)
+    if not is_receipt and (a.html or a.open):
+        if not a.html or not a.output or a.format != "markdown":
+            raise ValueError("--html requires --output PATH and cannot be combined with --format json")
+        from . import html_report
+        rc = _write_explicit(a.output, html_report.render(_data(a, root), a.detailed), a.force)
+        if not rc and a.open:
+            import webbrowser
+            if not webbrowser.open(Path(a.output).expanduser().resolve().as_uri()):
+                print("Report saved. Could not launch the default browser.", file=sys.stderr)
+                return EXIT_WRITE
         return rc
-    print(text, end="")
-    return 0
+    data = _data(a, root)
+    if is_receipt and not a.include_details:
+        data = receipt.shareable(data)
+    text = (receipt.to_json(data) if a.format == "json" else receipt.to_markdown(data, a.detailed, local_report=not is_receipt))
+    if a.output:
+        rc = _write_explicit(a.output, text, a.force)
+        if rc:
+            return rc
+    if is_receipt and a.svg:
+        return _write_explicit(a.svg, receipt.to_svg(data, include_details=a.include_details), a.force)
+    if not a.output:
+        print(text, end="")
+    return EXIT_OK
 
 
 def main(cmd: str, argv: list) -> int:
@@ -321,10 +336,21 @@ def main(cmd: str, argv: list) -> int:
     if cmd == "bench":
         from . import bench
         return bench.run_cli(a)
+    if cmd == "demo":
+        from . import demo
+        sections, svg = demo.run()
+        print("\n\n".join(sections))
+        return _write_explicit(a.svg, svg, a.force) if a.svg else EXIT_OK
     root = _root(a.path)
     if root is None:
         return EXIT_BAD_PATH
     try:
+        if cmd == "init":
+            return setup.initialize(a, setup.project(root), _confirm)
+        if cmd == "settings":
+            return setup.settings(setup.project(root))
+        if cmd == "uninstall":
+            return setup.remove_integration(a, setup.project(root), _confirm)
         if cmd == "guard":
             return _guard(a, root)
         if cmd == "live":
@@ -332,6 +358,8 @@ def main(cmd: str, argv: list) -> int:
         if cmd == "mission":
             return _mission(a, root)
         return _report(a, root, cmd == "receipt")
-    except (store.StoreError, mission.MissionError) as exc:
+    except KeyboardInterrupt:
+        return 130
+    except (store.StoreError, mission.MissionError, OSError, ValueError, EOFError) as exc:
         print(f"error: {clean(str(exc), 200)}", file=sys.stderr)
         return EXIT_WRITE

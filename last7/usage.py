@@ -62,6 +62,7 @@ def parse_statusline(payload: object, now: Optional[float] = None) -> Optional[d
         "context_tokens": _num(cw.get("total_input_tokens"), 0),
         "context_size": _num(cw.get("context_window_size"), 0),
         "cost_usd": _num(cost.get("total_cost_usd"), 0),
+        "session_duration_ms": _num(cost.get("total_duration_ms"), 0),
     }
 
 

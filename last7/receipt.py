@@ -7,12 +7,13 @@ user passes an explicit output path.
 """
 import json
 import time
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
 from xml.sax.saxutils import escape
 
-from . import __version__, mission as mission_mod, store, usage, waste
+from . import __version__, checkpoint, mission as mission_mod, store, usage, waste
 from .handoff import clean
 from .privacy import sanitize
 
@@ -49,16 +50,28 @@ def _window_delta(readings: list, name: str) -> dict:
 
 def collect(root: Path, m: Optional[dict], now: Optional[float] = None) -> dict:
     now = time.time() if now is None else now
+    data = summarize(root, m, store.all_events(root), usage.samples(root), now)
+    try:
+        valid, _ = checkpoint.list_all(root)
+        data["available_checkpoints"] = len(valid)
+    except checkpoint.CheckpointError:
+        data["available_checkpoints"] = None
+    return data
+
+
+def summarize(root: Path, m: Optional[dict], events: list, readings: list, now: float) -> dict:
     start = m["started_t"] if m else 0
     end = m.get("finished_t", now) if m else now
-    events = [e for e in store.all_events(root) if start <= e["t"] <= end]
+    events = [e for e in events if start <= e["t"] <= end]
     by_sid = {}
     for e in events:
         by_sid.setdefault(e["sid"], []).append(e)
     findings = [f for evs in by_sid.values() for f in waste.analyze(evs)]
     tot = waste.totals(events)
+    by_kind = Counter(e.get("kind") for e in events if e["ev"] in ("tool", "fail"))
+    kinds = ("read", "write", "exec", "search")
 
-    readings = [s for s in usage.samples(root) if start <= s["t"] <= end]
+    readings = [s for s in readings if start <= s["t"] <= end]
     for snap in ((m or {}).get("usage_start"), (m or {}).get("usage_end")):
         if snap and snap.get("fresh") and not any(r["t"] == snap["t"] for r in readings):
             readings.append(snap)
@@ -82,6 +95,8 @@ def collect(root: Path, m: Optional[dict], now: Optional[float] = None) -> dict:
         "seven_day": _window_delta(readings, "seven_day"),
         "context_peak_pct": max(ctx) if ctx else None,
         "session_cost_usd_observed": cost, "session_cost_note": cost_note,
+        "latest_session_duration_ms": readings[-1].get("session_duration_ms") if readings else None,
+        "latest_session_cost_usd_estimate": readings[-1].get("cost_usd") if readings else None,
     }
 
     objs, prog, tests = [], None, {"run": 0, "passed": 0, "failed": 0, "not_run": 0}
@@ -125,7 +140,12 @@ def collect(root: Path, m: Optional[dict], now: Optional[float] = None) -> dict:
         "duration_s": int((end - start) if m else (events[-1]["t"] - events[0]["t"] if events else 0)),
         "usage": usage_block,
         "operations": {**tot,
+                       "by_kind": {**{k: by_kind[k] for k in kinds},
+                                   "other": sum(n for k, n in by_kind.items() if k not in kinds)},
                        "confirmed_repeated_failures": sum(1 for f in findings if f["level"] == "confirmed"),
+                       "suspected_repeat_patterns": sum(
+                           f["level"] == "suspected" and f["kind"] in ("repeated_read", "repeated_operation")
+                           for f in findings),
                        "suspected_waste_patterns": sum(1 for f in findings if f["level"] == "suspected"),
                        "excess_repeated_executions": waste.excess_repeats(findings),
                        "findings": [{"kind": f["kind"], "level": f["level"], "count": f["count"]}
@@ -152,48 +172,76 @@ def _pct_line(label: str, w: dict) -> str:
     return f"- {label}: {w['first_pct']:.0f}% -> {w['last_pct']:.0f}% ({w['delta_pct']:+g} pts, account-wide)"
 
 
-def to_markdown(d: dict, detailed: bool = False) -> str:
+def to_markdown(d: dict, detailed: bool = False, *, local_report: bool = False) -> str:
     u, o = d["usage"], d["operations"]
     prog = d["objectives"]["progress"]
-    L = [f"# LAST7 Intelligence Receipt{' (local report)' if detailed else ''}", ""]
-    L.append(f"**Mission:** {d['title'] or 'none (all recorded events)'}"
+    L = ["# " + ("LAST7 Mission Report" if local_report else "LAST7 Intelligence Receipt"), ""]
+    L += ["## Executive summary", ""]
+    title = d["title"] or ("mission title withheld" if d["scope"] == "mission" else "none (all recorded events)")
+    L.append(f"**Mission:** {title}"
              + (f" [{d['status']}]" if d["status"] else ""))
-    L.append(f"**Duration:** {_fmt_dur(d['duration_s'])} | **Generated:** {d['generated_at']} | LAST7 v{__version__}")
-    L += ["", "## Verified objectives"]
+    duration = _fmt_dur(d["duration_s"]) if d["started_at"] else "unknown"
+    if d["scope"] != "mission" and not d["duration_s"]:
+        duration = "unknown"
+    L.append(f"**Observed duration:** {duration} | **Generated:** {d['generated_at']} | LAST7 v{__version__}")
+    outcomes = ["", "## Verified mission outcomes"]
     if prog is None:
-        L.append("- No mission: nothing verified.")
+        outcomes.append("- No mission: nothing verified.")
     elif not prog["total"]:
-        L.append("- No objectives defined: progress not calculable.")
+        outcomes.append("- No objectives defined: progress not calculable.")
     else:
-        L.append(f"- **{prog['verified']}/{prog['total']} verified** ({prog['automatic']} automatic evidence, "
+        outcomes.append(f"- **{prog['verified']}/{prog['total']} verified** ({prog['automatic']} automatic evidence, "
                  f"{prog['manual']} manual confirmation); {prog['failed']} failed, {prog['unverified']} unverified")
         for it in d["objectives"]["items"]:
-            L.append(f"  - #{it['n']} {it['type']}: {it['status']} ({it['evidence']})"
+            outcomes.append(f"  - #{it['n']} {it['type']}: {it['status']} ({it['evidence']})"
                      + (f" - {it['detail']}" if detailed and it["detail"] else ""))
     if d["tests"] and (d["tests"]["run"] or d["tests"]["not_run"]):
         t = d["tests"]
-        L.append(f"- Test evidence: {t['run']} run ({t['passed']} passed, {t['failed']} failed), {t['not_run']} not run")
-    L += ["", "## Observed usage"]
+        outcomes.append(f"- Test evidence: {t['run']} run ({t['passed']} passed, {t['failed']} failed), {t['not_run']} not run")
+    L += ["", "## Observed AI resource usage"]
     if not u["readings"]:
         L.append("- No usage readings.")
     else:
         L.append(f"- {u['readings']} reading(s), {u['first_reading_at']} to {u['last_reading_at']}")
         L += [_pct_line("5-hour window", u["five_hour"]), _pct_line("7-day window", u["seven_day"])]
-        if u["context_peak_pct"] is not None:
-            L.append(f"- Peak context utilization: {u['context_peak_pct']:.0f}%")
+        peak = u["context_peak_pct"]
+        L.append("- Peak context utilization: " + ("unknown" if peak is None else f"{peak:.0f}%"))
         if u["session_cost_usd_observed"] is not None:
-            L.append(f"- Session cost change (client-side estimate, not a bill): ~${u['session_cost_usd_observed']:.2f}")
-    L += ["", "## Operations (from hooks)",
-          f"- Tool calls: {o['tool_calls']} | failed (confirmed): {o['failed_calls']} | subagent starts: {o['subagent_starts']}",
+            L.append(f"- Estimated session cost change: ~${u['session_cost_usd_observed']:.4f}")
+        else:
+            estimate = u["latest_session_cost_usd_estimate"]
+            L.append("- Estimated session cost change: unknown")
+            if estimate is not None:
+                L.append(f"- Latest session estimate (cumulative): ~${estimate:.4f}")
+    L += ["", "## Operation breakdown",
+          f"- Tool calls: {o['tool_calls']} | failed (confirmed): {o['failed_calls']} | "
+          f"subagent starts: {o['subagent_starts']}"]
+    if detailed:
+        labels = {"read": "reads", "write": "writes", "exec": "command", "search": "searches", "other": "other"}
+        L.append("- " + ", ".join(f"{labels[k]}: {n}" for k, n in o["by_kind"].items()))
+    L += ["", "## Waste detection findings",
           f"- Confirmed repeated failures: {o['confirmed_repeated_failures']} | "
           f"suspected waste patterns: {o['suspected_waste_patterns']} "
           f"(~{o['excess_repeated_executions']} extra repeated executions)"]
     if detailed:
         for f in o["findings"]:
-            L.append(f"  - {f['level']}: {f['kind']} x{f['count']}")
-    L += ["", "## Recovery"]
-    L += [f"- Checkpoint: {c}" for c in d["checkpoints"]] or ["- No checkpoints created during this mission."]
-    L += [f"- {r}" for r in d["recovery"]]
+            L.append(f"  - {f['level']}: {f['kind'].replace('_', ' ')} ({f['count']} observations)")
+    L += outcomes
+    L += ["", "## Recovery status"]
+    if "available_checkpoints" in d:
+        count = d["available_checkpoints"]
+        L.append(f"- Project checkpoints available: {'unknown' if count is None else count}")
+    if detailed:
+        L += [f"- Checkpoint: {c}" for c in d["checkpoints"]]
+    L += ["", "## Suggested next steps"]
+    if o["suspected_waste_patterns"]:
+        L.append("- Review recurring operations before changing your workflow.")
+    if not u["readings"]:
+        L.append("- Run `last7 settings` to check whether usage collection is configured.")
+    if d.get("available_checkpoints"):
+        L += [f"- {r}" for r in d["recovery"]]
+    else:
+        L.append("- Create a local recovery point with `last7 checkpoint`.")
     L += ["", "## Measurement limitations"] + [f"- {x}" for x in d["limitations"]]
     return "\n".join(L) + "\n"
 
@@ -202,37 +250,63 @@ def to_json(d: dict) -> str:
     return json.dumps(d, indent=2, ensure_ascii=False) + "\n"
 
 
-def to_svg(d: dict) -> str:
-    """Self-contained SVG: static text only, every value escaped, no scripts or external refs."""
+def shareable(d: dict) -> dict:
+    """Keep the existing receipt schema while removing project-identifying fields."""
+    return {**d, "title": None, "checkpoints": [],
+            "objectives": {**d["objectives"], "items": [
+                {**item, "detail": ""} for item in d["objectives"]["items"]
+            ]}}
+
+
+def receipt_rows(d: dict, include_details: bool = False) -> list:
     prog = d["objectives"]["progress"]
     u, o = d["usage"], d["operations"]
-    def pct(w):
-        return "n/a" if not w["available"] else f"{w['first_pct']:.0f}% to {w['last_pct']:.0f}%"
+    cost = u["session_cost_usd_observed"]
+    duration = u.get("latest_session_duration_ms")
+    cost_label = "Estimated cost change"
+    if cost is None and u["latest_session_cost_usd_estimate"] is not None:
+        cost = u["latest_session_cost_usd_estimate"]
+        cost_label = "Latest session estimate"
     rows = [
-        ("Mission", d["title"] or "none"),
-        ("Duration", _fmt_dur(d["duration_s"])),
-        ("Objectives verified", "n/a" if not prog or not prog["total"]
-         else f"{prog['verified']}/{prog['total']} ({prog['automatic']} auto, {prog['manual']} manual)"),
-        ("5h window (account-wide)", pct(u["five_hour"])),
-        ("7d window (account-wide)", pct(u["seven_day"])),
-        ("Failed calls (confirmed)", str(o["failed_calls"])),
-        ("Suspected waste patterns", str(o["suspected_waste_patterns"])),
-        ("Tokens saved", "not measured (no baseline)"),
+        ("Session duration (latest)", _fmt_dur(duration / 1000) if duration is not None else "Unknown"),
+        ("Observed tool operations", str(o["tool_calls"]) if o["tool_calls"] else "None recorded"),
+        ("Confirmed failed operations", str(o["failed_calls"]) if o["tool_calls"] else "Unknown"),
+        ("Suspected repeat patterns", str(o["suspected_repeat_patterns"]) if o["tool_calls"] else "Unknown"),
+        ("Verified mission objectives", f"{prog['verified']} / {prog['total']}"
+         if prog and prog["total"] else "Not measured"),
+        (cost_label, f"USD {cost:.4f}" if cost is not None else "Unknown"),
     ]
-    def t(x, **attrs):
-        return escape(sanitize(str(x)), {'"': "&quot;"})
-    body = [f'<text x="24" y="40" font-size="20" font-weight="700" fill="#111">LAST7 Intelligence Receipt</text>',
-            f'<text x="24" y="60" font-size="11" fill="#555">{t("Measured, not estimated. v" + __version__ + " | " + d["generated_at"])}</text>']
-    y = 96
-    for k, v in rows:
-        body.append(f'<text x="24" y="{y}" font-size="13" fill="#555">{t(k)}</text>')
-        body.append(f'<text x="250" y="{y}" font-size="13" fill="#111">{t(v[:60])}</text>')
-        y += 26
-    body.append(f'<text x="24" y="{y + 8}" font-size="10" fill="#777">{t("Percentages are account-wide and not attributed to one mission.")}</text>')
-    h = y + 28
+    if include_details and d["title"]:
+        rows.insert(0, ("Mission", d["title"]))
+    return rows
+
+
+def to_svg(d: dict, *, include_details: bool = False, demo: bool = False) -> str:
+    """Render a static, self-contained receipt with no external references."""
+    rows = receipt_rows(d, include_details)
+    def safe(value):
+        return escape(sanitize(str(value)))
+    title = "DEMO DATA / Intelligence Receipt" if demo else "Intelligence Receipt"
+    height = 288 + 38 * len(rows)
+    body = [
+        f'<rect width="640" height="{height}" rx="18" fill="#101010"/>',
+        '<text x="32" y="52" font-size="31" font-weight="700" fill="#FB923C">&lt; LAST7</text>',
+        f'<text x="32" y="88" font-size="23" fill="#fff">{title}</text>',
+        '<text x="32" y="114" font-size="14" fill="#A3A3A3">Make every token count.</text>',
+        '<rect x="32" y="136" width="576" height="1" fill="#525252"/>',
+    ]
+    for y, (label, value) in enumerate(rows, 1):
+        offset = 136 + 38 * y
+        body.append(f'<text x="32" y="{offset}" fill="#ddd">{safe(label)}</text>')
+        body.append(f'<text x="345" y="{offset}" fill="#fff">{safe(value[:27])}</text>')
+    for offset, line in enumerate((
+        "Metrics reflect locally retained records.",
+        "Duration comes from the latest session reading.",
+        "Cost is an estimate. Tokens saved are not measured.",
+        "github.com/vasabiiagent/last7",
+    )):
+        body.append(f'<text x="32" y="{height - 92 + offset * 22}" font-size="13" fill="#A3A3A3">{line}</text>')
     return ('<?xml version="1.0" encoding="UTF-8"?>\n'
-            f'<svg xmlns="http://www.w3.org/2000/svg" width="560" height="{h}" viewBox="0 0 560 {h}" '
+            f'<svg xmlns="http://www.w3.org/2000/svg" width="640" height="{height}" viewBox="0 0 640 {height}" '
             'role="img" aria-label="LAST7 Intelligence Receipt" font-family="Menlo, Consolas, monospace">'
-            '<title>LAST7 Intelligence Receipt</title>'
-            f'<rect width="560" height="{h}" rx="10" fill="#fafafa" stroke="#ccc"/>'
-            + "".join(body) + "</svg>\n")
+            f'<title>LAST7 {title}</title>' + "".join(body) + "</svg>\n")

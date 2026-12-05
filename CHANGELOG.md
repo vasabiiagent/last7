@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0 - Developer experience
+
+- Guided project-local setup with Smart Guard, Monitor Only and Continuity Only profiles. Setup previews configuration changes, preserves existing statuslines and checks the hook launcher from an isolated Python process.
+- A terminal dashboard with quota resets, stale readings, estimated cost, retained operation counts, objective evidence and checkpoint availability. Redirected and plain output use a single snapshot.
+- Concise and detailed reports, self-contained HTML and redacted SVG, Markdown and JSON receipts. Existing receipt output flags remain supported.
+- An offline demo generated from bundled synthetic data, settings inspection and previewable project integration removal.
+
 ## 0.3.0 - Intelligence Efficiency Engine
 
 - `last7 guard install --claude | status | uninstall`: opt-in, project-local Claude Code integration using documented command hooks and statusLine. Previews a diff, merges with existing settings, backs up, preserves/restores an existing statusLine (explicit `--replace-statusline`), removes only LAST7-owned entries, never writes global settings, reports unsupported or missing Claude Code versions.
