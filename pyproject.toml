@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "last7"
+version = "0.1.0"
+description = "New Agent. Same Mission. A local-first CLI for transferring context between AI coding agents."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = []
+keywords = ["ai", "cli", "developer-tools", "agent-handoff"]
+
+[project.scripts]
+last7 = "last7.cli:main"
+
+[tool.setuptools]
+packages = ["last7"]
