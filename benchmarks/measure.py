@@ -1,0 +1,193 @@
+"""Reduce Claude Code events to numeric measurements without retaining raw data."""
+
+import json
+import math
+from collections import Counter
+from pathlib import Path
+
+TOOLS = ("Read", "Glob", "Grep", "Edit", "Write")
+SETTINGS_REQUEST = "benchmark-settings"
+BUILTIN_PLUGINS = {
+    "2.1.311": ("cc-plugin-agents-md", "cc-plugin-plugin-authoring"),
+}
+TOKEN_KEYS = ("input_tokens", "output_tokens", "cache_read_input_tokens",
+              "cache_creation_input_tokens")
+METRICS = {
+    **{key: label for key, label in zip(TOKEN_KEYS, (
+        "Uncached input tokens", "Output tokens", "Cache read tokens", "Cache write tokens"
+    ))},
+    "estimated_cost_usd": "Estimated session cost (USD)",
+    "wall_seconds": "Session wall time (s)",
+    "tool_calls": "Tool calls",
+    "repeated_operations": "Repeated operations",
+    "failed_operations": "Failed operations",
+    "guard_calls": "Guard hook calls",
+    "guard_seconds": "Summed Guard child time (s)",
+    "guard_advisories": "Guard context outputs",
+    "guard_context_bytes": "Guard context bytes (UTF-8)",
+}
+
+
+def number(value, *, integer=False):
+    if type(value) is int and value >= 0:
+        return value
+    if not integer and type(value) is float and math.isfinite(value) and value >= 0:
+        return value
+    return None
+
+
+def records(raw):
+    """Return decoded object records and a flag indicating malformed input."""
+    output = []
+    malformed = False
+    for line in raw.splitlines():
+        if not line.strip():
+            continue
+        try:
+            event = json.loads(line)
+        except (ValueError, UnicodeError):
+            event = None
+        if isinstance(event, dict):
+            output.append(event)
+        else:
+            malformed = True
+    return output, malformed
+
+
+def plugin_inventory(init, version):
+    plugins = init.get("plugins")
+    if not isinstance(plugins, list) or init.get("plugin_errors") or init.get("plugin_warnings"):
+        return None
+    names = []
+    for plugin in plugins:
+        name = plugin.get("name") if isinstance(plugin, dict) else None
+        if (name not in BUILTIN_PLUGINS.get(version, ()) or plugin.get("path") != "builtin"
+                or plugin.get("source") != f"{name}@builtin" or name in names):
+            return None
+        names.append(name)
+    return sorted(names)
+
+
+def provider_metrics(raw, plan, project):
+    model, effort, version = (plan[key] for key in ("model", "effort", "claude_code_version"))
+    events, malformed = records(raw)
+    terminals = [event for event in events if event.get("type") == "result"]
+    result = terminals[0] if len(terminals) == 1 else {}
+    usage = result.get("usage")
+    usage = usage if isinstance(usage, dict) else {}
+    metrics = {key: number(usage.get(key), integer=True) for key in TOKEN_KEYS}
+    metrics["estimated_cost_usd"] = number(result.get("total_cost_usd"))
+
+    starts = [event for event in events if event.get("type") == "system"
+              and event.get("subtype") == "init"]
+    init = starts[0] if len(starts) == 1 else {}
+    tools = init.get("tools")
+    per_model = result.get("modelUsage")
+    replies = [event for event in events if event.get("type") == "control_response"
+               and isinstance(event.get("response"), dict)
+               and event["response"].get("request_id") == SETTINGS_REQUEST]
+    reply = replies[0]["response"] if (len(replies) == 1 and init
+                                     and events.index(replies[0]) < events.index(init)) else {}
+    settings = reply.get("response")
+    applied = settings.get("applied") if isinstance(settings, dict) else None
+    applied = applied if reply.get("subtype") == "success" and isinstance(applied, dict) else {}
+    session_id, cwd = init.get("session_id"), init.get("cwd")
+    inventory = plugin_inventory(init, version)
+    checks = {
+        "stream_integrity": not malformed and bool(init) and bool(result)
+        and events.index(init) < events.index(result),
+        "model": init.get("model") == applied.get("model") == model
+        and isinstance(per_model, dict) and set(per_model) == {model}
+        and isinstance(per_model[model], dict) and bool(per_model[model]),
+        "effort": applied.get("effort") == effort,
+        "session": isinstance(session_id, str) and bool(session_id.strip())
+        and result.get("session_id") == session_id
+        and all(event.get("session_id", session_id) == session_id for event in events),
+        "workspace": isinstance(cwd, str) and Path(cwd).is_absolute()
+        and Path(cwd) == project and init.get("additional_directories", []) == [],
+        "version": init.get("claude_code_version") == version,
+        "permission_mode": init.get("permissionMode") == "acceptEdits",
+        "tools": isinstance(tools, list) and all(isinstance(tool, str) for tool in tools)
+        and len(tools) == len(TOOLS) and set(tools) == set(TOOLS),
+        "mcp": init.get("mcp_servers") == [] and not init.get("mcp_server_errors"),
+        "plugins": inventory is not None,
+    }
+
+    calls = {}
+    finished = {}
+    trace_ok = bool(result) and not malformed
+    for event in events:
+        if event.get("type") not in ("assistant", "user"):
+            continue
+        message = event.get("message")
+        if event["type"] == "assistant":
+            checks["model"] = checks["model"] and isinstance(message, dict) and message.get("model") == model
+        blocks = message.get("content") if isinstance(message, dict) else None
+        if not isinstance(blocks, list):
+            continue
+        for block in blocks:
+            if not isinstance(block, dict):
+                continue
+            if block.get("type") == "tool_use" and event["type"] == "assistant":
+                identifier, tool, args = block.get("id"), block.get("name"), block.get("input")
+                if not isinstance(identifier, str) or not isinstance(tool, str) or not isinstance(args, dict):
+                    trace_ok = False
+                    continue
+                call = (tool, json.dumps(args, sort_keys=True))
+                if identifier in calls and calls[identifier] != call:
+                    trace_ok = False
+                calls[identifier] = call
+                checks["tools"] = checks["tools"] and tool in TOOLS
+            if block.get("type") == "tool_result" and event["type"] == "user":
+                identifier = block.get("tool_use_id")
+                if isinstance(identifier, str):
+                    failed = block.get("is_error") is True
+                    finished[identifier] = finished.get(identifier, False) or failed
+
+    denials = result.get("permission_denials")
+    if isinstance(denials, list):
+        for denial in denials:
+            if isinstance(denial, dict):
+                identifier = denial.get("tool_use_id")
+                if isinstance(identifier, str):
+                    finished[identifier] = True
+                else:
+                    trace_ok = False
+    for identifier in finished:
+        if identifier not in calls:
+            trace_ok = False
+    metrics["tool_calls"] = len(calls) if trace_ok else None
+    repeats = sum(count - 1 for count in Counter(calls.values()).values())
+    metrics["repeated_operations"] = repeats if trace_ok else None
+    metrics["failed_operations"] = (
+        sum(finished.values()) if trace_ok and calls.keys() <= finished.keys() else None
+    )
+    session_ok = result.get("subtype") == "success" and result.get("is_error") is False
+    checks["stream_integrity"] = checks["stream_integrity"] and trace_ok
+    return metrics, checks, inventory, session_ok
+
+
+def guard_metrics(path, arm):
+    """Read completed wrapper measurements. Return values and startup evidence."""
+    zero = dict.fromkeys(("guard_calls", "guard_seconds", "guard_advisories",
+                          "guard_context_bytes"), 0)
+    if arm == "A":
+        return zero, not path.exists()
+    if not path.is_file():
+        return dict.fromkeys(zero), False
+    entries, malformed = records(path.read_bytes())
+    valid = entries and not malformed and all(
+        type(row.get("session_start")) is bool and type(row.get("guard_event")) is bool
+        and number(row.get("seconds")) is not None
+        and number(row.get("context_bytes"), integer=True) is not None
+        and row.get("exit_code") == 0 for row in entries
+    )
+    if not valid:
+        return dict.fromkeys(zero), False
+    measurements = {
+        "guard_calls": len(entries),
+        "guard_seconds": sum(row["seconds"] for row in entries),
+        "guard_advisories": sum(row["context_bytes"] > 0 for row in entries),
+        "guard_context_bytes": sum(row["context_bytes"] for row in entries),
+    }
+    return measurements, any(row["session_start"] and row["guard_event"] for row in entries)

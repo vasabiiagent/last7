@@ -1,0 +1,365 @@
+{
+  "protocol": {
+    "schema": 1,
+    "mode": "live",
+    "model": "claude-sonnet-4-6",
+    "effort": "low",
+    "claude_code_version": "2.1.311",
+    "max_turns": 8,
+    "estimated_budget_usd_per_run": 0.35,
+    "timeout_seconds": 180,
+    "platform": "Darwin",
+    "python": "3.14.5",
+    "implementation_sha256": "52a97091079d474dd3f354d61cd03329d119e981e3984ae381829706671143d2",
+    "challenges": {
+      "billing-window": {
+        "starter": "9edf495acfecd6c4e476c1fb8db716d487815304a129a00f4bfcbda99b708b53",
+        "prompt": "edf1b987f02457f91ee099f9abf105948f123f846b7a30d4702e8d26d877ee28",
+        "acceptance": "07ae189283ad86dc809cc53d1a3bbf507b25ebb35ff913e229ec45c76a2c862d"
+      }
+    }
+  },
+  "arms": {
+    "A": "Claude Code baseline",
+    "B": "Claude Code + LAST7 Smart Guard"
+  },
+  "comparisons": {
+    "billing-window": {
+      "arms": {
+        "A": {
+          "scheduled": 1,
+          "attempted": 1,
+          "completed": 0,
+          "acceptance_passed": 1,
+          "acceptance_failed": 0,
+          "quality_verified": 0,
+          "metrics": {
+            "input_tokens": {
+              "n": 1,
+              "median": 4,
+              "min": 4,
+              "max": 4
+            },
+            "output_tokens": {
+              "n": 1,
+              "median": 636,
+              "min": 636,
+              "max": 636
+            },
+            "cache_read_input_tokens": {
+              "n": 1,
+              "median": 14964,
+              "min": 14964,
+              "max": 14964
+            },
+            "cache_creation_input_tokens": {
+              "n": 1,
+              "median": 8332,
+              "min": 8332,
+              "max": 8332
+            },
+            "estimated_cost_usd": {
+              "n": 1,
+              "median": 0.0640332,
+              "min": 0.0640332,
+              "max": 0.0640332
+            },
+            "wall_seconds": {
+              "n": 1,
+              "median": 10.98648675000004,
+              "min": 10.98648675000004,
+              "max": 10.98648675000004
+            },
+            "tool_calls": {
+              "n": 1,
+              "median": 2,
+              "min": 2,
+              "max": 2
+            },
+            "repeated_operations": {
+              "n": 1,
+              "median": 0,
+              "min": 0,
+              "max": 0
+            },
+            "failed_operations": {
+              "n": 1,
+              "median": 0,
+              "min": 0,
+              "max": 0
+            },
+            "guard_calls": {
+              "n": 1,
+              "median": 0,
+              "min": 0,
+              "max": 0
+            },
+            "guard_seconds": {
+              "n": 1,
+              "median": 0,
+              "min": 0,
+              "max": 0
+            },
+            "guard_advisories": {
+              "n": 1,
+              "median": 0,
+              "min": 0,
+              "max": 0
+            },
+            "guard_context_bytes": {
+              "n": 1,
+              "median": 0,
+              "min": 0,
+              "max": 0
+            }
+          }
+        },
+        "B": {
+          "scheduled": 1,
+          "attempted": 1,
+          "completed": 0,
+          "acceptance_passed": 1,
+          "acceptance_failed": 0,
+          "quality_verified": 0,
+          "metrics": {
+            "input_tokens": {
+              "n": 1,
+              "median": 4,
+              "min": 4,
+              "max": 4
+            },
+            "output_tokens": {
+              "n": 1,
+              "median": 645,
+              "min": 645,
+              "max": 645
+            },
+            "cache_read_input_tokens": {
+              "n": 1,
+              "median": 21258,
+              "min": 21258,
+              "max": 21258
+            },
+            "cache_creation_input_tokens": {
+              "n": 1,
+              "median": 2056,
+              "min": 2056,
+              "max": 2056
+            },
+            "estimated_cost_usd": {
+              "n": 1,
+              "median": 0.0284004,
+              "min": 0.0284004,
+              "max": 0.0284004
+            },
+            "wall_seconds": {
+              "n": 1,
+              "median": 11.697931667000375,
+              "min": 11.697931667000375,
+              "max": 11.697931667000375
+            },
+            "tool_calls": {
+              "n": 1,
+              "median": 2,
+              "min": 2,
+              "max": 2
+            },
+            "repeated_operations": {
+              "n": 1,
+              "median": 0,
+              "min": 0,
+              "max": 0
+            },
+            "failed_operations": {
+              "n": 1,
+              "median": 0,
+              "min": 0,
+              "max": 0
+            },
+            "guard_calls": {
+              "n": 1,
+              "median": 3,
+              "min": 3,
+              "max": 3
+            },
+            "guard_seconds": {
+              "n": 1,
+              "median": 0.20578487599777873,
+              "min": 0.20578487599777873,
+              "max": 0.20578487599777873
+            },
+            "guard_advisories": {
+              "n": 1,
+              "median": 0,
+              "min": 0,
+              "max": 0
+            },
+            "guard_context_bytes": {
+              "n": 1,
+              "median": 0,
+              "min": 0,
+              "max": 0
+            }
+          }
+        }
+      },
+      "matched_pass_pairs": 0,
+      "delta_B_minus_A": {
+        "input_tokens": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "output_tokens": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "cache_read_input_tokens": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "cache_creation_input_tokens": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "estimated_cost_usd": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "wall_seconds": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "tool_calls": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "repeated_operations": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "failed_operations": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "guard_calls": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "guard_seconds": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "guard_advisories": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "guard_context_bytes": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        }
+      }
+    }
+  },
+  "trials": [
+    {
+      "id": "billing-window-01-A",
+      "challenge": "billing-window",
+      "pair": 1,
+      "arm": "A",
+      "status": "protocol_mismatch",
+      "started_utc": "2026-12-05T21:00:54+00:00",
+      "exit_code": 0,
+      "provider_setup_confirmed": false,
+      "guard_setup_confirmed": true,
+      "acceptance": {
+        "status": "passed",
+        "run": 4,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "metrics": {
+        "input_tokens": 4,
+        "output_tokens": 636,
+        "cache_read_input_tokens": 14964,
+        "cache_creation_input_tokens": 8332,
+        "estimated_cost_usd": 0.0640332,
+        "wall_seconds": 10.98648675000004,
+        "tool_calls": 2,
+        "repeated_operations": 0,
+        "failed_operations": 0,
+        "guard_calls": 0,
+        "guard_seconds": 0,
+        "guard_advisories": 0,
+        "guard_context_bytes": 0
+      }
+    },
+    {
+      "id": "billing-window-01-B",
+      "challenge": "billing-window",
+      "pair": 1,
+      "arm": "B",
+      "status": "protocol_mismatch",
+      "started_utc": "2026-12-05T21:01:09+00:00",
+      "exit_code": 0,
+      "provider_setup_confirmed": false,
+      "guard_setup_confirmed": true,
+      "acceptance": {
+        "status": "passed",
+        "run": 4,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "metrics": {
+        "input_tokens": 4,
+        "output_tokens": 645,
+        "cache_read_input_tokens": 21258,
+        "cache_creation_input_tokens": 2056,
+        "estimated_cost_usd": 0.0284004,
+        "wall_seconds": 11.697931667000375,
+        "tool_calls": 2,
+        "repeated_operations": 0,
+        "failed_operations": 0,
+        "guard_calls": 3,
+        "guard_seconds": 0.20578487599777873,
+        "guard_advisories": 0,
+        "guard_context_bytes": 0
+      }
+    }
+  ],
+  "limitations": [
+    "Quality requires the independent acceptance suite to pass. Session and protocol failures remain visible, even when the candidate passes.",
+    "Arm summaries include every available observation, including failed attempts. Paired deltas use only pairs with two valid completions and two passing candidates.",
+    "Each metric shows its own sample size, median, minimum and maximum. Missing values are unknown.",
+    "Provider estimates can differ from charges. Cache read and write counts are separate. Cache warmth can carry across fresh sessions.",
+    "Provider totals include any advisory context processed by the model. There is no separate provider token count for that context. Hook time is summed child-process time within the session, and hook context bytes describe emitted content.",
+    "A pilot checks feasibility. These comparisons do not establish a causal or general efficiency gain or quality equivalence."
+  ]
+}

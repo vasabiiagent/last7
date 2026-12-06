@@ -41,16 +41,10 @@ Fixtures were written by the same author as the heuristics, so 6/6 and 0/9 prove
 the code does what its author intended, not that it generalizes. Real false-positive
 rates are unknown until users report them (see CONTRIBUTING.md).
 
-## Real A/B protocol: with vs. without LAST7
+## Real A/B validation
 
-Goal: measure whether LAST7's advisories change real consumption for a task. One run
-per arm is an anecdote; use several.
-
-1. **Pick a task** with a mechanical success check (a test suite or script that exits 0). Pin the starting commit.
-2. **Control (no LAST7):** fresh clone at the pinned commit, no LAST7 hooks. Start `claude` with the same model, effort and prompt. Record start/end time and, from `/cost` or the statusline, session cost and the 5h/7d percentages before and after (note: percentages are account-wide, so run nothing else on the account).
-3. **Treatment (LAST7):** fresh clone at the same commit, `last7 guard install --claude`, `last7 mission start "<task>" --test "<success command>"`, same prompt. At the end run `last7 mission finish --run-tests` and `last7 receipt --format json`.
-4. **Outcome first:** compare *verified outcome* (success command exit code, objective count) before any cost number. A cheaper failed run is not a saving.
-5. **Compare** session cost, wall time, tool calls, failed calls and suspected-waste counts. Repeat at least 5 times per arm, alternate order, and report medians and the spread. Model nondeterminism is large; if the spread overlaps, say "no measurable difference".
-6. **Report** Claude Code version, model, plan type, task, and every limitation. Do not attribute account-wide 5h/7d changes to a single run unless nothing else used the account.
-
-Confounders: prompt-cache warmth, time of day, plan limits, model updates, and the fact that advisories only help if the agent or you act on them.
+The local A/B harness in [benchmarks/README.md](../benchmarks/README.md) compares
+Claude Code with and without Smart Guard on fixed coding challenges. It uses
+session-scoped provider data, independent acceptance suites and balanced A/B and
+B/A ordering. The original pilot outcome and measurement limits are tracked
+in [EFFICIENCY.md](EFFICIENCY.md).

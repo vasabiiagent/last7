@@ -1,0 +1,5 @@
+The finance import started reporting false differences when vendors moved to
+the new daily export format. Update reconcile.py so one reconciliation can
+handle both formats, including a mixed file. The reference contract and the
+sample incident explain the differences. Preserve the existing public function
+and output shape and modify only reconcile.py.
