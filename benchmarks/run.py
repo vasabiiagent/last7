@@ -1,0 +1,427 @@
+"""Prepare, execute, and score a predeclared LAST7 experiment."""
+
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import platform
+import re
+import shlex
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+from datetime import datetime, timezone
+
+from . import grading, measure, report
+
+HERE = Path(__file__).resolve().parent
+CHALLENGES = {
+    "billing-window": ("billing.py", 4),
+    "config-overlay": ("config.py", 5),
+    "parcel-rates": ("rates.py", 3),
+    "export-reconciliation": ("reconcile.py", 6),
+}
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def implementation_id():
+    digest_all = hashlib.sha256()
+    for path in sorted([*(HERE.parent / "last7").glob("*.py"), *HERE.glob("*.py")]):
+        digest_all.update(path.relative_to(HERE.parent).as_posix().encode() + b"\0")
+        digest_all.update(bytes.fromhex(digest(path)))
+    return digest_all.hexdigest()
+
+
+def challenge_paths(challenge):
+    source, _ = CHALLENGES[challenge]
+    directory = HERE / "challenges" / challenge
+    return (directory / "starter" / source, directory / "prompt.txt",
+            directory / "acceptance.py")
+
+
+def challenge_hashes(challenge):
+    starter, prompt, tests = challenge_paths(challenge)
+    return {"starter": digest(starter), "prompt": digest(prompt), "acceptance": digest(tests),
+            **{f"reference:{path.name}": digest(path) for path in reference_paths(challenge)}}
+
+
+def reference_paths(challenge):
+    starter, _, _ = challenge_paths(challenge)
+    return sorted(path for path in starter.parent.iterdir() if path != starter)
+
+
+def write_json(path, value, *, exclusive=False):
+    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent,
+                                     delete=False) as handle:
+        json.dump(value, handle, indent=2, allow_nan=False)
+        handle.write("\n")
+    try:
+        if exclusive:
+            os.link(handle.name, path)
+        else:
+            os.replace(handle.name, path)
+    finally:
+        Path(handle.name).unlink(missing_ok=True)
+
+
+def load_json(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def settings(arm, log, *, optimize=False):
+    """Use the production Guard event registrations without installing a statusline."""
+    from last7.guard import HOOK_EVENTS
+
+    config = {
+        "autoMemoryEnabled": False,
+        "permissions": {
+            "deny": ["Read(.last7)", "Edit(.last7)"],
+        },
+    }
+    if arm == "B":
+        command = shlex.join([sys.executable, "-I", "-B", str(HERE / "timed_hook.py"), str(log),
+                              *(["--optimize"] if optimize else [])])
+        descriptor = {"type": "command", "command": command, "timeout": 10}
+        events = HOOK_EVENTS + ((("PreToolUse", "*"),) if optimize else ())
+        config["hooks"] = {
+            event: [{"hooks": [descriptor], **({"matcher": matcher} if matcher else {})}]
+            for event, matcher in events
+        }
+    return config
+
+
+def prepare(challenges, pairs, first, model, effort, version, turns, budget, timeout,
+            *, synthetic=False):
+    if not (2 <= pairs <= 100 and pairs % 2 == 0):
+        raise ValueError("use an even number of pairs per challenge for balanced order")
+    root = Path(tempfile.mkdtemp(prefix="last7-efficiency-")).resolve()
+    plan = {
+        "schema": 2,
+        "mode": "synthetic" if synthetic else "live",
+        "model": model,
+        "effort": effort,
+        "claude_code_version": version,
+        "max_turns": turns,
+        "estimated_budget_usd_per_run": budget,
+        "timeout_seconds": timeout,
+        "platform": platform.system(),
+        "python": platform.python_version(),
+        "implementation_sha256": implementation_id(),
+        "challenges": {challenge: challenge_hashes(challenge) for challenge in challenges},
+        "schedule": [],
+    }
+    for challenge in challenges:
+        source, _, _ = challenge_paths(challenge)
+        for pair in range(1, pairs + 1):
+            order = (first, "B" if first == "A" else "A")
+            if pair % 2 == 0:
+                order = order[::-1]
+            for arm in order:
+                identifier = f"{challenge}-{pair:02d}-{arm}"
+                project = root / identifier / "project"
+                project.mkdir(parents=True)
+                shutil.copyfile(source, project / source.name)
+                for reference in reference_paths(challenge):
+                    shutil.copyfile(reference, project / reference.name)
+                plan["schedule"].append({"id": identifier, "challenge": challenge,
+                                         "pair": pair, "arm": arm})
+    write_json(root / "plan.json", plan)
+    return root
+
+
+def evaluate(project, challenge, arm, *, trusted_fixture=False, isolation=None):
+    """Only grade the named deliverable with operator-owned tests."""
+    starter, _, acceptance = challenge_paths(challenge)
+    expected = CHALLENGES[challenge][1]
+    try:
+        children = {entry.name for entry in project.iterdir()}
+        references = reference_paths(challenge)
+        allowed = {starter.name, *(path.name for path in references)} | (
+            {".last7"} if arm == "B" else set())
+        candidate = project / starter.name
+        if (children - allowed or candidate.is_symlink() or not candidate.is_file()
+                or not all(unchanged(project / path.name, path) for path in references)
+                or candidate.stat().st_size > 1024 * 1024):
+            return {"status": "invalid_deliverable"}
+        with tempfile.TemporaryDirectory(prefix="last7-grading-") as directory:
+            work = Path(directory).resolve()
+            work.chmod(0o755)
+            (work / starter.name).write_bytes(grading.workspace_file(candidate))
+            for path in references:
+                shutil.copyfile(path, work / path.name)
+            shutil.copyfile(acceptance, work / "_acceptance.py")
+            worker = ("import os, sys; os.chdir(sys.argv[1]); "
+                      "sys.argv = [sys.argv[0], '_acceptance.py'];\n"
+                      + (HERE / "evaluate.py").read_text(encoding="utf-8"))
+            check = grading.run_worker(work, worker, [], None, trusted_fixture=trusted_fixture,
+                                       isolation=isolation)
+        if check.returncode:
+            return {"status": "evaluator_error"}
+        result = json.loads(check.stdout)
+        if result["run"] != expected:
+            return {"status": "evaluator_error"}
+        return {"status": "passed" if result["passed"] else "failed",
+                **{key: result[key] for key in ("run", "failed", "errors", "skipped")}}
+    except (OSError, ValueError, KeyError, subprocess.TimeoutExpired):
+        return {"status": "evaluator_error"}
+
+
+def environment():
+    # Keep local Claude sign-in, and avoid inheriting API keys, gateways,
+    # environment-driven provider switches or shell-level Claude customizations.
+    return {key: os.environ[key] for key in (
+        "HOME", "PATH", "TMPDIR", "LANG", "LC_ALL", "TERM", "USER", "LOGNAME"
+    ) if key in os.environ}
+
+
+def unchanged(candidate, original):
+    return (not candidate.is_symlink() and candidate.is_file()
+            and candidate.stat().st_size == original.stat().st_size
+            and digest(candidate) == digest(original))
+
+
+def preflight(plan, cwd, env):
+    executable = shutil.which("claude", path=env.get("PATH"))
+    if not executable:
+        raise ValueError("Claude Code is missing from PATH")
+    version = subprocess.run([executable, "--version"], cwd=cwd, env=env, timeout=15,
+                             capture_output=True, text=True, check=False)
+    if version.returncode or not version.stdout.startswith(plan["claude_code_version"] + " "):
+        raise ValueError("Claude Code version differs from the prepared plan")
+    auth = subprocess.run([executable, "auth", "status", "--json"], cwd=cwd, env=env,
+                          timeout=15, capture_output=True, check=False)
+    try:
+        info = json.loads(auth.stdout)
+    except ValueError:
+        info = {}
+    if (auth.returncode or not isinstance(info, dict) or info.get("loggedIn") is not True
+            or info.get("authMethod") != "claude.ai"
+            or info.get("apiProvider") != "firstParty"
+            or info.get("subscriptionType") not in {"pro", "max", "team", "enterprise"}):
+        raise ValueError("a supported Claude subscription sign-in is required")
+    return executable
+
+
+def claude_command(executable, plan, config, tools=measure.TOOLS):
+    return [
+        executable, "--print", "--restricted", "--no-session-persistence", "--no-chrome",
+        "--disable-slash-commands", "--strict-mcp-config", "--mcp-config", '{"mcpServers":{}}',
+        "--settings", str(config), "--tools", ",".join(tools),
+        "--allowedTools", ",".join(tools), "--permission-mode", "acceptEdits",
+        "--permission-prompts", "none", "--model", plan["model"], "--effort", plan["effort"],
+        "--max-turns", str(plan["max_turns"]), "--max-budget-usd",
+        str(plan["estimated_budget_usd_per_run"]), "--verbose", "--output-format", "stream-json",
+        "--include-hook-events", "--input-format", "stream-json",
+    ]
+
+
+def claude_input(prompt):
+    events = [
+        {"type": "control_request", "request_id": measure.SETTINGS_REQUEST,
+         "request": {"subtype": "get_settings"}},
+        {"type": "user", "session_id": "", "parent_tool_use_id": None,
+         "message": {"role": "user", "content": prompt}},
+    ]
+    return "".join(json.dumps(event) + "\n" for event in events).encode()
+
+
+def collect(command, project, env, timeout, *, input_bytes=None):
+    start = time.perf_counter()
+    status = "complete"
+    raw, exit_code = b"", None
+    try:
+        with subprocess.Popen(command, cwd=project, env=env,
+                              stdin=subprocess.PIPE if input_bytes is not None else subprocess.DEVNULL,
+                              stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                              start_new_session=True) as process:
+            try:
+                raw, _ = process.communicate(input_bytes, timeout=timeout)
+            except (subprocess.TimeoutExpired, KeyboardInterrupt) as error:
+                status = "timed_out" if isinstance(error, subprocess.TimeoutExpired) else "interrupted"
+                try:
+                    os.killpg(process.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                raw, _ = process.communicate()
+            exit_code = process.returncode
+    except OSError:
+        status = "launch_failed"
+    return raw, exit_code, status, time.perf_counter() - start
+
+
+def run_trial(root, identifier, *, synthetic_stream=None):
+    plan = load_json(root / "plan.json")
+    synthetic = synthetic_stream is not None
+    if plan["mode"] != ("synthetic" if synthetic else "live"):
+        raise ValueError("trial evidence type differs from the plan")
+    if implementation_id() != plan["implementation_sha256"]:
+        raise ValueError("benchmark or LAST7 source changed after preparation")
+    if (platform.system(), platform.python_version()) != (plan["platform"], plan["python"]):
+        raise ValueError("platform or Python version differs from the prepared plan")
+    for run in plan["schedule"]:
+        directory = root / run["id"]
+        result_path = directory / "result.json"
+        if run["id"] == identifier:
+            break
+        if not result_path.exists() or load_json(result_path)["status"] == "started":
+            raise ValueError(f"next scheduled trial is {run['id']}")
+    else:
+        raise ValueError("unknown trial ID")
+    if result_path.exists():
+        raise ValueError("trial already attempted; retain it and use a new plan for a retry")
+    challenge, arm = run["challenge"], run["arm"]
+    project, log = directory / "project", directory / "guard.jsonl"
+    starter, prompt, _ = challenge_paths(challenge)
+    files = [starter, *reference_paths(challenge)]
+    if (challenge_hashes(challenge) != plan["challenges"][challenge]
+            or {path.name for path in project.iterdir()} != {path.name for path in files}
+            or not all(unchanged(project / path.name, path) for path in files) or log.exists()):
+        raise ValueError("prepared starting files changed")
+    config = directory / "settings.json"
+    write_json(config, settings(arm, log))
+
+    started = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    # Exclusive creation reserves each trial before a provider can be called.
+    try:
+        write_json(result_path, {"started_utc": started, "status": "started"}, exclusive=True)
+    except FileExistsError as error:
+        raise ValueError("trial already has an attempt") from error
+
+    isolation = None
+    if synthetic:
+        raw, exit_code, status, elapsed = synthetic_stream, 0, "complete", None
+        if arm == "B":
+            # Use the real wrapper for an offline SessionStart, never a provider.
+            subprocess.run(
+                [sys.executable, "-I", "-B", str(HERE / "timed_hook.py"), str(log)],
+                cwd=project, input=json.dumps(
+                    {"hook_event_name": "SessionStart", "session_id": "synthetic", "cwd": str(project)}
+                ).encode(), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True,
+                timeout=12,
+            )
+    else:
+        env = environment()
+        try:
+            executable = preflight(plan, project, env)
+            isolation = grading.backend()
+        except (ValueError, OSError, subprocess.TimeoutExpired):
+            write_json(result_path, {"status": "preflight_failed", "started_utc": started})
+            raise
+        command = claude_command(executable, plan, config)
+        raw, exit_code, status, elapsed = collect(
+            command, project, env, plan["timeout_seconds"],
+            input_bytes=claude_input(prompt.read_text(encoding="utf-8")),
+        )
+
+    metrics, provider_checks, inventory, session_ok = measure.provider_metrics(raw, plan, project)
+    setup_ok = all(provider_checks.values())
+    guard, guard_ok = measure.guard_metrics(log, arm)
+    if arm == "A" and any(event.get("type") == "system" and
+                          event.get("subtype") == "hook_started"
+                          for event in measure.records(raw)[0]):
+        guard_ok = False
+    if status == "complete":
+        if exit_code != 0 or not session_ok:
+            status = "provider_failure"
+        elif not setup_ok or not guard_ok:
+            status = "protocol_mismatch"
+    result = {
+        "status": status, "started_utc": started, "exit_code": exit_code,
+        "provider_setup_confirmed": setup_ok, "guard_setup_confirmed": guard_ok,
+        "provider_checks": provider_checks, "provider_builtin_plugins": inventory,
+        "metrics": {**metrics, **guard, "wall_seconds": elapsed},
+        "acceptance": evaluate(project, challenge, arm, trusted_fixture=synthetic, isolation=isolation),
+    }
+    write_json(result_path, result)
+    return result
+
+
+def synthetic_events(plan, project):
+    """Stable provider-shaped fixture. Counts are invented solely to test parsing."""
+    model, effort, version = (plan[key] for key in ("model", "effort", "claude_code_version"))
+    events = [
+        {"type": "control_response", "response": {
+            "request_id": measure.SETTINGS_REQUEST, "subtype": "success",
+            "response": {"applied": {"model": model, "effort": effort}},
+        }},
+        {"type": "system", "subtype": "init", "model": model, "tools": list(measure.TOOLS),
+         "mcp_servers": [], "plugins": [], "session_id": "synthetic",
+         "cwd": str(project), "permissionMode": "acceptEdits", "claude_code_version": version},
+        {"type": "result", "subtype": "success", "is_error": False, "session_id": "synthetic",
+         "usage": {"input_tokens": 40, "output_tokens": 8, "cache_read_input_tokens": 0},
+         "modelUsage": {model: {"inputTokens": 40}},
+         "total_cost_usd": 0.001},
+    ]
+    return "\n".join(json.dumps(event) for event in events).encode()
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    steps = parser.add_subparsers(dest="action", required=True)
+    setup = steps.add_parser("prepare", help="create a private plan and fresh workspaces")
+    setup.add_argument("--challenge", choices=(*CHALLENGES, "all"), default="billing-window")
+    setup.add_argument("--pairs", type=int, default=2, help="even number of pairs per challenge")
+    setup.add_argument("--first", choices=("A", "B"), default="A")
+    setup.add_argument("--model", default="claude-sonnet-4-6")
+    setup.add_argument("--effort", choices=("low", "medium", "high"), default="low")
+    setup.add_argument("--claude-version", required=True)
+    setup.add_argument("--max-turns", type=int, default=8)
+    setup.add_argument("--budget-usd", type=float, default=0.35)
+    setup.add_argument("--timeout", type=int, default=180)
+    trial = steps.add_parser("run", help="run exactly one scheduled trial")
+    trial.add_argument("suite", type=Path)
+    trial.add_argument("trial")
+    trial.add_argument("--execute-subscription", action="store_true",
+                       help="authorize one live session on an unmanaged Claude subscription with extra usage disabled")
+    export = steps.add_parser("report", help="render Markdown, JSON and local HTML")
+    export.add_argument("suite", type=Path)
+    export.add_argument("--out", type=Path, required=True)
+    dry = steps.add_parser("dry-run", help="run all starters against synthetic CLI fixtures, offline")
+    dry.add_argument("--out", type=Path, required=True)
+
+    args = parser.parse_args(argv)
+    try:
+        if args.action == "prepare":
+            if args.claude_version not in measure.BUILTIN_PLUGINS:
+                supported = ", ".join(sorted(measure.BUILTIN_PLUGINS))
+                raise ValueError(f"offline provider protocol verified for Claude Code {supported}")
+            if not (args.max_turns > 0 and args.timeout > 0
+                    and measure.number(args.budget_usd) and re.fullmatch(r"claude-[a-z0-9-]+", args.model)):
+                raise ValueError("invalid trial limit or model ID")
+            challenges = CHALLENGES if args.challenge == "all" else (args.challenge,)
+            root = prepare(challenges, args.pairs, args.first, args.model, args.effort,
+                           args.claude_version, args.max_turns, args.budget_usd, args.timeout)
+            print(root)
+        elif args.action == "run":
+            if not args.execute_subscription:
+                raise ValueError("live trials require explicit --execute-subscription authorization")
+            if os.name != "posix":
+                raise ValueError("live trials require a POSIX host")
+            result = run_trial(args.suite.resolve(), args.trial)
+            print(f"{args.trial} · {result['status']} · acceptance {result['acceptance']['status']}")
+            return int(result["status"] != "complete" or result["acceptance"]["status"] != "passed")
+        elif args.action == "report":
+            report.export(args.suite.resolve(), args.out)
+        else:
+            model = "claude-sonnet-4-6"
+            root = prepare(CHALLENGES, 2, "A", model, "low", "2.1.311", 8, 0.35, 180, synthetic=True)
+            plan = load_json(root / "plan.json")
+            for trial in plan["schedule"]:
+                project = root / trial["id"] / "project"
+                run_trial(root, trial["id"], synthetic_stream=synthetic_events(plan, project))
+            report.export(root, args.out)
+            print(f"SYNTHETIC dry run · {root}")
+    except (OSError, ValueError, subprocess.TimeoutExpired) as error:
+        parser.exit(2, f"Benchmark error: {error}\n")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

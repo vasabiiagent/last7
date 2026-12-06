@@ -41,16 +41,34 @@ Fixtures were written by the same author as the heuristics, so 6/6 and 0/9 prove
 the code does what its author intended, not that it generalizes. Real false-positive
 rates are unknown until users report them (see CONTRIBUTING.md).
 
-## Real A/B protocol: with vs. without LAST7
+## Real A/B validation
 
-Goal: measure whether LAST7's advisories change real consumption for a task. One run
-per arm is an anecdote; use several.
+The local A/B harness in [benchmarks/README.md](../benchmarks/README.md) compares
+Claude Code with and without Smart Guard on fixed coding challenges. It uses
+session-scoped provider data, independent acceptance suites and balanced A/B and
+B/A ordering. The original pilot outcome and measurement limits are tracked
+in [EFFICIENCY.md](EFFICIENCY.md).
 
-1. **Pick a task** with a mechanical success check (a test suite or script that exits 0). Pin the starting commit.
-2. **Control (no LAST7):** fresh clone at the pinned commit, no LAST7 hooks. Start `claude` with the same model, effort and prompt. Record start/end time and, from `/cost` or the statusline, session cost and the 5h/7d percentages before and after (note: percentages are account-wide, so run nothing else on the account).
-3. **Treatment (LAST7):** fresh clone at the same commit, `last7 guard install --claude`, `last7 mission start "<task>" --test "<success command>"`, same prompt. At the end run `last7 mission finish --run-tests` and `last7 receipt --format json`.
-4. **Outcome first:** compare *verified outcome* (success command exit code, objective count) before any cost number. A cheaper failed run is not a saving.
-5. **Compare** session cost, wall time, tool calls, failed calls and suspected-waste counts. Repeat at least 5 times per arm, alternate order, and report medians and the spread. Model nondeterminism is large; if the spread overlaps, say "no measurable difference".
-6. **Report** Claude Code version, model, plan type, task, and every limitation. Do not attribute account-wide 5h/7d changes to a single run unless nothing else used the account.
+## Economic pilot and hardened harness
 
-Confounders: prompt-cache warmth, time of day, plan limits, model updates, and the fact that advisories only help if the agent or you act on them.
+[EFFICIENCY.md](EFFICIENCY.md) documents the historical pilot, all discovered exclusions and the native-recovery comparison protocol. The historical delivery record is a canary observation with no replayable stream. The original prompt included the decision word, which limits what its appearance in the reply establishes.
+
+| Offline preparation | Purpose |
+| --- | --- |
+| `python3 -m benchmarks.recovery prepare DIR --scenario slug\|duration\|csvsum --first A1` | Fresh-agent recovery control with the same task facts in the same prompt position, plus checkpoint and resume timing. Use `--first A2` for the reverse order. |
+| `python3 -m benchmarks.advisory prepare DIR --scenario forced\|natural --first N` | Compare fixed prompts with Guard disabled and enabled. Use `--first L` for the reverse order. Forced reads exercise advisory delivery. Natural reads are agent-selected. |
+
+The prepare commands do not start an AI session. A future authorized `run` requires `--execute-subscription` for each arm. The runner reserves the attempt before preflight, checks the frozen files and scheduled order, and records the exit code, applied provider settings, grading outcome and private stream digest. A missing or mismatched attempt never enters the validated statistics. Repeated operations use deduplicated provider tool-use IDs. Missing measurements remain unknown.
+
+Coding tasks require a disposable evaluation host with Docker and a trusted, locally available Python image pinned by digest in `LAST7_GRADER_IMAGE`. The harness never pulls an image. It copies bounded, allowlisted deliverables into a read-only mount and runs Python without container networking, with dropped capabilities, as a non-root user. Recovery and natural-waste comparisons happen outside the candidate process. The visible workspace graders must match the operator's fixtures and are never executed. Treat raw attempt files and provider streams as private.
+
+```sh
+python3 -m benchmarks.economics --evidence benchmarks/evidence/reconciled-observations.json
+```
+
+This command reports validated and historical observations separately. Add `--suite DIR` for operator-owned attempt directories. The original summaries remain archived. Costs are API-equivalent estimates, and no subscription quotas, billing impact or general savings can be inferred.
+
+## Docker grading check and live hook test
+
+- `LAST7_GRADER_IMAGE=<repo>@sha256:<digest> python -m benchmarks.docker_check` exercises the real container path (pass, fail, no network, read-only filesystem). CI runs it in the `docker-grading` job against a digest-pinned `python:3.13-slim`.
+- Smallest live hook test (one short session, uses your subscription; requires Claude Code 2.1.311): `python3 -m benchmarks.delivery --execute-subscription --claude-version 2.1.311 --max-turns 4`. Verdicts are `NOT_EMITTED`, `EMITTED` or `DELIVERED_TO_MODEL`. Not yet run.

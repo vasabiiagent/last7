@@ -1,21 +1,15 @@
 # Sponsorship
 
-**Status: not active.** No sponsor link, `FUNDING.yml`, or payment page exists for LAST7.
-Links will be added only after the receiving account and platform eligibility are
-confirmed. There are no sponsors yet; this page will never list fake ones.
+**Status: configured, not yet published.** Both addresses are in `site/support/config.json`; the page is served only after Pages is enabled, and `.github/FUNDING.yml` is added only after the live URL is verified (no Sponsor button before that). There are no sponsors; this page will never list fake ones.
 
-LAST7 stays MIT-licensed and free. Sponsorship would fund maintenance, CI, and
-real-world benchmarking. Planned tiers (monthly, subject to change):
+LAST7 is MIT-licensed and free. No feature, hook or command asks for payment. Support is voluntary and one-time; "monthly" means choosing to pay again.
 
-| Tier | Price | Intended for |
-| --- | --- | --- |
-| Supporter | $5 | Individuals who want LAST7 to keep improving |
-| Developer | $15 | Regular users; name in the supporters list (opt-in) |
-| Power User | $49 | Heavy daily users; input on roadmap priorities |
-| Startup | $250 | Small teams; logo in README (opt-in) |
-| Corporate | $1,000 | Companies depending on LAST7; priority triage of reproducible issues |
-| Strategic Partner | $2,500 | Organizations co-funding integrations (new agents, platforms); public roadmap influence, never control of the data model or privacy rules |
+## How it works (static only)
+`site/support/` is a static page: network picker, address, locally generated QR (vendored MIT `qrcode-generator` 1.4.4, no third-party requests), copy button, suggested amounts (5 / 15 / 29 / 49 / 99 USDT) and network warnings. No backend, database, wallet connection or transaction verification. It shows nothing payable unless **both** `USDT_BEP20_ADDRESS` (BNB Smart Chain, `0x…`) and `USDT_TRC20_ADDRESS` (TRON, `T…`) in `site/support/config.json` pass syntax checks. BEP20 and TRC20 USDT are different assets and not interchangeable.
 
-Principles: no tier changes privacy behavior, adds telemetry, or gates features.
-Sponsors get recognition and a voice in prioritization, not exclusive code.
-Outreach is by invitation only; LAST7 does not send unsolicited promotional messages.
+## Activation (maintainer, after approving addresses)
+1. Verify each address in your own wallet for the correct network and USDT, and send a small test transfer.
+2. Put both addresses in `site/support/config.json`; run `python3 -c "from last7 import funding; print(funding.valid_bep20('0x…'), funding.valid_trc20('T…'))"` (checks syntax and TRON checksum, not ownership).
+3. Scan each rendered QR with a wallet and confirm the address matches character for character.
+4. Enable Pages (Settings → Pages → Source: GitHub Actions), run the `pages` workflow.
+5. Add `.github/FUNDING.yml` with `custom: ["https://vasabiiagent.github.io/last7/support/"]`.

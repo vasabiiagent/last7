@@ -4,6 +4,8 @@
 
 More intelligence. Less waste.
 
+**The open-source, local-first context recovery and efficiency layer for AI coding agents.** Zero runtime dependencies, no telemetry, no external AI requests. Savings are unmeasured; see [the evidence](docs/EFFICIENCY.md).
+
 LAST7 shows what Claude Code consumed and which operations it repeated. It tracks explicit objectives and turns local evidence into a shareable receipt. Handoffs and checkpoints help your next coding agent pick up where you left off.
 
 ```sh
@@ -82,6 +84,14 @@ Update an unpinned install with `pipx upgrade last7` or the virtual environment'
 
 Run `last7 uninstall --dry-run` in each configured project, then `last7 uninstall` to approve project integration removal. Run `pipx uninstall last7` to remove the package, or use `python -m pip uninstall last7` inside the installation environment. Checkpoints, reports and locally recorded observations are kept.
 
+## Optimizer (opt-in, advisory)
+
+`last7 guard install --claude --optimize` enables advisory-only guidance. Read reuse requires a successful text response with verified line coverage and a matching bounded file snapshot. Unknown response formats and changed files do not qualify. LAST7 stores fingerprints and coverage, and the hook leaves tool permissions and results alone. Reinstall existing opt-in hooks to record the new coverage evidence.
+
+Claude Code Guard is fixture-tested. Codex has a fixture-tested experimental normalization helper outside the installed hook path. Cursor can use the provider-neutral checkpoint and text handoff workflow. Checkpoints label stored notes as unsigned and untrusted. [Compatibility matrix](docs/COMPATIBILITY.md)
+
+The historical recovery pilot showed lower estimated cost and wall time on average, with one additional completed pair showing worse results. Waste prevention showed no reduction in repeated operations and took longer on average. These exploratory observations do not support general savings claims. [Reconciled evidence and limitations](docs/EFFICIENCY.md) · [Pinned competitor comparison](docs/AUDIT-0.5.0.md#competitors-and-native-recovery)
+
 ## Learn more
 
 - [Command reference and measurement details](docs/USAGE.md)
@@ -89,3 +99,7 @@ Run `last7 uninstall --dry-run` in each configured project, then `last7 uninstal
 - [Agent Kit](docs/AGENT_KIT.md)
 - [Benchmark and live verification protocol](docs/BENCHMARK.md)
 - [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT License](LICENSE)
+
+## Support
+
+LAST7 is free. Funding is optional and never gates a feature. USDT on BEP20 or TRC20 via a static page with no backend or tracking ([details](docs/SPONSORSHIP.md)). The page is live only after the maintainer enables GitHub Pages.

@@ -1,0 +1,7 @@
+format,account,amount_cents,transaction_id,account_id,amount,status
+legacy,west,1200,,,,
+v2,,,tx-31,west,12.00,posted
+v2,,,tx-31, west ,12.0,posted
+v2,,,tx-32,west,4.35,reversed
+v2,,,tx-33,east,1000.00,pending
+v2,,,tx-34,north,10.05,posted

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0 - Advisory optimizer and safer recovery
+
+- Opt in to Claude Code tool guidance with `last7 guard install --claude --optimize`. Read reuse requires verified coverage from a successful text response and a matching file snapshot. Advisories leave tool permissions and results unchanged. Reinstall existing opt-in hooks to record the new coverage evidence.
+- Resume labels saved notes and goals as unsigned and untrusted. Checkpoint reads are restricted to bounded regular files, and automatic capture records completion after the checkpoint is written. Version 0.4.0 checkpoints remain readable.
+- `last7 agents` reports provider capabilities. Claude Code Guard has fixture coverage, Codex has an experimental normalization helper outside the installed hook path, and Cursor can use the local handoff workflow. [Compatibility](docs/COMPATIBILITY.md)
+- Benchmarks use operator-owned acceptance checks, isolated candidate execution, and replayable attempt records. The test matrix runs both application and benchmark suites on Linux, macOS, and Windows.
+- Historical pilot results include favorable, unfavorable, and invalid outcomes. None meets the hardened validation protocol, and the release claims no general token, time, or cost savings. [Evidence and limitations](docs/EFFICIENCY.md)
+- The optional funding page and address validators are included. The static support page is configured with two maintainer-supplied USDT receiving addresses (BEP20, TRC20); the page works only once the maintainer enables GitHub Pages. No backend, tracking or transaction verification.
+
 ## 0.4.1 - Presentation polish
 
 - Shared interactive renderer for the live dashboard, watch mode and synthetic demo, with ASCII panels, capacity meters and a compact layout for smaller terminals.

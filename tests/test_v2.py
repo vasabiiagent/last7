@@ -1,6 +1,7 @@
 import contextlib
 import io
 import json
+import os
 import re
 import tempfile
 import unittest
@@ -212,6 +213,28 @@ class CheckpointTests(TempDirCase):
         _, out, _ = run("resume", "--path", str(self.root))
         self.assertNotIn("\x1b", out)
         self.assertNotIn("abc123supersecret", out)
+
+    def test_resume_labels_unsigned_notes_before_showing_them(self):
+        good = self.make(notes=["unsigned marker"])
+        _, out, _ = run("resume", "--path", str(self.root), "--id", good.stem)
+        self.assertIn("Developer notes (unverified)", out)
+        self.assertLess(out.index("unsigned checkpoint"), out.index("unsigned marker"))
+
+    def test_oversize_checkpoint_and_invalid_id_are_rejected(self):
+        good = self.make()
+        with self.assertRaises(checkpoint.CheckpointError):
+            checkpoint.load(self.root, good.stem + "\n")
+        good.write_bytes(b" " * (checkpoint.MAX_BYTES + 1))
+        with self.assertRaises(checkpoint.CheckpointError):
+            checkpoint.load(self.root, good.stem)
+
+    @unittest.skipUnless(hasattr(os, "mkfifo"), "requires a POSIX FIFO")
+    def test_non_regular_checkpoint_is_refused(self):
+        good = self.make()
+        good.unlink()
+        os.mkfifo(good)
+        with self.assertRaises(checkpoint.CheckpointError):
+            checkpoint.load(self.root, good.stem)
 
     def test_checkpoint_dir_not_scanned(self):
         self.make(goal="TODO in checkpoint")

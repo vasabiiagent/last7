@@ -10,7 +10,7 @@ from . import dashboard, guard, mission, receipt, setup, store, ui
 from .handoff import clean
 
 EXIT_OK, EXIT_BAD_PATH, EXIT_WRITE, EXIT_AUTH, EXIT_EXISTS = 0, 2, 3, 5, 1
-COMMANDS = {"guard", "live", "mission", "report", "receipt", "bench", "init", "settings", "uninstall", "demo"}
+COMMANDS = {"guard", "live", "mission", "report", "receipt", "bench", "init", "settings", "uninstall", "demo", "agents"}
 
 
 def build(cmd: str) -> argparse.ArgumentParser:
@@ -26,6 +26,8 @@ def build(cmd: str) -> argparse.ArgumentParser:
         p.add_argument("--checkpoint-at", type=float, metavar="PCT",
                        help="create one local checkpoint when measured usage reaches PCT percent")
         p.add_argument("--observe-only", action="store_true", help=argparse.SUPPRESS)
+        p.add_argument("--optimize", action="store_true",
+                       help="also add a PreToolUse advisory hook (advisory only; never blocks tools)")
         p.add_argument("--inject-context", action="store_true",
                        help="also add each (deduplicated) alert to the model's context; default: user-visible only")
         p.add_argument("--yes", action="store_true", help="apply without the confirmation prompt")
@@ -101,9 +103,21 @@ def _confirm(prompt: str) -> bool:
         return False
 
 
+def _agents() -> int:
+    from . import providers
+    found = providers.detect()
+    for name, feats in providers.MATRIX.items():
+        info = found[name]
+        print(f"{name}: {'v' + info['version'] if info['version'] else ('installed' if info['installed'] else 'NOT AVAILABLE')}")
+        for feat, status in feats.items():
+            print(f"  {feat:<24}{status}")
+    return 0
+
+
 def _guard(a, root: Path) -> int:
     if a.action == "hook":
-        out = guard.handle_hook(_read_stdin(), inject=a.inject_context, observe_only=a.observe_only)
+        out = guard.handle_hook(_read_stdin(), inject=a.inject_context, observe_only=a.observe_only,
+                                verify_reads=a.optimize and not a.observe_only)
         if out:
             print(out)
         return 0
@@ -125,7 +139,8 @@ def _guard(a, root: Path) -> int:
         print("error: specify the provider: `last7 guard install --claude`", file=sys.stderr)
         return 2
     try:
-        plan = guard.plan_install(root, a.shared, a.replace_statusline, a.checkpoint_at, a.inject_context)
+        plan = guard.plan_install(root, a.shared, a.replace_statusline, a.checkpoint_at, a.inject_context,
+                                  optimize=a.optimize)
     except ValueError as exc:
         print(f"error: {clean(str(exc), 200)}", file=sys.stderr)
         return EXIT_WRITE
@@ -359,6 +374,8 @@ def main(cmd: str, argv: list) -> int:
             return setup.settings(setup.project(root))
         if cmd == "uninstall":
             return setup.remove_integration(a, setup.project(root), _confirm)
+        if cmd == "agents":
+            return _agents()
         if cmd == "guard":
             return _guard(a, root)
         if cmd == "live":
