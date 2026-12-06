@@ -103,7 +103,7 @@ def provider_metrics(raw, plan, project, expected_tools=TOOLS):
         "session": isinstance(session_id, str) and bool(session_id.strip())
         and result.get("session_id") == session_id
         and all(event.get("session_id", session_id) == session_id for event in events),
-        "workspace": isinstance(cwd, str) and (PurePosixPath(cwd).is_absolute() or PureWindowsPath(cwd).is_absolute())
+        "workspace": isinstance(cwd, str) and (PurePosixPath(cwd).is_absolute() or bool(PureWindowsPath(cwd).root))
         and Path(cwd) == project and init.get("additional_directories", []) == [],
         "version": init.get("claude_code_version") == version,
         "permission_mode": init.get("permissionMode") == "acceptEdits",
