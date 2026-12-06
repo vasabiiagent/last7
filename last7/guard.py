@@ -92,7 +92,7 @@ def _read_evidence(path: Path, root: Path, salt: str, response: Optional[dict] =
             after = os.fstat(stream.fileno())
         current = path.lstat()
         if (len(raw) != before.st_size or _read_version(before) != _read_version(after)
-                or _read_version(after) != _read_version(current)):
+                or not os.path.samestat(after, current) or after.st_size != current.st_size):
             return {}
         lines = raw.decode("utf-8").replace("\r\n", "\n").split("\n") if raw else []
         if lines and lines[-1] == "":
