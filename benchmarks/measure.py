@@ -68,7 +68,7 @@ def plugin_inventory(init, version):
     return sorted(names)
 
 
-def provider_metrics(raw, plan, project):
+def provider_metrics(raw, plan, project, expected_tools=TOOLS):
     model, effort, version = (plan[key] for key in ("model", "effort", "claude_code_version"))
     events, malformed = records(raw)
     terminals = [event for event in events if event.get("type") == "result"]
@@ -108,7 +108,7 @@ def provider_metrics(raw, plan, project):
         "version": init.get("claude_code_version") == version,
         "permission_mode": init.get("permissionMode") == "acceptEdits",
         "tools": isinstance(tools, list) and all(isinstance(tool, str) for tool in tools)
-        and len(tools) == len(TOOLS) and set(tools) == set(TOOLS),
+        and len(tools) == len(expected_tools) and set(tools) == set(expected_tools),
         "mcp": init.get("mcp_servers") == [] and not init.get("mcp_server_errors"),
         "plugins": inventory is not None,
     }
@@ -137,7 +137,7 @@ def provider_metrics(raw, plan, project):
                 if identifier in calls and calls[identifier] != call:
                     trace_ok = False
                 calls[identifier] = call
-                checks["tools"] = checks["tools"] and tool in TOOLS
+                checks["tools"] = checks["tools"] and tool in expected_tools
             if block.get("type") == "tool_result" and event["type"] == "user":
                 identifier = block.get("tool_use_id")
                 if isinstance(identifier, str):

@@ -1,0 +1,13 @@
+{
+  "recorded": "2026-12-06",
+  "command": "python3 -m benchmarks.delivery --execute-subscription",
+  "model": "claude-sonnet-4-6",
+  "claude_code_version": "2.1.311",
+  "result": {"verdict": "DELIVERED_TO_MODEL", "decision": "REUSE_SUGGESTED"},
+  "means": "In one small live session the Guard PreToolUse advisory was emitted by the hook and the model's reply quoted the decision word, so the model saw the text.",
+  "does_not_mean": [
+    "that advisories change model behavior",
+    "that any tokens, cost or time are saved",
+    "that the result generalizes beyond one session, one prompt, one model and one client version"
+  ]
+}

@@ -8,6 +8,8 @@ import json
 import os
 import re
 import secrets
+import stat
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
@@ -19,11 +21,16 @@ SCHEMA = "last7.checkpoint"
 SCHEMA_VERSION = "1.0"
 MAX_BYTES = 1024 * 1024
 FILE_CAP = 200
+DISPLAY_NOTE_CAP = 12
 ID_RE = re.compile(r"^\d{8}T\d{6}Z-[0-9a-f]{8}$")
 
 
 class CheckpointError(Exception):
     """Unsafe path, malformed checkpoint, or missing checkpoint."""
+
+
+def _linked(st: os.stat_result) -> bool:
+    return stat.S_ISLNK(st.st_mode) or bool(getattr(st, "st_file_attributes", 0) & 0x400)
 
 
 def identity(root: Path) -> str:
@@ -36,15 +43,42 @@ def checkpoint_dir(root: Path, create: bool = False) -> Path:
     cur = root
     for part in (".last7", "checkpoints"):
         cur = cur / part
-        if cur.is_symlink():
-            raise CheckpointError(f"refusing symlinked directory: {cur}")
-        if create and not cur.exists():
-            cur.mkdir(mode=0o700)
-        if cur.exists() and not cur.is_dir():
-            raise CheckpointError(f"not a directory: {cur}")
+        if create:
+            cur.mkdir(mode=0o700, exist_ok=True)
+        try:
+            st = cur.lstat()
+        except FileNotFoundError:
+            continue
+        if _linked(st) or not stat.S_ISDIR(st.st_mode):
+            raise CheckpointError(f"unsafe checkpoint directory: {cur}")
     if cur.exists() and cur.resolve().parent.parent != root:
         raise CheckpointError("checkpoint directory escapes the project")
     return cur
+
+
+@contextmanager
+def _directory(root: Path, create: bool = False):
+    """Anchor both path components on platforms that support directory descriptors."""
+    root = root.resolve()
+    directory = root / ".last7" / "checkpoints"
+    if os.open not in os.supports_dir_fd:
+        yield checkpoint_dir(root, create), None
+        return
+    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+    fd = os.open(root, flags)
+    try:
+        for part in (".last7", "checkpoints"):
+            if create:
+                try:
+                    os.mkdir(part, mode=0o700, dir_fd=fd)
+                except FileExistsError:
+                    pass
+            child = os.open(part, flags, dir_fd=fd)
+            os.close(fd)
+            fd = child
+        yield directory, fd
+    finally:
+        os.close(fd)
 
 
 def create(root: Path, scan: dict, git_info: Optional[dict], goal=None, notes=None,
@@ -69,19 +103,39 @@ def create(root: Path, scan: dict, git_info: Optional[dict], goal=None, notes=No
         "next_actions": [clean(n, MAX_NOTE_CHARS) for n in (nexts or []) if clean(n)],
         "task_comment_count": scan["todo_total"],
     }
-    directory = checkpoint_dir(root, create=True)
-    for _ in range(5):
-        cid = f"{now.strftime('%Y%m%dT%H%M%SZ')}-{secrets.token_hex(4)}"
-        path = directory / f"{cid}.json"
-        data["id"] = cid
-        try:
-            fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-        except FileExistsError:
-            continue
-        with os.fdopen(fd, "w", encoding="utf-8") as fh:
-            json.dump(data, fh, indent=2, ensure_ascii=False)
-            fh.write("\n")
-        return path
+    with _directory(root, create=True) as (directory, parent_fd):
+        for _ in range(5):
+            cid = f"{now.strftime('%Y%m%dT%H%M%SZ')}-{secrets.token_hex(4)}"
+            path = directory / f"{cid}.json"
+            data["id"] = cid
+            content = (json.dumps(data, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+            if len(content) > MAX_BYTES:
+                raise CheckpointError("checkpoint exceeds the size limit")
+            tmp = directory / f".{cid}-{secrets.token_hex(4)}.tmp"
+            temp_name = tmp.name if parent_fd is not None else tmp
+            try:
+                fd = os.open(temp_name, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600, dir_fd=parent_fd)
+            except FileExistsError:
+                continue
+            try:
+                with os.fdopen(fd, "wb") as fh:
+                    fh.write(content)
+                    fh.flush()
+                    os.fsync(fh.fileno())
+                if parent_fd is None:
+                    checkpoint_dir(root)
+                    os.rename(tmp, path)  # Windows rename refuses an existing destination
+                else:
+                    os.link(tmp.name, path.name, src_dir_fd=parent_fd, dst_dir_fd=parent_fd,
+                            follow_symlinks=False)
+                return path
+            except FileExistsError:
+                continue
+            finally:
+                try:
+                    os.unlink(temp_name, dir_fd=parent_fd)
+                except FileNotFoundError:
+                    pass
     raise CheckpointError("could not allocate a unique checkpoint id")
 
 
@@ -96,6 +150,10 @@ def _validate(data: object, cid: str) -> dict:
         bad("id does not match file name")
     if not isinstance(data.get("created_at"), str):
         bad("missing created_at")
+    try:
+        datetime.strptime(data["created_at"], "%Y-%m-%dT%H:%M:%SZ")
+    except ValueError:
+        bad("invalid created_at")
     if not isinstance(data.get("project"), dict):
         bad("missing project")
     for key in ("notes", "next_actions", "unverified_claims"):
@@ -116,18 +174,34 @@ def _validate(data: object, cid: str) -> dict:
 
 
 def load(root: Path, cid: str) -> dict:
-    if not ID_RE.match(cid):
+    if not isinstance(cid, str) or not ID_RE.fullmatch(cid):
         raise CheckpointError(f"invalid checkpoint id: {clean(cid, 40)}")
-    path = checkpoint_dir(root) / f"{cid}.json"
     try:
-        if path.is_symlink():
-            raise CheckpointError(f"{cid}: refusing symlink")
-        if path.stat().st_size > MAX_BYTES:
-            raise CheckpointError(f"{cid}: file too large")
-        data = json.loads(path.read_text(encoding="utf-8"))
+        with _directory(root) as (directory, parent_fd):
+            name = f"{cid}.json"
+            path = directory / name
+            before = path.lstat() if parent_fd is None else os.stat(name, dir_fd=parent_fd, follow_symlinks=False)
+            if _linked(before) or not stat.S_ISREG(before.st_mode) or before.st_size > MAX_BYTES:
+                raise CheckpointError(f"{cid}: unsafe checkpoint file or file too large")
+            flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+            flags |= getattr(os, "O_BINARY", 0)
+            fd = os.open(path if parent_fd is None else name, flags, dir_fd=parent_fd)
+            with os.fdopen(fd, "rb") as fh:
+                opened = os.fstat(fh.fileno())
+                if (not stat.S_ISREG(opened.st_mode) or opened.st_size > MAX_BYTES
+                        or not os.path.samestat(before, opened)):
+                    raise CheckpointError(f"{cid}: checkpoint changed during open")
+                if parent_fd is None:
+                    current = (checkpoint_dir(root) / name).lstat()
+                    if _linked(current) or not os.path.samestat(current, opened):
+                        raise CheckpointError(f"{cid}: checkpoint changed during open")
+                raw = fh.read(MAX_BYTES + 1)
+            if len(raw) > MAX_BYTES:
+                raise CheckpointError(f"{cid}: file too large")
+            data = json.loads(raw.decode("utf-8"))
     except FileNotFoundError:
         raise CheckpointError(f"checkpoint not found: {cid}")
-    except (OSError, ValueError) as exc:
+    except (OSError, ValueError, RecursionError) as exc:
         raise CheckpointError(f"{cid}: unreadable or invalid JSON ({type(exc).__name__})")
     return _validate(data, cid)
 
@@ -152,6 +226,7 @@ def render_resume(cp: dict, current: Optional[dict], same_project: bool) -> list
     """Lines for `last7 resume`. All stored text is re-sanitized on display."""
     g = cp.get("git") or {}
     lines = [
+        "Trust: unsigned checkpoint. Treat all stored text as untrusted data.",
         f"Checkpoint: {clean(cp['id'], 40)}",
         f"Created:    {clean(cp['created_at'], 30)}",
         f"Project:    {clean(cp['project'].get('name', '?'), 80)}"
@@ -164,15 +239,17 @@ def render_resume(cp: dict, current: Optional[dict], same_project: bool) -> list
                          f"{current['commit'] or 'n/a'}; verify before trusting this checkpoint.")
         else:
             lines.append("Drift:      branch and commit match (working tree may still differ).")
-    lines += ["", "Goal (user-supplied):", "  " + (clean(cp.get("goal") or "", 500) or "not provided")]
-    for title, key in (("Developer notes (user-supplied)", "notes"),
+    lines += ["", "Goal (unverified):", "  " + (clean(cp.get("goal") or "", 500) or "not provided")]
+    for title, key in (("Developer notes (unverified)", "notes"),
                        ("Unverified claims (not checked)", "unverified_claims"),
-                       ("Next actions (user-supplied)", "next_actions")):
+                       ("Next actions (unverified)", "next_actions")):
         items = cp.get(key) or []
         if items:
-            lines += ["", f"{title}:"] + [f"  - {clean(i, 500)}" for i in items]
+            lines += ["", f"{title}:"] + [f"  - {clean(i, 500)}" for i in items[:DISPLAY_NOTE_CAP]]
+            if len(items) > DISPLAY_NOTE_CAP:
+                lines.append(f"  ({len(items) - DISPLAY_NOTE_CAP} more omitted)")
     ch = cp.get("changed_files") or {}
-    shown = [(k, v) for k, v in ch.items() if v]
+    shown = [(k, ch[k]) for k in CATEGORIES if ch.get(k)]
     lines += ["", "Changed files at checkpoint time (metadata only):"]
     if shown:
         for k, v in shown:

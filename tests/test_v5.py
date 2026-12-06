@@ -1,4 +1,5 @@
 import json
+import os
 import threading
 import unittest
 
@@ -16,12 +17,21 @@ def pre(root, sid, tool, tin, now, agent=None):
     return guard.handle_hook(json.dumps(p), now=now)
 
 
-def post(root, sid, tool, tin, now, fail=False, agent=None):
+def post(root, sid, tool, tin, now, fail=False, agent=None, response=True):
     p = {"session_id": sid, "hook_event_name": "PostToolUseFailure" if fail else "PostToolUse",
          "cwd": str(root), "tool_name": tool, "tool_input": tin}
+    if tool == "Read" and not fail:
+        if response is True:
+            path = root / tin["file_path"]
+            lines = path.read_text().splitlines()
+            start = tin.get("offset", 1)
+            part = lines[start - 1:start - 1 + tin.get("limit", len(lines))]
+            response = {"type": "text", "file": {"filePath": str(path), "content": "\n".join(part),
+                                                  "numLines": len(part), "startLine": start, "totalLines": len(lines)}}
+        p["tool_response"] = response
     if agent:
         p["agent_id"] = agent
-    return guard.handle_hook(json.dumps(p), observe_only=True, now=now)
+    return guard.handle_hook(json.dumps(p), observe_only=True, now=now, verify_reads=True)
 
 
 def decision(out):
@@ -62,11 +72,50 @@ class OptimizerTests(TempDirCase):
         self.assertEqual(pre(self.root, "s", "Read", rd, T0 + 60), "")
 
     def test_partial_range_is_not_a_repeat_but_subrange_of_full_read_is(self):
+        self.f.write_text("a\nb\nc\nd\ne\nf\n")
         full, part = {"file_path": str(self.f)}, {"file_path": str(self.f), "offset": 1, "limit": 5}
         post(self.root, "s", "Read", part, T0)
         self.assertEqual(pre(self.root, "s", "Read", full, T0 + 60), "")      # wider than before
         post(self.root, "s", "Read", full, T0 + 61)
         self.assertIn("REUSE_SUGGESTED", decision(pre(self.root, "s", "Read", part, T0 + 120)))
+
+    def test_incomplete_response_only_proves_the_returned_span(self):
+        self.f.write_text("one\ntwo\nthree\n")
+        rd = {"file_path": str(self.f)}
+        response = {"type": "text", "file": {"filePath": str(self.f), "content": "one",
+                                             "startLine": 1, "numLines": 1, "totalLines": 3}}
+        post(self.root, "s", "Read", rd, T0, response=response)
+        self.assertEqual(pre(self.root, "s", "Read", rd, T0 + 60), "")
+        self.assertEqual(pre(self.root, "s", "Read", {**rd, "offset": 2, "limit": 1}, T0 + 60), "")
+        self.assertIn("REUSE_SUGGESTED", decision(pre(self.root, "s", "Read", {**rd, "limit": 1}, T0 + 60)))
+
+    def test_unknown_truncated_and_stale_responses_never_authorize_reuse(self):
+        rd = {"file_path": str(self.f)}
+        file = {"filePath": str(self.f), "content": "print(2)", "startLine": 1, "numLines": 1, "totalLines": 1}
+        for i, response in enumerate((None, {"truncated": True}, {"type": "text", "file": file},
+                                      {"type": "text", "file": {**file, "content": "print(1)", "truncated": True}})):
+            post(self.root, str(i), "Read", rd, T0, response=response)
+            self.assertEqual(pre(self.root, str(i), "Read", rd, T0 + 60), "")
+
+    def test_same_size_replacement_with_preserved_mtime_invalidates_reuse(self):
+        rd = {"file_path": str(self.f)}
+        post(self.root, "s", "Read", rd, T0)
+        st = self.f.stat()
+        replacement = self.write("replacement", "print(2)\n")
+        os.utime(replacement, ns=(st.st_atime_ns, st.st_mtime_ns))
+        replacement.replace(self.f)
+        self.assertEqual(pre(self.root, "s", "Read", rd, T0 + 60), "")
+
+    def test_cross_agent_edit_invalidates_read_evidence(self):
+        rd = {"file_path": str(self.f)}
+        post(self.root, "s", "Read", rd, T0)
+        post(self.root, "s", "Edit", rd, T0 + 1, agent="other")
+        self.assertEqual(pre(self.root, "s", "Read", rd, T0 + 60), "")
+
+    def test_quoted_whitespace_is_part_of_a_shell_fingerprint(self):
+        for t in (T0, T0 + 1):
+            post(self.root, "s", "Bash", {"command": "printf '%s' 'a b'"}, t)
+        self.assertEqual(pre(self.root, "s", "Bash", {"command": "printf '%s' 'a  b'"}, T0 + 20), "")
 
     def test_cross_agent_and_cross_session_isolation(self):
         rd = {"file_path": str(self.f)}

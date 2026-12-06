@@ -84,7 +84,11 @@ Run `last7 uninstall --dry-run` in each configured project, then `last7 uninstal
 
 ## Optimizer (opt-in, advisory)
 
-`last7 guard install --claude --optimize` adds a PreToolUse hook that may suggest reusing an unchanged, already-read range, narrowing a huge read, or changing approach after repeated identical failures. It never blocks a tool or touches permissions, and a suggestion is not a prevented operation. Run `last7 agents` for what is supported: Claude Code is fixture-tested, Codex experimental, Cursor unsupported ([compatibility](docs/COMPATIBILITY.md)). No token savings are claimed; the benchmark is [inconclusive](docs/EFFICIENCY.md).
+`last7 guard install --claude --optimize` enables advisory-only guidance. Read reuse requires a successful text response with verified line coverage and a matching bounded file snapshot. Unknown response formats and changed files do not qualify. LAST7 stores fingerprints and coverage, and the hook leaves tool permissions and results alone. Reinstall existing opt-in hooks to record the new coverage evidence.
+
+Claude Code Guard is fixture-tested. Codex has a fixture-tested experimental normalization helper outside the installed hook path. Cursor can use the provider-neutral checkpoint and text handoff workflow. Checkpoints label stored notes as unsigned and untrusted. [Compatibility matrix](docs/COMPATIBILITY.md)
+
+The historical recovery pilot showed lower estimated cost and wall time on average, with one additional completed pair showing worse results. Waste prevention showed no reduction in repeated operations and took longer on average. These exploratory observations do not support general savings claims. [Reconciled evidence and limitations](docs/EFFICIENCY.md) · [Pinned competitor comparison](docs/AUDIT-0.5.0.md#competitors-and-native-recovery)
 
 ## Learn more
 

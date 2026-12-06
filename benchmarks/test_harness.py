@@ -167,7 +167,7 @@ class Harness(unittest.TestCase):
         hashes = run.load_json(root / "plan.json")["challenges"][challenge]
         self.assertEqual(run.digest(reference), hashes["reference:FORMAT.md"])
         reference.write_text("changed", encoding="utf-8")
-        self.assertEqual(run.evaluate(project, challenge, "A")["status"], "invalid_deliverable")
+        self.assertEqual(run.evaluate(project, challenge, "A", trusted_fixture=True)["status"], "invalid_deliverable")
         with self.assertRaisesRegex(ValueError, "starting files changed"):
             run.run_trial(root, identifier)
 
@@ -176,7 +176,7 @@ class Harness(unittest.TestCase):
             with self.subTest(challenge=challenge):
                 root = self.prepare(challenge)
                 project = root / f"{challenge}-01-A" / "project"
-                self.assertEqual(run.evaluate(project, challenge, "A")["status"], "failed")
+                self.assertEqual(run.evaluate(project, challenge, "A", trusted_fixture=True)["status"], "failed")
                 candidate = project / run.CHALLENGES[challenge][0]
                 source = candidate.read_text(encoding="utf-8")
                 if challenge == "billing-window":
@@ -237,9 +237,9 @@ def _quote(weight_kg, zone, residential, base, increment):
             balances[account] += {"posted": cents, "reversed": -cents, "pending": 0}[status]
             continue""")
                 candidate.write_text(source, encoding="utf-8")
-                self.assertEqual(run.evaluate(project, challenge, "A")["status"], "passed")
+                self.assertEqual(run.evaluate(project, challenge, "A", trusted_fixture=True)["status"], "passed")
                 (project / "extra.py").touch()
-                self.assertEqual(run.evaluate(project, challenge, "A")["status"], "invalid_deliverable")
+                self.assertEqual(run.evaluate(project, challenge, "A", trusted_fixture=True)["status"], "invalid_deliverable")
 
     def test_guard_records_emitted_context_without_retaining_it(self):
         root = self.prepare("export-reconciliation")
@@ -297,6 +297,8 @@ def _quote(weight_kg, zone, residential, base, increment):
         terminal["subtype"] = "error_max_turns"
         terminal["is_error"] = True
         with patch.object(run, "preflight", return_value="unused"), patch.object(
+            run.grading, "backend", return_value=("unused", "unused")
+        ), patch.object(
             run, "collect", return_value=(encode(control, init, terminal), 1, "complete", 2.0)
         ):
             recorded = run.run_trial(root, identifier)
@@ -312,6 +314,7 @@ def _quote(weight_kg, zone, residential, base, increment):
         control["response"]["response"]["applied"]["effort"] = "medium"
         with (
             patch.object(run, "preflight", return_value="unused"),
+            patch.object(run.grading, "backend", return_value=("unused", "unused")),
             patch.object(run, "collect", return_value=(encode(control, init, terminal), 0, "complete", 2.0)) as collect,
             patch.object(run, "evaluate", return_value={"status": "passed"}),
         ):

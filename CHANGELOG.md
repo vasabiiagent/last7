@@ -1,13 +1,13 @@
 # Changelog
 
-## 0.5.0 - Universal intelligence optimizer (advisory)
+## 0.5.0 - Advisory optimizer and safer recovery
 
-- `OBSERVE -> OPTIMIZE -> EXECUTE` decision engine (`last7/optimizer.py`): PROCEED, ADVISE, REUSE_SUGGESTED, NARROW_SCOPE_SUGGESTED, CHANGE_APPROACH_SUGGESTED. Advisory only; it never blocks a tool, never touches permissions and returns PROCEED whenever evidence is missing.
-- Opt-in `last7 guard install --claude --optimize` adds a PreToolUse advisory hook. Advisories are deduplicated, rate-limited and tracked as emitted / repeated / changed. Model receipt is not observable and is reported as such.
-- Provider capability matrix and `last7 agents`. Codex support is EXPERIMENTAL and Cursor is UNSUPPORTED; see docs/COMPATIBILITY.md.
-- Optional funding page (`site/support`) and address validators. Disabled until the maintainer supplies valid addresses.
-- Benchmark protocol preflight and the Claude 2.1.311 bundled-plugin inventory check, with regression tests; latency benchmark (`python -m benchmarks.latency`).
-- No savings are claimed: the economic benchmark is inconclusive (see docs/EFFICIENCY.md).
+- Opt in to Claude Code tool guidance with `last7 guard install --claude --optimize`. Read reuse requires verified coverage from a successful text response and a matching file snapshot. Advisories leave tool permissions and results unchanged. Reinstall existing opt-in hooks to record the new coverage evidence.
+- Resume labels saved notes and goals as unsigned and untrusted. Checkpoint reads are restricted to bounded regular files, and automatic capture records completion after the checkpoint is written. Version 0.4.0 checkpoints remain readable.
+- `last7 agents` reports provider capabilities. Claude Code Guard has fixture coverage, Codex has an experimental normalization helper outside the installed hook path, and Cursor can use the local handoff workflow. [Compatibility](docs/COMPATIBILITY.md)
+- Benchmarks use operator-owned acceptance checks, isolated candidate execution, and replayable attempt records. The test matrix runs both application and benchmark suites on Linux, macOS, and Windows.
+- Historical pilot results include favorable, unfavorable, and invalid outcomes. None meets the hardened validation protocol, and the release claims no general token, time, or cost savings. [Evidence and limitations](docs/EFFICIENCY.md)
+- The optional funding page and address validators are included. Funding stays disabled until the maintainer supplies valid addresses.
 
 ## 0.4.1 - Presentation polish
 

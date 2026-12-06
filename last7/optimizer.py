@@ -39,31 +39,37 @@ def decide(events: list, cand: dict) -> dict:
     kind, fp, scope = cand.get("kind"), cand.get("fp"), cand.get("scope") or ""
     if not fp or kind not in ("read", "exec", "search", "other"):
         return {"decision": PROCEED, "key": "", "count": 0, "message": ""}
-    reads = []          # prior reads of this target in this scope: (fp, ver, full)
+    reads = []          # verified coverage of prior reads of this target and scope
     same_ok = same_fail = 0
     for e in events:
         ev = e.get("ev")
         if ev == "reset":                       # compaction / new session: context visibility unknown
             reads, same_ok, same_fail = [], 0, 0
             continue
-        if (e.get("scope") or "") != scope:      # agents never share evidence
-            continue
         if ev == "tool" and e.get("kind") == "write":
             tgt = e.get("tgt")
-            reads = [r for r in reads if r[3] != tgt]
+            if not tgt or tgt == cand.get("tgt"):
+                reads.clear()
             same_ok = same_fail = 0
+        elif (e.get("scope") or "") != scope:    # agents never share read evidence
+            continue
         elif ev == "tool" and e.get("kind") == "read" and cand.get("tgt") and e.get("tgt") == cand["tgt"]:
-            reads.append((e.get("fp"), e.get("ver"), bool(e.get("full")), e.get("tgt")))
+            reads.append(e)
         elif ev == "tool" and e.get("fp") == fp:
             same_ok += 1
         elif ev == "fail" and e.get("fp") == fp:
             same_fail += 1
     if kind == "read":
-        ver = cand.get("ver")
-        if ver:  # no version => cannot prove the file is unchanged => never suggest reuse
-            for rfp, rver, rfull, _ in reads:
-                if rver == ver and (rfp == fp or (rfull and not cand.get("full"))):
+        proof, requested = cand.get("proof"), cand.get("requested")
+        if proof and requested and requested[0] <= requested[1]:
+            start, end = requested
+            for read in reads:
+                span = read.get("coverage")
+                if (read.get("proof") == proof and isinstance(span, list) and len(span) == 2
+                        and all(type(n) is int for n in span) and span[0] <= start <= end <= span[1]):
                     return _decision(REUSE_SUGGESTED, fp, len(reads))
+        ver = cand.get("ver")
+        if ver:
             size = ver.rpartition(":")[2]
             if cand.get("full") and size.isdigit() and int(size) >= LARGE_READ_BYTES:
                 return _decision(NARROW_SCOPE_SUGGESTED, cand.get("tgt") or fp)
@@ -89,6 +95,8 @@ def advisory_outcomes(events: list) -> dict:
         ev, scope = e.get("ev"), e.get("scope") or ""
         if ev == "adv":
             out["emitted"] += 1
+            if scope in pending:
+                out["unresolved"] += 1
             pending[scope] = e.get("fp")
         elif ev in ("tool", "fail") and scope in pending:
             key = "repeated" if e.get("fp") == pending.pop(scope) else "changed"

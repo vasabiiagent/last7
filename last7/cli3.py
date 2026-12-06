@@ -116,7 +116,8 @@ def _agents() -> int:
 
 def _guard(a, root: Path) -> int:
     if a.action == "hook":
-        out = guard.handle_hook(_read_stdin(), inject=a.inject_context, observe_only=a.observe_only)
+        out = guard.handle_hook(_read_stdin(), inject=a.inject_context, observe_only=a.observe_only,
+                                verify_reads=a.optimize and not a.observe_only)
         if out:
             print(out)
         return 0

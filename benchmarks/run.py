@@ -16,7 +16,7 @@ import tempfile
 import time
 from datetime import datetime, timezone
 
-from . import measure, report
+from . import grading, measure, report
 
 HERE = Path(__file__).resolve().parent
 CHALLENGES = {
@@ -75,7 +75,7 @@ def load_json(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def settings(arm, log):
+def settings(arm, log, *, optimize=False):
     """Use the production Guard event registrations without installing a statusline."""
     from last7.guard import HOOK_EVENTS
 
@@ -86,11 +86,13 @@ def settings(arm, log):
         },
     }
     if arm == "B":
-        command = shlex.join([sys.executable, "-I", "-B", str(HERE / "timed_hook.py"), str(log)])
+        command = shlex.join([sys.executable, "-I", "-B", str(HERE / "timed_hook.py"), str(log),
+                              *(["--optimize"] if optimize else [])])
         descriptor = {"type": "command", "command": command, "timeout": 10}
+        events = HOOK_EVENTS + ((("PreToolUse", "*"),) if optimize else ())
         config["hooks"] = {
             event: [{"hooks": [descriptor], **({"matcher": matcher} if matcher else {})}]
-            for event, matcher in HOOK_EVENTS
+            for event, matcher in events
         }
     return config
 
@@ -134,7 +136,7 @@ def prepare(challenges, pairs, first, model, effort, version, turns, budget, tim
     return root
 
 
-def evaluate(project, challenge, arm):
+def evaluate(project, challenge, arm, *, trusted_fixture=False, isolation=None):
     """Only grade the named deliverable with operator-owned tests."""
     starter, _, acceptance = challenge_paths(challenge)
     expected = CHALLENGES[challenge][1]
@@ -149,12 +151,17 @@ def evaluate(project, challenge, arm):
                 or candidate.stat().st_size > 1024 * 1024):
             return {"status": "invalid_deliverable"}
         with tempfile.TemporaryDirectory(prefix="last7-grading-") as directory:
-            shutil.copyfile(candidate, Path(directory) / starter.name)
-            check = subprocess.run(
-                [sys.executable, "-I", "-B", str(HERE / "evaluate.py"), str(acceptance)],
-                cwd=directory, env={"PATH": os.defpath, "HOME": directory, "TMPDIR": directory},
-                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=15, check=False,
-            )
+            work = Path(directory).resolve()
+            work.chmod(0o755)
+            (work / starter.name).write_bytes(grading.workspace_file(candidate))
+            for path in references:
+                shutil.copyfile(path, work / path.name)
+            shutil.copyfile(acceptance, work / "_acceptance.py")
+            worker = ("import os, sys; os.chdir(sys.argv[1]); "
+                      "sys.argv = [sys.argv[0], '_acceptance.py'];\n"
+                      + (HERE / "evaluate.py").read_text(encoding="utf-8"))
+            check = grading.run_worker(work, worker, [], None, trusted_fixture=trusted_fixture,
+                                       isolation=isolation)
         if check.returncode:
             return {"status": "evaluator_error"}
         result = json.loads(check.stdout)
@@ -202,12 +209,12 @@ def preflight(plan, cwd, env):
     return executable
 
 
-def claude_command(executable, plan, config):
+def claude_command(executable, plan, config, tools=measure.TOOLS):
     return [
         executable, "--print", "--restricted", "--no-session-persistence", "--no-chrome",
         "--disable-slash-commands", "--strict-mcp-config", "--mcp-config", '{"mcpServers":{}}',
-        "--settings", str(config), "--tools", ",".join(measure.TOOLS),
-        "--allowedTools", ",".join(measure.TOOLS), "--permission-mode", "acceptEdits",
+        "--settings", str(config), "--tools", ",".join(tools),
+        "--allowedTools", ",".join(tools), "--permission-mode", "acceptEdits",
         "--permission-prompts", "none", "--model", plan["model"], "--effort", plan["effort"],
         "--max-turns", str(plan["max_turns"]), "--max-budget-usd",
         str(plan["estimated_budget_usd_per_run"]), "--verbose", "--output-format", "stream-json",
@@ -287,6 +294,7 @@ def run_trial(root, identifier, *, synthetic_stream=None):
     except FileExistsError as error:
         raise ValueError("trial already has an attempt") from error
 
+    isolation = None
     if synthetic:
         raw, exit_code, status, elapsed = synthetic_stream, 0, "complete", None
         if arm == "B":
@@ -302,6 +310,7 @@ def run_trial(root, identifier, *, synthetic_stream=None):
         env = environment()
         try:
             executable = preflight(plan, project, env)
+            isolation = grading.backend()
         except (ValueError, OSError, subprocess.TimeoutExpired):
             write_json(result_path, {"status": "preflight_failed", "started_utc": started})
             raise
@@ -328,7 +337,7 @@ def run_trial(root, identifier, *, synthetic_stream=None):
         "provider_setup_confirmed": setup_ok, "guard_setup_confirmed": guard_ok,
         "provider_checks": provider_checks, "provider_builtin_plugins": inventory,
         "metrics": {**metrics, **guard, "wall_seconds": elapsed},
-        "acceptance": evaluate(project, challenge, arm),
+        "acceptance": evaluate(project, challenge, arm, trusted_fixture=synthetic, isolation=isolation),
     }
     write_json(result_path, result)
     return result

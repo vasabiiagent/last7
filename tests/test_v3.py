@@ -779,6 +779,14 @@ class RecoveryTests(V3Case):
         self.assertIsNone(guard.maybe_checkpoint(self.proj, self.meas(five=50), 90, NOW))
         self.assertEqual(self.cps(), [])
 
+    def test_failed_automatic_write_can_retry_same_window(self):
+        with mock.patch("last7.checkpoint.create", side_effect=OSError("test write failure")):
+            with self.assertRaises(OSError):
+                guard.maybe_checkpoint(self.proj, self.meas(five=91), 90, NOW)
+        self.assertFalse((self.proj / ".last7" / "autockpt.json").exists())
+        self.assertIsNotNone(guard.maybe_checkpoint(self.proj, self.meas(five=91), 90, NOW))
+        self.assertEqual(len(self.cps()), 1)
+
     def test_crossing_creates_exactly_one(self):
         self.assertIsNotNone(guard.maybe_checkpoint(self.proj, self.meas(five=91), 90, NOW))
         self.assertIsNone(guard.maybe_checkpoint(self.proj, self.meas(five=95), 90, NOW + 5))

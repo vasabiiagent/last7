@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Only the latest release (0.3.x) receives fixes.
+Only the latest published release receives fixes.
 
 ## Reporting a vulnerability
 
@@ -26,6 +26,7 @@ there is no bounty.
   project-local files, refuses symlinked or unparsable settings, and uninstall removes
   only entries whose command matches LAST7's own `guard hook|statusline`.
   A previous statusLine is restored only from a signed record.
+- **Checkpoint trust.** Resume labels stored text as unsigned and untrusted. The loader restricts checkpoint files to bounded regular files. Matching branch and commit metadata leaves working-tree freshness unknown.
 - **Data minimization.** Hook events hold salted fingerprints and coarse metadata,
   never prompts, source, tool output, credentials, file names or full commands.
 - **Output safety.** Receipts and reports strip control characters, redact secret

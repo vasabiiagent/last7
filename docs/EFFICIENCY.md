@@ -16,6 +16,28 @@
 
 The 55.65% difference in estimated cost is an observation from one invalid A/B pair. B ran second, used more cache reads and fewer cache writes, and received no Guard advisory. The pilot provides zero verified pairs and no basis for attributing the difference to LAST7.
 
+## Reconciled preliminary observations
+
+Claude Code 2.1.311 and Sonnet 4.6 were recorded for the historical recovery and advisory pilots. Percentages are unweighted paired means of LAST7 minus control. Negative values mean the LAST7 arm was lower. Estimated costs are provider-reported API equivalents.
+
+| Historical set | Pairs | Estimated cost | Session wall time | Output tokens |
+| --- | ---: | ---: | ---: | ---: |
+| Recovery, original selection | 4 | −19.40% | −24.53% | −27.98% |
+| Recovery, all completed records located | 5 | −14.66% | −18.49% | −21.42% |
+| Waste prevention, original selection | 2 | −3.41% | +10.21% | −6.49% (one pair in the aggregate) |
+| Waste prevention, all completed records located | 3 | −12.08% | +12.82% | +7.70% |
+
+The additional reverse-order slug pair was 4.30% more expensive and 5.68% slower. The additional natural advisory pair had lower estimated cost, took 18.03% longer and emitted no advisories. The original selection supplied no exclusion reason for either completed pair. All three waste pairs showed zero change in repeated operations. All eight pairs reported acceptance, but the historical graders ran in agent-writable workspaces, effective setup could not be replayed and the old recovery arm received its notes directly in the prompt. No pair qualifies as a validated result under the hardened protocol. [Sanitized reconciliation and exclusions](../benchmarks/evidence/reconciled-observations.json) · [Original pilot summary](../benchmarks/evidence/live-pilots-1.json)
+
+The older billing pilot and two export-reconciliation pairs were excluded because of provider setup or plugin inventory mismatches, despite recorded passing acceptance. Ten scheduled challenge arms and three prepared economic suites had no recorded result. Forty-four synthetic arms exercised the harness only. A historical delivery canary had no matched comparator. None of those records enter the historical means above. [Sanitized exclusion ledger](../benchmarks/evidence/reconciled-observations.json)
+
+## Next comparison against native recovery
+
+1. **Freeze the design.** Use the same CLI and model build, tools, effort, permissions, time limits, committed starter, interrupted files and hidden acceptance cases. Create a scripted pre-interruption transcript with the same explicit objective, constraints, completed steps and remaining work for every arm. Record its digest and each handoff's digest before continuing.
+2. **Compare three recovery paths.** Resume the original session with the provider's native feature. Start a fresh session with plain notes inline. Start another fresh session with the same facts from LAST7 in the same prompt position. The current offline prepare command produces the two byte-identical fresh prompts as a parity control. Native-session setup and execution remain a separate future study. Native history is part of that treatment. Keep any unrelated information out of the scripted transcript.
+3. **Preregister order and cache strata.** Schedule at least six pairs per challenge and each primary contrast, balanced by order within the challenge and cache stratum. Define warmed trials with an identical planned warm-up, and record exact elapsed time from warm-up to treatment. A fresh client does not guarantee a cold cache. Label cache states by observed reads and writes, including unknowns. Report order-specific results and the effect of excluding unexpected cache hits using preregistered rules.
+4. **Report complete outcome and cost.** Grade each arm outside the candidate process. Record failures, incomplete and interrupted runs, uncached input, output, cache reads and writes, estimated cost, elapsed time, and checkpoint or manual-note preparation overhead. Report accepted pairs and acceptance over all attempts. Provider estimates are separate from invoices or subscription quota effects.
+
 ## Design
 
 The benchmark covers a timezone-sensitive billing defect, a configuration feature, a behavior-preserving parcel-pricing refactor and a mixed-format finance reconciliation fix. Each matched pair uses byte-identical starter files, the same prompt and acceptance suite, and the same Claude Code version, model, effort, tool permissions and limits. Both sessions start fresh in separate temporary directories. The treatment adds the current Smart Guard hooks with context injection explicitly enabled. The harness evaluates the final implementation outside the agent session. [Pilot commands and study protocol](../benchmarks/README.md)
@@ -46,4 +68,4 @@ The first pair is a feasibility pilot. Check that the CLI reports the expected s
 
 For stronger descriptive evidence, preregister at least six or more pairs per challenge with an even pair count, alternate order and report every result. Use acceptance rate over all attempts as the quality outcome. Compare estimated cost and wall time alongside token, cache and tool observations. Fresh sessions can still hit shared provider caches. Record cache counts, trial timing, run order and the model configuration, and interpret close or inconsistent effects as inconclusive. A study of this size provides descriptive evidence under the tested conditions. Quality non-inferiority and general savings across tasks, models or hosts would require a larger design.
 
-The tasks are small, public and use file tools only. They do not model extended interactive workflows, shell-heavy coding, external tools or subagents. Provider retries, background activity and model updates can affect the measurements. The revised provider protocol has been checked offline. Its first successful live validation is still pending.
+The tasks are small, public and use file tools only. They do not model extended interactive workflows, shell-heavy coding, external tools or subagents. Provider retries, background activity and model updates can affect the measurements. The hardened provider protocol has been exercised offline. It has no new validated live trials.
