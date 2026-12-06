@@ -102,4 +102,4 @@ The historical recovery pilot showed lower estimated cost and wall time on avera
 
 ## Support
 
-LAST7 is free. Funding is optional and never gates a feature. USDT on BEP20 or TRC20 via a static page with no backend or tracking ([details](docs/SPONSORSHIP.md)). The page is live only after the maintainer enables GitHub Pages.
+LAST7 is free. Funding is optional and never gates a feature. USDT on BEP20 or TRC20 via a static page with no backend or tracking ([details](docs/SPONSORSHIP.md)). [Support page](https://vasabiiagent.github.io/last7/support/).

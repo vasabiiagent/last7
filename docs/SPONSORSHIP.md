@@ -1,6 +1,6 @@
 # Sponsorship
 
-**Status: configured, not yet published.** Both addresses are in `site/support/config.json`; the page is served only after Pages is enabled, and `.github/FUNDING.yml` is added only after the live URL is verified (no Sponsor button before that). There are no sponsors; this page will never list fake ones.
+**Status: live** at https://vasabiiagent.github.io/last7/support/ (both QR codes decoded to the configured addresses on the public page). `.github/FUNDING.yml` points the Sponsor button there. No transfers have been tested or verified by this repository. There are no sponsors; this page will never list fake ones.
 
 LAST7 is MIT-licensed and free. No feature, hook or command asks for payment. Support is voluntary and one-time; "monthly" means choosing to pay again.
 
