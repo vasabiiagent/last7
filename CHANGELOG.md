@@ -7,7 +7,7 @@
 - `last7 agents` reports provider capabilities. Claude Code Guard has fixture coverage, Codex has an experimental normalization helper outside the installed hook path, and Cursor can use the local handoff workflow. [Compatibility](docs/COMPATIBILITY.md)
 - Benchmarks use operator-owned acceptance checks, isolated candidate execution, and replayable attempt records. The test matrix runs both application and benchmark suites on Linux, macOS, and Windows.
 - Historical pilot results include favorable, unfavorable, and invalid outcomes. None meets the hardened validation protocol, and the release claims no general token, time, or cost savings. [Evidence and limitations](docs/EFFICIENCY.md)
-- The optional funding page and address validators are included. Funding stays disabled until the maintainer supplies valid addresses.
+- The optional funding page and address validators are included. The static support page is configured with two maintainer-supplied USDT receiving addresses (BEP20, TRC20); the page works only once the maintainer enables GitHub Pages. No backend, tracking or transaction verification.
 
 ## 0.4.1 - Presentation polish
 

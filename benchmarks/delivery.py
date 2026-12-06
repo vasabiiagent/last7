@@ -66,8 +66,14 @@ def run(model, version, budget, turns):
         raw, code, status, _ = harness.collect(command, work, env, 180, input_bytes=harness.claude_input(PROMPT))
         summary, checks, _ = live.measure_session(raw, plan, work, guard=True)
         _, guard_ok = harness.measure.guard_metrics(log, "B")
-        if code != 0 or status != "complete" or not summary["session_ok"] or not all(checks.values()) or not guard_ok:
-            raise Mismatch("delivery probe failed protocol validation")
+        failed = [n for n, ok in (("exit_code", code == 0), ("status", status == "complete"),
+                                  ("session_ok", bool(summary["session_ok"])), ("guard_log", bool(guard_ok)))
+                  if not ok] + [f"check:{k}" for k, v in checks.items() if not v]
+        if failed:
+            kept = Path(tempfile.mkdtemp(prefix="last7-delivery-")) / "stream.jsonl"
+            kept.write_bytes(raw)
+            raise Mismatch(f"delivery probe failed protocol validation: {', '.join(failed)} "
+                           f"(exit={code}, status={status}; raw stream kept at {kept})")
         return parse(raw.decode("utf-8").splitlines())
 
 

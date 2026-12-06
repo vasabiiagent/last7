@@ -71,6 +71,15 @@ class Measurements(unittest.TestCase):
                 self.assertFalse(checks["plugins"])
                 self.assertIsNone(inventory)
 
+    def test_claude_2_1_311_bundled_telemetry_plugin_is_accepted(self):
+        control, init, terminal = fixture()
+        names = ("cc-plugin-agents-md", "cc-plugin-telemetry", "cc-plugin-plugin-authoring")
+        init.update(tools=["Edit", "Glob", "Grep", "Read", "Write"], plugins=[
+            {"name": n, "path": "builtin", "source": f"{n}@builtin"} for n in names])
+        _, checks, inventory, _ = measure.provider_metrics(encode(control, init, terminal), PLAN, PROJECT)
+        self.assertTrue(checks["plugins"])
+        self.assertEqual(inventory, sorted(names))
+
     def test_required_metadata_and_provider_trace_fail_closed(self):
         control, init, terminal = fixture()
         other_model = "claude-other"

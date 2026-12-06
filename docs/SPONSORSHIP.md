@@ -1,11 +1,11 @@
 # Sponsorship
 
-**Status: not active.** No receiving addresses are configured, so the support page shows "not active", and `.github/FUNDING.yml` does not exist (no Sponsor button). There are no sponsors; this page will never list fake ones.
+**Status: configured, not yet published.** Both addresses are in `site/support/config.json`; the page is served only after Pages is enabled, and `.github/FUNDING.yml` is added only after the live URL is verified (no Sponsor button before that). There are no sponsors; this page will never list fake ones.
 
 LAST7 is MIT-licensed and free. No feature, hook or command asks for payment. Support is voluntary and one-time; "monthly" means choosing to pay again.
 
 ## How it works (static only)
-`site/support/` is a static page: network picker, address, locally generated QR (vendored MIT `qrcode-generator` 1.4.4, no third-party requests), copy button, suggested amounts (5 / 15 / 29 / 49 USDT; 249 / 999 for teams and organizations) and network warnings. No backend, database, wallet connection or transaction verification. It shows nothing payable unless **both** `USDT_BEP20_ADDRESS` (BNB Smart Chain, `0x…`) and `USDT_TRC20_ADDRESS` (TRON, `T…`) in `site/support/config.json` pass syntax checks. BEP20 and TRC20 USDT are different assets and not interchangeable.
+`site/support/` is a static page: network picker, address, locally generated QR (vendored MIT `qrcode-generator` 1.4.4, no third-party requests), copy button, suggested amounts (5 / 15 / 29 / 49 / 99 USDT) and network warnings. No backend, database, wallet connection or transaction verification. It shows nothing payable unless **both** `USDT_BEP20_ADDRESS` (BNB Smart Chain, `0x…`) and `USDT_TRC20_ADDRESS` (TRON, `T…`) in `site/support/config.json` pass syntax checks. BEP20 and TRC20 USDT are different assets and not interchangeable.
 
 ## Activation (maintainer, after approving addresses)
 1. Verify each address in your own wallet for the correct network and USDT, and send a small test transfer.

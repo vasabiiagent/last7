@@ -4,6 +4,8 @@
 
 More intelligence. Less waste.
 
+**The open-source, local-first context recovery and efficiency layer for AI coding agents.** Zero runtime dependencies, no telemetry, no external AI requests. Savings are unmeasured; see [the evidence](docs/EFFICIENCY.md).
+
 LAST7 shows what Claude Code consumed and which operations it repeated. It tracks explicit objectives and turns local evidence into a shareable receipt. Handoffs and checkpoints help your next coding agent pick up where you left off.
 
 ```sh
@@ -100,4 +102,4 @@ The historical recovery pilot showed lower estimated cost and wall time on avera
 
 ## Support
 
-LAST7 is free. Funding is optional and currently not active ([details](docs/SPONSORSHIP.md)).
+LAST7 is free. Funding is optional and never gates a feature. USDT on BEP20 or TRC20 via a static page with no backend or tracking ([details](docs/SPONSORSHIP.md)). The page is live only after the maintainer enables GitHub Pages.

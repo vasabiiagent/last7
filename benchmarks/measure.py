@@ -8,7 +8,7 @@ from pathlib import Path, PurePosixPath, PureWindowsPath
 TOOLS = ("Read", "Glob", "Grep", "Edit", "Write")
 SETTINGS_REQUEST = "benchmark-settings"
 BUILTIN_PLUGINS = {
-    "2.1.311": ("cc-plugin-agents-md", "cc-plugin-plugin-authoring"),
+    "2.1.311": ("cc-plugin-agents-md", "cc-plugin-plugin-authoring", "cc-plugin-telemetry"),
 }
 TOKEN_KEYS = ("input_tokens", "output_tokens", "cache_read_input_tokens",
               "cache_creation_input_tokens")
