@@ -56,7 +56,7 @@ def run_worker(directory, worker, args, stdin, *, trusted_fixture=False, isolati
     if trusted_fixture:
         return subprocess.run([sys.executable, "-I", "-B", "-c", worker, str(directory), *args],
                               input=stdin, capture_output=True, timeout=15,
-                              env={k: v for k, v in os.environ.items() if k in {"SystemRoot", "WINDIR"}})
+                              env={k: v for k, v in os.environ.items() if k.upper() in {"SYSTEMROOT", "WINDIR"}})
     docker, image = isolation or backend()
     name = "last7-grading-" + uuid.uuid4().hex
     try:
