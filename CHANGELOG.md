@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0 - Universal intelligence optimizer (advisory)
+
+- `OBSERVE -> OPTIMIZE -> EXECUTE` decision engine (`last7/optimizer.py`): PROCEED, ADVISE, REUSE_SUGGESTED, NARROW_SCOPE_SUGGESTED, CHANGE_APPROACH_SUGGESTED. Advisory only; it never blocks a tool, never touches permissions and returns PROCEED whenever evidence is missing.
+- Opt-in `last7 guard install --claude --optimize` adds a PreToolUse advisory hook. Advisories are deduplicated, rate-limited and tracked as emitted / repeated / changed. Model receipt is not observable and is reported as such.
+- Provider capability matrix and `last7 agents`. Codex support is EXPERIMENTAL and Cursor is UNSUPPORTED; see docs/COMPATIBILITY.md.
+- Optional funding page (`site/support`) and address validators. Disabled until the maintainer supplies valid addresses.
+- Benchmark protocol preflight and the Claude 2.1.311 bundled-plugin inventory check, with regression tests; latency benchmark (`python -m benchmarks.latency`).
+- No savings are claimed: the economic benchmark is inconclusive (see docs/EFFICIENCY.md).
+
 ## 0.4.1 - Presentation polish
 
 - Shared interactive renderer for the live dashboard, watch mode and synthetic demo, with ASCII panels, capacity meters and a compact layout for smaller terminals.

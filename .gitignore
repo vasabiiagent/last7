@@ -12,3 +12,5 @@ LAST7.md
 .last7/
 LAST7.json
 .claude/settings.local.json
+.last7-state.md
+launch/traffic.jsonl

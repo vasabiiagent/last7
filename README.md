@@ -82,6 +82,10 @@ Update an unpinned install with `pipx upgrade last7` or the virtual environment'
 
 Run `last7 uninstall --dry-run` in each configured project, then `last7 uninstall` to approve project integration removal. Run `pipx uninstall last7` to remove the package, or use `python -m pip uninstall last7` inside the installation environment. Checkpoints, reports and locally recorded observations are kept.
 
+## Optimizer (opt-in, advisory)
+
+`last7 guard install --claude --optimize` adds a PreToolUse hook that may suggest reusing an unchanged, already-read range, narrowing a huge read, or changing approach after repeated identical failures. It never blocks a tool or touches permissions, and a suggestion is not a prevented operation. Run `last7 agents` for what is supported: Claude Code is fixture-tested, Codex experimental, Cursor unsupported ([compatibility](docs/COMPATIBILITY.md)). No token savings are claimed; the benchmark is [inconclusive](docs/EFFICIENCY.md).
+
 ## Learn more
 
 - [Command reference and measurement details](docs/USAGE.md)
@@ -89,3 +93,7 @@ Run `last7 uninstall --dry-run` in each configured project, then `last7 uninstal
 - [Agent Kit](docs/AGENT_KIT.md)
 - [Benchmark and live verification protocol](docs/BENCHMARK.md)
 - [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT License](LICENSE)
+
+## Support
+
+LAST7 is free. Funding is optional and currently not active ([details](docs/SPONSORSHIP.md)).

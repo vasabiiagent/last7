@@ -1,21 +1,9 @@
 # Sponsorship
 
-**Status: not active.** No sponsor link, `FUNDING.yml`, or payment page exists for LAST7.
-Links will be added only after the receiving account and platform eligibility are
-confirmed. There are no sponsors yet; this page will never list fake ones.
+**Status: not active.** No receiving addresses, GitHub Sponsor button or `FUNDING.yml` exist, and none will be added until the maintainer supplies and confirms them. There are no sponsors, and this page will never list fake ones.
 
-LAST7 stays MIT-licensed and free. Sponsorship would fund maintenance, CI, and
-real-world benchmarking. Planned tiers (monthly, subject to change):
+LAST7 is MIT-licensed and free. No feature, hook or command asks for payment. Support is voluntary and one-time; monthly support means choosing to pay again.
 
-| Tier | Price | Intended for |
-| --- | --- | --- |
-| Supporter | $5 | Individuals who want LAST7 to keep improving |
-| Developer | $15 | Regular users; name in the supporters list (opt-in) |
-| Power User | $49 | Heavy daily users; input on roadmap priorities |
-| Startup | $250 | Small teams; logo in README (opt-in) |
-| Corporate | $1,000 | Companies depending on LAST7; priority triage of reproducible issues |
-| Strategic Partner | $2,500 | Organizations co-funding integrations (new agents, platforms); public roadmap influence, never control of the data model or privacy rules |
+Planned route: direct USDT to two maintainer-supplied public addresses (`USDT_BEP20_ADDRESS`, BNB Smart Chain, and `USDT_TRC20_ADDRESS`, TRON), shown on `site/support/`. These are different assets on different networks and are not interchangeable. The page stays disabled until both addresses validate (`last7/funding.py` checks syntax and TRON checksum only, not ownership). GitHub does not process these payments. No confirmation claims are made without blockchain verification.
 
-Principles: no tier changes privacy behavior, adds telemetry, or gates features.
-Sponsors get recognition and a voice in prioritization, not exclusive code.
-Outreach is by invitation only; LAST7 does not send unsolicited promotional messages.
+Suggested amounts (no promised benefits or SLAs): individuals $5 / $15 / $29 / $49; organizations $99 / $249 / $499 / $999.
