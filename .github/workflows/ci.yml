@@ -20,3 +20,12 @@ jobs:
       - run: python -m unittest discover -s benchmarks -t . -v
       - run: last7 --version
       - run: python -m last7 bench --iterations 50
+  docker-grading:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pull and pin the grading image by digest
+        run: |
+          docker pull python:3.13-slim
+          echo "LAST7_GRADER_IMAGE=$(docker image inspect python:3.13-slim --format '{{index .RepoDigests 0}}')" >> "$GITHUB_ENV"
+      - run: python -m benchmarks.docker_check

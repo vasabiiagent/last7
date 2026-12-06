@@ -1,9 +1,15 @@
 # Sponsorship
 
-**Status: not active.** No receiving addresses, GitHub Sponsor button or `FUNDING.yml` exist, and none will be added until the maintainer supplies and confirms them. There are no sponsors, and this page will never list fake ones.
+**Status: not active.** No receiving addresses are configured, so the support page shows "not active", and `.github/FUNDING.yml` does not exist (no Sponsor button). There are no sponsors; this page will never list fake ones.
 
-LAST7 is MIT-licensed and free. No feature, hook or command asks for payment. Support is voluntary and one-time; monthly support means choosing to pay again.
+LAST7 is MIT-licensed and free. No feature, hook or command asks for payment. Support is voluntary and one-time; "monthly" means choosing to pay again.
 
-Planned route: direct USDT to two maintainer-supplied public addresses (`USDT_BEP20_ADDRESS`, BNB Smart Chain, and `USDT_TRC20_ADDRESS`, TRON), shown on `site/support/`. These are different assets on different networks and are not interchangeable. The page stays disabled until both addresses validate (`last7/funding.py` checks syntax and TRON checksum only, not ownership). GitHub does not process these payments. No confirmation claims are made without blockchain verification.
+## How it works (static only)
+`site/support/` is a static page: network picker, address, locally generated QR (vendored MIT `qrcode-generator` 1.4.4, no third-party requests), copy button, suggested amounts (5 / 15 / 29 / 49 USDT; 249 / 999 for teams and organizations) and network warnings. No backend, database, wallet connection or transaction verification. It shows nothing payable unless **both** `USDT_BEP20_ADDRESS` (BNB Smart Chain, `0x…`) and `USDT_TRC20_ADDRESS` (TRON, `T…`) in `site/support/config.json` pass syntax checks. BEP20 and TRC20 USDT are different assets and not interchangeable.
 
-Suggested amounts (no promised benefits or SLAs): individuals $5 / $15 / $29 / $49; organizations $99 / $249 / $499 / $999.
+## Activation (maintainer, after approving addresses)
+1. Verify each address in your own wallet for the correct network and USDT, and send a small test transfer.
+2. Put both addresses in `site/support/config.json`; run `python3 -c "from last7 import funding; print(funding.valid_bep20('0x…'), funding.valid_trc20('T…'))"` (checks syntax and TRON checksum, not ownership).
+3. Scan each rendered QR with a wallet and confirm the address matches character for character.
+4. Enable Pages (Settings → Pages → Source: GitHub Actions), run the `pages` workflow.
+5. Add `.github/FUNDING.yml` with `custom: ["https://vasabiiagent.github.io/last7/support/"]`.

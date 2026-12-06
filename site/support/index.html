@@ -9,7 +9,7 @@
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
 main{max-width:640px;margin:0 auto;padding:32px 16px}h1{margin:0}h1 span{color:var(--acc)}
 .card{background:var(--card);border-radius:10px;padding:16px;margin:16px 0}.mut{color:var(--mut)}
-code{word-break:break-all}.warn{border-left:4px solid var(--acc);padding-left:12px}
+code{word-break:break-all}#qr svg{width:220px;max-width:100%;height:auto;background:#fff;padding:8px;border-radius:8px}button{font:inherit;padding:8px 14px;border-radius:8px;border:0;background:var(--acc);color:#1c1917;cursor:pointer}.warn{border-left:4px solid var(--acc);padding-left:12px}
 </style></head><body><main>
 <h1>LAST<span>7</span></h1><p><b>Make every token count.</b> LAST7 is free, MIT-licensed and local-first.
 Funding is voluntary and never gates any feature.</p>
@@ -17,13 +17,15 @@ Funding is voluntary and never gates any feature.</p>
 <p class="mut">The maintainer has not published receiving addresses. Nothing on this page can be paid.</p></div>
 <div class="card" id="pay" hidden><label>Network <select id="net"></select></label>
 <p>Send only <b id="tok"></b> on <b id="nw"></b> to:</p><p><code id="addr"></code></p>
-<button id="copy">Copy address</button>
+<div id="qr" aria-label="Address QR code"></div><p class="mut">Scan or copy the address. Suggested one-time amounts: <b>5 / 15 / 29 / 49</b> USDT (individuals), <b>249 / 999</b> USDT (teams and organizations). Any amount is welcome.</p>
+<button id="copy">Copy address</button> <span id="done" class="mut"></span>
 <p class="warn">Sending on another network can permanently lose funds. These are different assets on different networks, not interchangeable. Contributions are one-time and not refundable; monthly support means choosing to pay again.</p></div>
 <h2>Terms</h2><ul class="mut"><li>One-time voluntary contributions; no benefits, support or SLA are promised.</li>
 <li>Gross amounts only; this page cannot confirm any transaction.</li>
 <li>No wallet connection, no tracking, no cookies, no third-party requests.</li>
 <li>You are responsible for local payment, sanctions and tax rules.</li></ul>
 <p><a href="https://github.com/vasabiiagent/last7">Back to the repository</a></p>
+<script src="qrcode.js"></script>
 <script>
 fetch("config.json").then(r=>r.json()).then(c=>{
  const N={USDT_BEP20_ADDRESS:["BNB Smart Chain (BEP20)","USDT (Binance-Peg)",/^0x[0-9a-fA-F]{40}$/],
@@ -32,8 +34,8 @@ fetch("config.json").then(r=>r.json()).then(c=>{
  if(ok.length!==2)return; // all-or-nothing: stay disabled
  document.getElementById("state").hidden=false;document.getElementById("state").innerHTML="<b>Optional support</b>";
  const s=document.getElementById("net");ok.forEach(k=>s.add(new Option(N[k][0],k)));
- const show=()=>{const k=s.value;nw.textContent=N[k][0];tok.textContent=N[k][1];addr.textContent=c[k]};
+ const show=()=>{const k=s.value;nw.textContent=N[k][0];tok.textContent=N[k][1];addr.textContent=c[k];const q=qrcode(0,"M");q.addData(c[k]);q.make();document.getElementById("qr").innerHTML=q.createSvgTag({scalable:true,margin:2})};
  s.onchange=show;show();pay.hidden=false;
- copy.onclick=()=>navigator.clipboard.writeText(c[s.value]);
+ copy.onclick=()=>navigator.clipboard.writeText(c[s.value]).then(()=>{done.textContent="Copied"});
 }).catch(()=>{});
 </script></main></body></html>

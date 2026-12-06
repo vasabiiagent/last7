@@ -67,3 +67,8 @@ python3 -m benchmarks.economics --evidence benchmarks/evidence/reconciled-observ
 ```
 
 This command reports validated and historical observations separately. Add `--suite DIR` for operator-owned attempt directories. The original summaries remain archived. Costs are API-equivalent estimates, and no subscription quotas, billing impact or general savings can be inferred.
+
+## Docker grading check and live hook test
+
+- `LAST7_GRADER_IMAGE=<repo>@sha256:<digest> python -m benchmarks.docker_check` exercises the real container path (pass, fail, no network, read-only filesystem). CI runs it in the `docker-grading` job against a digest-pinned `python:3.13-slim`.
+- Smallest live hook test (one short session, uses your subscription; requires Claude Code 2.1.311): `python3 -m benchmarks.delivery --execute-subscription --claude-version 2.1.311 --max-turns 4`. Verdicts are `NOT_EMITTED`, `EMITTED` or `DELIVERED_TO_MODEL`. Not yet run.
