@@ -19,6 +19,14 @@ Intelligence Receipt, optional threshold checkpoint, synthetic benchmark.
 - Mission templates (for example "bug fix", "feature") with suggested objectives.
 - Windows-native hook command hardening.
 
+## Voluntary funding (proposed uses, not commitments)
+Contributions are optional, one-time, and never gate a feature. LAST7 stays MIT-licensed. If contributions arrive they may be used for the items below; none is a promise, a deadline or a return. Supporters receive no ownership, equity or financial return, and no sponsors are listed unless they ask.
+- Maintenance: CI, security fixes, Claude Code compatibility upkeep.
+- Better context recovery: checkpoint verification and compact, safe handoffs.
+- Agent integrations: only through documented extension surfaces.
+- Independent economic research: reproducible, pre-registered measurements of agent efficiency, published with limitations.
+- Future open-source tools in the same local-first, no-telemetry spirit.
+
 ## Non-goals
 Killing agent processes, bypassing rate limits, cloud sync, accounts, telemetry,
 inferring "task complete" from file existence or a clean Git tree.

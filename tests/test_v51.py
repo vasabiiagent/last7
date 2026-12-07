@@ -56,3 +56,22 @@ class SupportTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PackagingPrivacyTests(unittest.TestCase):
+    def test_packaged_config_matches_site_and_validates(self):
+        from pathlib import Path
+        root = Path(__file__).parent.parent
+        pkg = funding.load(root / "last7" / "support_config.json")
+        self.assertEqual(pkg, funding.load(root / "site" / "support" / "config.json"))
+        self.assertTrue(funding.status(pkg)["enabled"])
+
+    def test_shareable_svg_hides_mission_details(self):
+        from last7 import demo, receipt
+        d = dict(demo.fixture()[0])
+        d["title"] = "SECRET-PROJECT-TITLE"
+        d["objectives"] = {**d["objectives"], "items": [
+            {**i, "detail": "/Users/me/SECRET-PATH"} for i in d["objectives"]["items"]]}
+        svg = receipt.to_svg(receipt.shareable(d), include_details=False)
+        self.assertNotIn("SECRET", svg)
+        self.assertIn("github.com/vasabiiagent/last7", svg)

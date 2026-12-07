@@ -97,7 +97,7 @@ def hint_lines(stream=None) -> list:
 
 
 def support_text() -> str:
-    cfg = load(Path(__file__).resolve().parent.parent / "site" / "support" / "config.json")
+    cfg = load(Path(__file__).resolve().parent / "support_config.json")
     lines = ["LAST7 is free and MIT-licensed. Support is voluntary and never unlocks features.",
              f"Suggested: {SUGGESTED_USDT} USDT (any amount; one-time).", f"Page with QR codes: {PAGE_URL}"]
     for key, meta in NETWORKS.items():

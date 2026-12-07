@@ -17,3 +17,6 @@ last7 = "last7.cli:main"
 
 [tool.setuptools]
 packages = ["last7"]
+
+[tool.setuptools.package-data]
+last7 = ["support_config.json"]
