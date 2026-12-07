@@ -1,40 +1,84 @@
-# LAST7
+<h1 align="center"><span style="color:#fb923c">[ LAST7 ]</span> v0.6.0</h1>
+<h3 align="center">A Time Machine for AI Coding.</h3>
+<p align="center"><b>Your AI moves forward. You can go back.</b><br>Record. Replay. Recover.</p>
+<p align="center">
+<img alt="MIT" src="https://img.shields.io/badge/license-MIT-fb923c">
+<img alt="local-first" src="https://img.shields.io/badge/local--first-yes-fb923c">
+<img alt="zero runtime dependencies" src="https://img.shields.io/badge/runtime%20deps-0-fb923c">
+<img alt="no external AI requests" src="https://img.shields.io/badge/external%20AI%20requests-0-fb923c">
+</p>
 
-**Make every token count.**
+LAST7 is an open-source, local-first toolkit for AI coding sessions. **MIT licensed. Zero runtime dependencies. LAST7 makes no external AI requests and sends no telemetry.** Everything stays on your machine.
 
-More intelligence. Less waste.
+## Time Machine
 
-**The open-source, local-first context recovery and efficiency layer for AI coding agents.** Zero runtime dependencies, no telemetry, no external AI requests. Savings are unmeasured; see [the evidence](docs/EFFICIENCY.md).
+Agents edit fast and sometimes break things. LAST7 records what your project looked like, so you can look back and recover.
 
-LAST7 shows what Claude Code consumed and which operations it repeated. It tracks explicit objectives and turns local evidence into a shareable receipt. Handoffs and checkpoints help your next coding agent pick up where you left off.
+- **Record:** `last7 snapshot` for a manual snapshot, or opt in to `last7 record` (Ctrl-C stops it). Content is deduplicated, SHA-256 verified and size-bounded.
+- **Timeline:** `last7 timeline` lists real recorded snapshots with times and changed-file counts.
+- **Replay:** `last7 replay --open` builds an interactive offline dashboard with a slider, play/pause and added/modified/deleted counts. `last7 replay --share` strips paths, labels and snapshot IDs. See the [synthetic example page](docs/examples/timemachine-replay.html) (download and open locally).
+- **Recover safely:** `last7 rewind <id>` previews and verifies a snapshot. `last7 rewind <id> --to ../restored --yes` restores only into a new, empty directory outside your project. It never overwrites the original or runs recovered code, and the browser page cannot restore files.
 
-```sh
-pipx install git+https://github.com/vasabiiagent/last7.git
-last7 demo      # offline preview in seconds, no setup
+Real output of `last7 timemachine-demo` (fake project in a temporary directory; **all data is synthetic**):
+
+```text
+Make every token count.
+
+SYNTHETIC DEMO: fake project in a temporary directory; no real data.
+
+1. Original state     -> snapshot 2de782162071 (2 files; .env excluded)
+2. Modified           -> snapshot 50b8f81148c3 (2 files changed)
+3. Recorded timeline:
+   ID            TIME                  CHANGED  FILES  KIND
+   2de782162071  2026-12-07 21:52:42         2      2  manual  original
+   50b8f81148c3  2026-12-07 21:52:42         2      3  manual  after edits
+4. Isolated recovery  -> .../recovered
+   recovered app.py: print('v1')
+   original  app.py: print('v2 - broken') (untouched)
 ```
 
-**Recovery in three commands:** `last7 checkpoint --goal "..." --next "..."` before you stop, `last7 resume` in the next session or agent, then `last7 receipt --svg receipt.svg` to review (sharing is always your choice).
+Only history recorded *after* your first snapshot is recoverable. `.env`, key and credential files (by name), symlinks, binaries and Git-ignored files are skipped, but file **contents are not scanned**: secrets hardcoded in ordinary source files are stored locally. `.last7/` is self-ignored by Git; keep it private. See [usage](docs/USAGE.md#time-machine-v060).
 
-Run these commands from your project directory.
+## Quick start
+
+**Prerequisites:** Python 3.10+ and Git (needed only to install from GitHub). Claude Code is needed only for the usage features below.
 
 ```sh
-last7 init
-last7 live
-last7 report
+# With pipx (recommended)
+pipx install git+https://github.com/vasabiiagent/last7.git@v0.6.0
+last7 timemachine-demo        # offline synthetic demo, no setup
+
+# Without pipx: run straight from source
+git clone --branch v0.6.0 https://github.com/vasabiiagent/last7.git
+cd last7 && python3 -m last7 timemachine-demo
 ```
 
-1. **Set up.** `last7 demo` shows an offline preview first. `last7 init` defaults to Smart Guard for local observation and repeat advisories. Choose Monitor Only for silent observation or Continuity Only for manual checkpoints and handoffs. Use `--dry-run` to preview the project settings.
-2. **Watch.** Open Claude Code in the project and check `/status` and `/hooks`. Use `last7 live --watch` in a separate terminal for refreshes or `last7 live --plain` for one plain-text snapshot.
-3. **Review.** `last7 report --html --output report.html` saves an offline dashboard. Use `last7 report --format markdown` for Markdown or `last7 receipt --svg receipt.svg` for a shareable receipt.
+In your own project:
 
-## Demo
+```sh
+last7 snapshot "before refactor"
+last7 record --yes            # optional, opt-in; Ctrl-C to stop
+last7 timeline
+last7 replay --open           # or: last7 replay --share
+last7 rewind <id>             # preview; add --to ../restored --yes to recover
+```
+
+Add `.last7/` to your `.gitignore` if you track a custom ignore policy (LAST7 also self-ignores it). Windows: use `py -3 -m last7 ...` for the source route.
+
+## Also in LAST7
+
+- **Context recovery and agent handoffs:** `last7 checkpoint --goal "..." --next "..."`, then `last7 resume` in the next session or agent. Notes are labelled unsigned and untrusted.
+- **Claude Code usage insights:** `last7 init`, `last7 live`, `last7 report` show what Claude Code consumed and which operations repeated, with an optional shareable `last7 receipt`. Run `last7 demo` for an offline preview of synthetic data.
+- Guard hooks and objectives are opt-in and advisory. Token savings are **unmeasured**; see [the evidence](docs/EFFICIENCY.md). Quota readings are account-wide, and detector findings can be heuristic.
+
+### Usage dashboard demo
 
 This excerpt was captured from `last7 demo` in an 80-column terminal. All demo measurements are synthetic.
 
 ```text
 DEMO DATA / LIVE DASHBOARD
 [/7] LAST7  /  Demo live dashboard
-Make every token count.  v0.5.1
+Make every token count.  v0.6.0
 
 +------------------------------------+  +------------------------------------+
 | ACCOUNT CAPACITY                   |  | SESSION                            |
@@ -63,10 +107,6 @@ Quota readings are account-wide, and the HTML report labels them as historical. 
 
 Python 3.10+ and Git are required for the Git-based installation command. Once installed, LAST7 has zero runtime dependencies. Git is optional at runtime. Claude Code is needed for live usage and tool observations. LAST7 makes no external AI requests and sends no telemetry.
 
-## Time machine
-
-Local, opt-in snapshots you can rewind into a fresh directory: `last7 snapshot`, `last7 record`, `last7 timeline`, `last7 rewind <id> --to NEW_DIR --yes`, `last7 replay [--open] [--share]` (interactive offline dashboard; `--share` strips paths, labels and IDs; it cannot restore files, recovery stays in the terminal). Try `last7 timemachine-demo` (synthetic). `.env`, key/credential files (by name), symlinks and binaries are skipped, but file contents are not scanned, so secrets hardcoded in ordinary source files are stored locally (`.last7/` is self-ignored by Git; keep it private); only recorded history is recoverable. See [usage](docs/USAGE.md).
-
 ## Install, update and remove
 
 If pipx is unavailable, install it with your platform's package manager, such as `brew install pipx` on macOS, or use the [pipx installation guide](https://pipx.pypa.io/stable/installation/). If the shell cannot find a pipx-installed executable, follow pipx's PATH instructions or run the executable using its full path. LAST7 setup makes no system Python or global PATH changes.
@@ -75,19 +115,19 @@ To install into a dedicated virtual environment:
 
 ```sh
 python3 -m venv .venv
-.venv/bin/python -m pip install git+https://github.com/vasabiiagent/last7.git
+.venv/bin/python -m pip install git+https://github.com/vasabiiagent/last7.git@v0.6.0
 .venv/bin/last7 init
 ```
 
 On Windows use `py -3 -m venv .venv` and the executables in `.venv\Scripts\`, such as `.venv\Scripts\last7.exe`.
 
-Pin the package to a published GitHub tag by appending it to the URL. This example installs the published v0.3.0 release:
+Examples pin the published v0.6.0 tag. Drop `@v0.6.0` to track the default branch:
 
 ```sh
-pipx install git+https://github.com/vasabiiagent/last7.git@v0.3.0
+pipx install git+https://github.com/vasabiiagent/last7.git@v0.6.0
 ```
 
-Update an unpinned install with `pipx upgrade last7` or the virtual environment's `python -m pip install --upgrade git+https://github.com/vasabiiagent/last7.git`. After relocating or replacing an environment, rerun `last7 init` to update the launcher path.
+Update with `pipx install --force git+https://github.com/vasabiiagent/last7.git@<newer-tag>` or the virtual environment's `python -m pip install --upgrade git+https://github.com/vasabiiagent/last7.git@v0.6.0`. After relocating or replacing an environment, rerun `last7 init` to update the launcher path.
 
 Run `last7 uninstall --dry-run` in each configured project, then `last7 uninstall` to approve project integration removal. Run `pipx uninstall last7` to remove the package, or use `python -m pip uninstall last7` inside the installation environment. Checkpoints, reports and locally recorded observations are kept.
 
@@ -107,6 +147,12 @@ The historical recovery pilot showed lower estimated cost and wall time on avera
 - [Benchmark and live verification protocol](docs/BENCHMARK.md)
 - [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT License](LICENSE)
 
-## Support
+## Support LAST7
 
-LAST7 is free. Run `last7 support` for the page and addresses (`--open` to launch it, `--dismiss` to silence the one-time hint). Funding is optional and never gates a feature. USDT on BEP20 or TRC20 via a static page with no backend or tracking ([details](docs/SPONSORSHIP.md)). [Support page](https://vasabiiagent.github.io/last7/support/) · [Funding roadmap](docs/ROADMAP.md#voluntary-funding-proposed-uses-not-commitments). Feedback and bugs: [open an issue](https://github.com/vasabiiagent/last7/issues/new/choose) or see [Contributing](CONTRIBUTING.md).
+LAST7 is MIT-licensed and free. Every feature, including Time Machine, stays free: no paywalls, no pressure, no tracking.
+
+If it saved you a bad afternoon, a **suggested one-time contribution of 15 USDT** (any amount, always optional) helps fund maintenance, future integrations and new open-source technologies. These are proposed uses, not commitments ([roadmap](docs/ROADMAP.md#voluntary-funding-proposed-uses-not-commitments)).
+
+**[Support page](https://vasabiiagent.github.io/last7/support/)** (USDT on BEP20 or TRC20, static page, no backend) · `last7 support` in your terminal · [details](docs/SPONSORSHIP.md)
+
+Feedback and bugs: [open an issue](https://github.com/vasabiiagent/last7/issues/new/choose) or see [Contributing](CONTRIBUTING.md).
