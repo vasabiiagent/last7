@@ -65,7 +65,7 @@ Python 3.10+ and Git are required for the Git-based installation command. Once i
 
 ## Time machine
 
-Local, opt-in snapshots you can rewind into a fresh directory: `last7 snapshot`, `last7 record`, `last7 timeline`, `last7 rewind <id> --to NEW_DIR --yes`, `last7 replay`. Try `last7 timemachine-demo` (synthetic). `.env`, key/credential files (by name), symlinks and binaries are skipped, but file contents are not scanned, so secrets hardcoded in ordinary source files are stored locally (`.last7/` is self-ignored by Git; keep it private); only recorded history is recoverable. See [usage](docs/USAGE.md).
+Local, opt-in snapshots you can rewind into a fresh directory: `last7 snapshot`, `last7 record`, `last7 timeline`, `last7 rewind <id> --to NEW_DIR --yes`, `last7 replay [--open] [--share]` (interactive offline dashboard; `--share` strips paths, labels and IDs; it cannot restore files, recovery stays in the terminal). Try `last7 timemachine-demo` (synthetic). `.env`, key/credential files (by name), symlinks and binaries are skipped, but file contents are not scanned, so secrets hardcoded in ordinary source files are stored locally (`.last7/` is self-ignored by Git; keep it private); only recorded history is recoverable. See [usage](docs/USAGE.md).
 
 ## Install, update and remove
 

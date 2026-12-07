@@ -149,3 +149,43 @@ class HardeningTests(TempDirCase):
         (self.out / "real").mkdir()
         with self.assertRaises(tm.TimeError):
             tm.restore(self.root, s, link)
+
+
+class ReplayTests(TempDirCase):
+    def setUp(self):
+        super().setUp()
+        self.write("secret_plan.py", "print(1)\n")
+        tm.snapshot(self.root, "label</script><script>alert(1)</script>")
+        self.write("b.py", "x\n")
+        tm.snapshot(self.root)
+
+    def test_share_mode_hides_private_data(self):
+        h = tm.replay_html(self.root, share=True)
+        for needle in ("secret_plan", "b.py", "alert(1)", self.root.name, "print(1)"):
+            self.assertNotIn(needle, h)
+        s = tm.list_snapshots(self.root)
+        self.assertNotIn(s[0]["id"], h)
+        self.assertIn("SHARE MODE", h)
+
+    def test_untrusted_data_cannot_break_out(self):
+        h = tm.replay_html(self.root)
+        self.assertEqual(h.count("<script"), 2)
+        self.assertNotIn("</script><script>alert", h)
+        self.assertIn("\\u003c/script", h)
+
+    def test_no_external_requests_and_support_link(self):
+        h = tm.replay_html(self.root)
+        self.assertIn("default-src 'none'", h)
+        for bad in ("src=http", "href='http://", "<link", "fetch(", "XMLHttpRequest", "innerHTML"):
+            self.assertNotIn(bad, h)
+        self.assertIn("15 USDT", h)
+        self.assertIn("last7 rewind", h)
+
+    def test_cli_share_and_no_overwrite(self):
+        import contextlib, io
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
+            self.assertEqual(tm.run("replay", ["--path", str(self.root), "--share"]), 0)
+            self.assertEqual(tm.run("replay", ["--path", str(self.root), "--share"]), 1)
+        out = (self.root / ".last7/replay-share.html").read_text()
+        self.assertNotIn("secret_plan", out)

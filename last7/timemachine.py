@@ -273,22 +273,94 @@ def timeline_lines(root: Path) -> list:
     return lines
 
 
-def replay_html(root: Path, synthetic: bool = False) -> str:
-    rows = []
-    for s in list_snapshots(root):
-        det = "".join(f"<li class='{c}'>{html.escape(p)}</li>"
-                      for c, k in (("a", "added"), ("m", "modified"), ("d", "deleted")) for p in s[k][:20])
-        rows.append(f"<section><h3>{html.escape(s['id'])} <small>{when(s['t'])} · "
-                    f"{s['changed']} changed · {len(s['files'])} files</small></h3>"
-                    f"<ul>{det}</ul></section>")
-    banner = "<p class='syn'>SYNTHETIC DEMO DATA</p>" if synthetic else ""
-    return ("<!doctype html><meta charset=utf-8><title>LAST7 replay</title><style>"
-            "body{font:14px system-ui;background:#111;color:#eee;max-width:760px;margin:2em auto;padding:0 1em}"
-            "section{border-left:3px solid #fb923c;padding:.2em 1em;margin:1em 0}small{color:#999}"
-            "li.a{color:#4ade80}li.m{color:#eab308}li.d{color:#f87171}.syn{color:#fb923c;font-weight:bold}"
-            "</style><h1>[ LAST7 ] Project replay</h1>" + banner
-            + "<p>Only recorded snapshots are shown. Local file; contains paths only, no file contents.</p>"
-            + ("".join(rows) or "<p>No snapshots.</p>"))
+def _json_script(obj) -> str:
+    """JSON safe inside <script type=application/json>: no tag/entity breakouts."""
+    return (json.dumps(obj, ensure_ascii=True).replace("<", "\\u003c").replace(">", "\\u003e")
+            .replace("&", "\\u0026"))
+
+
+_REPLAY_CSS = (
+    ":root{--o:#fb923c;--bg:#0d0d0f;--p:#17171b;--t:#ececf1;--m:#8b8b96;--a:#4ade80;--e:#eab308;--d:#f87171}"
+    "*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:14px/1.5 system-ui,sans-serif}"
+    "main{max-width:880px;margin:0 auto;padding:24px 16px}h1{font-size:20px;margin:0}h1 b{color:var(--o)}"
+    ".sub{color:var(--m);margin:4px 0 16px}.badge{display:inline-block;border:1px solid var(--o);color:var(--o);"
+    "border-radius:99px;padding:1px 10px;font-size:12px;margin-left:8px}"
+    ".card{background:var(--p);border:1px solid #26262c;border-radius:12px;padding:16px;margin:12px 0}"
+    "#bar{display:flex;gap:3px;align-items:flex-end;height:64px}"
+    "#bar button{flex:1;min-width:3px;background:#3a3a44;border:0;border-radius:2px 2px 0 0;cursor:pointer;padding:0}"
+    "#bar button.on{background:var(--o)}"
+    ".ctl{display:flex;gap:8px;align-items:center;margin-top:12px}.ctl button{background:#23232a;color:var(--t);"
+    "border:1px solid #33333b;border-radius:8px;padding:6px 14px;cursor:pointer}.ctl button:hover{border-color:var(--o)}"
+    "input[type=range]{flex:1;accent-color:var(--o)}"
+    ".stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.stats div{background:#101014;border-radius:8px;padding:10px;text-align:center}"
+    ".stats b{display:block;font-size:22px}.a b{color:var(--a)}.m b{color:var(--e)}.d b{color:var(--d)}"
+    "ul{margin:8px 0 0;padding-left:18px;max-height:220px;overflow:auto;font-family:ui-monospace,monospace;font-size:12px}"
+    "li.a{color:var(--a)}li.m{color:var(--e)}li.d{color:var(--d)}code{background:#101014;padding:2px 6px;border-radius:4px;color:var(--o)}"
+    "pre{background:#101014;padding:10px;border-radius:8px;overflow:auto}a{color:var(--o)}small,.mut{color:var(--m)}"
+    "@media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}")
+
+_REPLAY_JS = """
+(function(){
+var D=JSON.parse(document.getElementById('d').textContent),S=D.snaps,i=Math.max(0,S.length-1),timer=null;
+function $(x){return document.getElementById(x)}
+function fmt(t){return new Date(t*1000).toLocaleString()}
+function lst(id,arr,cls){var u=$(id);u.textContent='';(arr||[]).forEach(function(p){var l=document.createElement('li');l.className=cls;l.textContent=p;u.appendChild(l)})}
+function bars(){var m=Math.max.apply(null,S.map(function(s){return s.changed}).concat([1])),b=$('bar');b.textContent='';
+S.forEach(function(s,k){var e=document.createElement('button');e.style.height=Math.max(8,Math.round(s.changed/m*100))+'%';
+e.title=s.name;e.setAttribute('aria-label','Snapshot '+(k+1));e.onclick=function(){stop();go(k)};b.appendChild(e)})}
+function go(k){if(!S.length)return;i=Math.min(Math.max(k,0),S.length-1);var s=S[i];
+$('sl').value=i;$('pos').textContent=(i+1)+' / '+S.length;$('nm').textContent=s.name;$('tm').textContent=fmt(s.t);
+$('na').textContent=s.added;$('nm2').textContent=s.modified;$('nd').textContent=s.deleted;$('nf').textContent=s.files;
+$('lab').textContent=s.label||'';
+lst('la',s.pa,'a');lst('lm',s.pm,'m');lst('ld',s.pd,'d');$('rid').textContent=s.rid;
+var bs=$('bar').children;for(var q=0;q<bs.length;q++)bs[q].className=q===i?'on':''}
+function stop(){if(timer){clearInterval(timer);timer=null;$('pp').textContent='Play'}}
+$('pp').onclick=function(){if(timer){stop();return}if(i>=S.length-1)i=-1;$('pp').textContent='Pause';
+timer=setInterval(function(){if(i>=S.length-1){stop();return}go(i+1)},900)};
+$('pv').onclick=function(){stop();go(i-1)};$('nx').onclick=function(){stop();go(i+1)};
+$('sl').max=Math.max(0,S.length-1);$('sl').oninput=function(){stop();go(+this.value)};
+bars();go(i)})();
+"""
+
+
+def replay_html(root: Path, synthetic: bool = False, share: bool = False) -> str:
+    """Self-contained offline dashboard. share=True omits paths, labels and IDs."""
+    from . import funding
+    snaps = []
+    for n, s in enumerate(list_snapshots(root), 1):
+        d = {"name": f"#{n}" if share else s["id"], "rid": "<id>" if share else s["id"], "t": s["t"],
+             "added": len(s["added"]), "modified": len(s["modified"]), "deleted": len(s["deleted"]),
+             "changed": s["changed"], "files": len(s["files"])}
+        if not share:
+            d.update(label=s.get("label", ""), pa=s["added"][:50], pm=s["modified"][:50], pd=s["deleted"][:50])
+        snaps.append(d)
+    data = {"share": share, "synthetic": synthetic, "snaps": snaps}
+    badge = "<span class=badge>SYNTHETIC DEMO DATA</span>" if synthetic else ""
+    badge += "<span class=badge>SHARE MODE · no paths or labels</span>" if share else ""
+    lists = "" if share else ("<h4>Added</h4><ul id=la></ul><h4>Modified</h4><ul id=lm></ul><h4>Deleted</h4><ul id=ld></ul>")
+    if share:
+        lists = "<p class=mut>File names and labels are hidden in share mode.</p>"
+    rec = ("<pre>last7 rewind <span id=rid></span> --to ../restored --yes</pre>"
+           "<p class=mut>Restore happens only in your terminal, into a new empty directory outside the project. "
+           "This page cannot restore or modify files.</p>")
+    return ("<!doctype html><html lang=en><head><meta charset=utf-8>"
+            "<meta name=viewport content='width=device-width,initial-scale=1'>"
+            "<meta http-equiv='Content-Security-Policy' content=\"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'\">"
+            "<title>LAST7 Time Machine</title><style>" + _REPLAY_CSS + "</style></head><body><main>"
+            "<h1><b>[ LAST7 ]</b> Time Machine" + badge + "</h1>"
+            "<p class=sub>Only recorded snapshots are shown; history before the first snapshot is not recoverable.</p>"
+            "<div class=card><div id=bar></div><div class=ctl><button id=pv>Prev</button><button id=pp>Play</button>"
+            "<button id=nx>Next</button><input id=sl type=range min=0 value=0 aria-label='Snapshot slider'>"
+            "<span id=pos class=mut></span></div></div>"
+            "<div class=card><h3 style='margin:0'><span id=nm></span> <small id=tm></small> <small id=lab></small></h3>"
+            "<div class=stats style='margin-top:10px'><div class=a><b id=na>0</b>added</div>"
+            "<div class=m><b id=nm2>0</b>modified</div><div class=d><b id=nd>0</b>deleted</div>"
+            "<div><b id=nf>0</b>files</div></div>" + lists + "</div>"
+            "<div class=card><h3 style='margin:0 0 8px'>Recover this snapshot</h3>" + rec + "</div>"
+            "<p class=mut>Voluntary support (suggested 15 USDT): <a href='" + html.escape(funding.PAGE_URL) +
+            "' rel='noopener noreferrer'>" + html.escape(funding.PAGE_URL) + "</a> · never required.</p>"
+            "<script type=application/json id=d>" + _json_script(data) + "</script><script>" + _REPLAY_JS +
+            "</script></main></body></html>")
 
 
 def _root(path: str) -> Optional[Path]:
@@ -323,6 +395,8 @@ def run(cmd: str, argv: list) -> int:
         p.add_argument("--yes", action="store_true", help="approve restoring into --to")
     elif cmd == "replay":
         p.add_argument("--out", help="HTML output file (default: .last7/replay.html)")
+        p.add_argument("--share", action="store_true", help="privacy-safe: no paths, labels or snapshot IDs")
+        p.add_argument("--open", action="store_true", help="open the page in the default browser")
     elif cmd == "timemachine-demo":
         p.add_argument("--keep", help="directory to keep the demo in (default: temporary)")
     a = p.parse_args(argv)
@@ -380,13 +454,22 @@ def run(cmd: str, argv: list) -> int:
             print(f"Restored {n} files into {d}. Nothing was executed; review before use.")
             return 0
         if cmd == "replay":
-            out = Path(a.out) if a.out else root / ".last7" / "replay.html"
-            out.parent.mkdir(parents=True, exist_ok=True)
-            if out.exists():
-                print(f"error: {out} exists", file=sys.stderr)
+            name = "replay-share.html" if a.share else "replay.html"
+            out = Path(a.out) if a.out else root / ".last7" / name
+            if out.exists() or out.is_symlink():
+                print(f"error: {out} exists; remove it or use --out", file=sys.stderr)
                 return 1
-            out.write_text(replay_html(root), encoding="utf-8")
-            print(f"Wrote {out} (private, local, no external assets).")
+            if not a.out:
+                _tl(root, create=True)
+            out.parent.mkdir(parents=True, exist_ok=True)
+            with open(out, "x", encoding="utf-8") as fh:
+                fh.write(replay_html(root, share=a.share))
+            print(f"Wrote {out} (" + ("share mode: no paths, labels or IDs" if a.share
+                  else "private; contains file paths, do not share") + "; offline, no external requests).")
+            if a.open:
+                import webbrowser
+                if not webbrowser.open(out.resolve().as_uri()):
+                    print("Could not launch the default browser.", file=sys.stderr)
             return 0
         if cmd == "timemachine-demo":
             return demo(a.keep)

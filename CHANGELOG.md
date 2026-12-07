@@ -6,7 +6,7 @@
 - `last7 record [--interval N] [--yes]` is explicit opt-in foreground recording; snapshots only when files change; Ctrl-C stops. No hooks installed.
 - `last7 timeline` lists recorded snapshot IDs, times and changed-file counts.
 - `last7 rewind [id] [--to NEW_DIR --yes]` previews and verifies a snapshot, then restores only into a new or empty directory outside the project. Never overwrites the project, never executes code, rejects unsafe paths; files restore non-executable.
-- `last7 replay` writes a private, offline HTML timeline (paths only, no contents). `last7 timemachine-demo` runs a labelled synthetic demo.
+- `last7 replay [--open] [--share]` writes an interactive offline dark-mode dashboard (slider, play/pause/prev/next, added/modified/deleted counts, recovery command, voluntary support link). Vanilla JS, strict CSP, no external requests; data is escaped and rendered via textContent. `--share` omits paths, labels and snapshot IDs. Never restores from the browser. `last7 timemachine-demo` runs a labelled synthetic demo.
 - Hardening: storage dirs, manifests and objects are symlink-checked and bounded; `.last7/` self-ignores in Git; demo refuses existing destinations. Secret filtering is by file name/type only; contents are not scanned.
 - Only recorded history is recoverable; nothing before the first snapshot.
 
