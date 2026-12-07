@@ -89,3 +89,57 @@ class TimeMachineTests(TempDirCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class HardeningTests(TempDirCase):
+    def setUp(self):
+        super().setUp()
+        self.write("a.py", "one\n")
+        self.out = Path(tempfile.mkdtemp())
+
+    def test_demo_rejects_existing(self):
+        import contextlib, io
+        with contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(tm.demo(str(self.out)), 3)
+        self.assertEqual(list(self.out.iterdir()), [])
+
+    def test_storage_gitignored(self):
+        tm.snapshot(self.root)
+        self.assertEqual((self.root / ".last7/.gitignore").read_text(), "*\n")
+
+    def test_symlinked_storage_rejected(self):
+        (self.root / ".last7").mkdir()
+        (self.root / ".last7/timeline").symlink_to(self.out)
+        with self.assertRaises(tm.TimeError):
+            tm.snapshot(self.root)
+        self.assertEqual(list(self.out.iterdir()), [])
+
+    def test_symlinked_object_rejected(self):
+        s = tm.snapshot(self.root)
+        o = self.root / ".last7/timeline/objects" / s["files"]["a.py"]["sha"]
+        o.unlink()
+        outside = self.out / "x"
+        outside.write_bytes(b"one\n")
+        o.symlink_to(outside)
+        self.assertTrue(tm.verify(self.root, s))
+
+    def test_symlinked_dir_not_followed(self):
+        (self.root / "sub").symlink_to(self.out)
+        (self.out / "leak.txt").write_text("leak")
+        self.assertNotIn("sub/leak.txt", tm.scan(self.root))
+
+    def test_oversize_and_bad_manifest(self):
+        self.write("big.txt", "x" * (tm.MAX_FILE_BYTES + 1))
+        self.assertNotIn("big.txt", tm.scan(self.root))
+        s = tm.snapshot(self.root)
+        f = self.root / ".last7/timeline/snaps" / f"{s['id']}.json"
+        f.write_text('{"id":"../../x","t":1,"files":{}}')
+        self.assertEqual(tm.list_snapshots(self.root), [])
+
+    def test_restore_symlink_destination(self):
+        s = tm.snapshot(self.root)
+        link = self.out / "link"
+        link.symlink_to(self.out / "real")
+        (self.out / "real").mkdir()
+        with self.assertRaises(tm.TimeError):
+            tm.restore(self.root, s, link)

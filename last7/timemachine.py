@@ -17,6 +17,8 @@ from typing import Optional
 from . import git, privacy, ui
 
 MAX_FILE_BYTES = 512 * 1024
+MAX_MANIFEST_BYTES = 2 * 1024 * 1024
+_HEX = set("0123456789abcdef")
 MAX_FILES = 2000
 MAX_SNAPSHOTS = 200
 MAX_STORE_BYTES = 100 * 1024 * 1024
@@ -39,6 +41,12 @@ def _tl(root: Path, create: bool = False) -> Path:
     if create:
         for sub in ("objects", "snaps"):
             (cur / sub).mkdir(mode=0o700, exist_ok=True)
+        for g in (root / ".last7" / ".gitignore", cur / ".gitignore"):
+            if not g.exists() and not g.is_symlink():
+                g.write_text("*\n", encoding="utf-8")  # keep snapshots out of Git
+    for sub in ("objects", "snaps"):
+        if (cur / sub).is_symlink():
+            raise TimeError(f"unsafe directory: {cur / sub}")
     return cur
 
 
@@ -72,16 +80,30 @@ def scan(root: Path) -> dict:
             continue
         p = root / rel
         try:
-            st = p.lstat()
-            if not stat.S_ISREG(st.st_mode) or st.st_size > MAX_FILE_BYTES:
+            if (root / p.parent).resolve() != p.parent.resolve() or root.resolve() not in p.resolve().parents:
                 continue
-            data = p.read_bytes()
+            data = _read_bounded(p, MAX_FILE_BYTES)
         except OSError:
             continue
         if b"\0" in data[:4096]:
             continue
         found[rel] = data
     return found
+
+
+def _read_bounded(path: Path, limit: int) -> bytes:
+    """Read a regular file without following symlinks, at most limit bytes."""
+    fd = os.open(path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
+    try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            raise OSError("not a regular file")
+        with os.fdopen(fd, "rb", closefd=False) as fh:
+            data = fh.read(limit + 1)
+    finally:
+        os.close(fd)
+    if len(data) > limit:
+        raise OSError("file too large")
+    return data
 
 
 def _sha(b: bytes) -> str:
@@ -96,13 +118,25 @@ def _manifest_id(files: dict, parent: Optional[str], t: int) -> str:
     return _sha(json.dumps([files, parent, t], sort_keys=True).encode())[:12]
 
 
+def _valid(snap) -> bool:
+    try:
+        return (isinstance(snap["files"], dict) and set(snap["id"]) <= _HEX and isinstance(snap["t"], int)
+                and all(isinstance(m["sha"], str) and len(m["sha"]) == 64 and set(m["sha"]) <= _HEX
+                        and isinstance(m["size"], int) and 0 <= m["size"] <= MAX_FILE_BYTES
+                        for m in snap["files"].values()))
+    except (KeyError, TypeError):
+        return False
+
+
 def list_snapshots(root: Path) -> list:
     d = root / ".last7" / "timeline" / "snaps"
     out = []
     if d.is_dir():
         for f in d.glob("*.json"):
             try:
-                out.append(json.loads(f.read_text(encoding="utf-8")))
+                snap = json.loads(_read_bounded(f, MAX_MANIFEST_BYTES).decode("utf-8"))
+                if _valid(snap):
+                    out.append(snap)
             except (OSError, ValueError):
                 continue
     return sorted(out, key=lambda s: (s.get("seq", 0), s["t"]))
@@ -152,6 +186,7 @@ def snapshot(root: Path, label: str = "", auto: bool = False) -> Optional[dict]:
 
 
 def find(root: Path, sid: str) -> dict:
+    sid = sid.lower() if set(sid.lower()) <= _HEX else ""
     hits = [s for s in list_snapshots(root) if s["id"].startswith(sid)] if sid else []
     if len(hits) != 1:
         raise TimeError(f"snapshot not found or ambiguous: {sid!r}")
@@ -174,11 +209,11 @@ def verify(root: Path, snap: dict) -> list:
         if not _safe_rel(rel):
             problems.append(f"unsafe path: {rel!r}")
             continue
-        f = obj / meta["sha"]
-        if f.is_symlink() or not f.is_file():
-            problems.append(f"missing object: {rel}")
-        elif _sha(f.read_bytes()) != meta["sha"]:
-            problems.append(f"corrupt object: {rel}")
+        try:
+            if _sha(_read_bounded(obj / meta["sha"], MAX_FILE_BYTES)) != meta["sha"]:
+                problems.append(f"corrupt object: {rel}")
+        except OSError:
+            problems.append(f"missing or unsafe object: {rel}")
     return problems
 
 
@@ -187,6 +222,8 @@ def check_dest(root: Path, dest: Path) -> Path:
     if dest.is_symlink():
         raise TimeError("destination must not be a symlink")
     d = dest.resolve()
+    if d.parent.is_symlink():
+        raise TimeError("destination parent must not be a symlink")
     r = root.resolve()
     if d == r or r in d.parents or d in r.parents:
         raise TimeError("destination must be outside the original project and not contain it")
@@ -196,6 +233,8 @@ def check_dest(root: Path, dest: Path) -> Path:
 
 
 def restore(root: Path, snap: dict, dest: Path) -> int:
+    if not _valid(snap):
+        raise TimeError("invalid snapshot manifest")
     problems = verify(root, snap)
     if problems:
         raise TimeError("integrity check failed: " + "; ".join(problems[:3]))
@@ -204,13 +243,16 @@ def restore(root: Path, snap: dict, dest: Path) -> int:
     obj = root / ".last7" / "timeline" / "objects"
     n = 0
     for rel, meta in snap["files"].items():
-        target = (d / rel).resolve()
-        if d not in target.parents:
-            raise TimeError(f"path escapes destination: {rel!r}")
+        target = d / rel
         target.parent.mkdir(parents=True, exist_ok=True)
-        with open(target, "xb") as fh:  # exclusive create: never overwrite or follow links
-            fh.write((obj / meta["sha"]).read_bytes())
-        os.chmod(target, 0o644)  # never executable
+        if target.parent.resolve() != target.parent or d not in target.parents:
+            raise TimeError(f"path escapes destination: {rel!r}")
+        content = _read_bounded(obj / meta["sha"], MAX_FILE_BYTES)
+        if _sha(content) != meta["sha"]:
+            raise TimeError(f"object changed during restore: {rel}")
+        fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0), 0o644)
+        with os.fdopen(fd, "wb") as fh:  # exclusive create: never overwrite or follow links
+            fh.write(content)
         n += 1
     return n
 
@@ -292,7 +334,8 @@ def run(cmd: str, argv: list) -> int:
             s = snapshot(root, a.label)
             print(f"Snapshot {s['id']}: {len(s['files'])} files, {s['changed']} changed, "
                   f"{s['new_bytes']} new bytes stored (unchanged content deduplicated).")
-            print("Stored locally in .last7/timeline/. Secrets, .env, symlinks, binaries and ignored files are excluded.")
+            print("Stored locally in .last7/timeline/. Excluded by name/type: .env, key/credential files, symlinks, binaries, ignored files.")
+            print("Note: file CONTENTS are not scanned; secrets hardcoded in ordinary source files ARE stored locally. .last7/ is self-ignored by Git; keep it private.")
             return 0
         if cmd == "timeline":
             print("\n".join(timeline_lines(root)))
@@ -357,9 +400,17 @@ def demo(keep: Optional[str] = None) -> int:
     import tempfile
     print(ui.banner())
     print("SYNTHETIC DEMO: fake project in a temporary directory; no real data.\n")
-    base = Path(keep).expanduser().resolve() if keep else Path(tempfile.mkdtemp(prefix="last7-demo-"))
+    if keep:
+        kp = Path(keep).expanduser()
+        if kp.exists() or kp.is_symlink() or kp.parent.is_symlink():
+            print(f"error: demo destination already exists or is unsafe: {kp}", file=sys.stderr)
+            return 3
+        base = kp.resolve()
+        base.mkdir(parents=True)
+    else:
+        base = Path(tempfile.mkdtemp(prefix="last7-demo-"))
     proj = base / "project"
-    proj.mkdir(parents=True, exist_ok=True)
+    proj.mkdir()
     (proj / "app.py").write_text("print('v1')\n")
     (proj / "notes.md").write_text("# demo\n")
     (proj / ".env").write_text("TOKEN=synthetic\n")
