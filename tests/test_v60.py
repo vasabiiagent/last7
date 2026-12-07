@@ -15,7 +15,8 @@ class TimeMachineTests(TempDirCase):
         self.write("key.pem", "k\n")
         self.write("img.png", "x")
         self.write("node_modules/x.js", "x")
-        (self.root / "link").symlink_to(self.root / "a.py")
+        if os.name != "nt":
+            (self.root / "link").symlink_to(self.root / "a.py")
         self.dest = Path(tempfile.mkdtemp()) / "out"
 
     def test_exclusions(self):
@@ -31,7 +32,7 @@ class TimeMachineTests(TempDirCase):
         self.write("a.py", "two\n")
         s3 = tm.snapshot(self.root)
         self.assertEqual(s3["modified"], ["a.py"])
-        self.assertEqual(s3["new_bytes"], 4)
+        self.assertEqual(s3["new_bytes"], len((self.root / "a.py").read_bytes()))
         self.assertIsNone(tm.snapshot(self.root, auto=True))
 
     def test_tamper_detected(self):
@@ -49,7 +50,8 @@ class TimeMachineTests(TempDirCase):
         self.assertEqual(tm.restore(self.root, s, self.dest), 1)
         self.assertEqual((self.dest / "a.py").read_text(), "one\n")
         self.assertEqual((self.root / "a.py").read_text(), "changed\n")
-        self.assertFalse(os.access(self.dest / "a.py", os.X_OK))
+        if os.name != "nt":
+            self.assertFalse(os.access(self.dest / "a.py", os.X_OK))
 
     def test_bad_destinations(self):
         s = tm.snapshot(self.root)
@@ -107,6 +109,7 @@ class HardeningTests(TempDirCase):
         tm.snapshot(self.root)
         self.assertEqual((self.root / ".last7/.gitignore").read_text(), "*\n")
 
+    @unittest.skipIf(os.name == "nt", "symlinks need privileges on Windows")
     def test_symlinked_storage_rejected(self):
         (self.root / ".last7").mkdir()
         (self.root / ".last7/timeline").symlink_to(self.out)
@@ -114,6 +117,7 @@ class HardeningTests(TempDirCase):
             tm.snapshot(self.root)
         self.assertEqual(list(self.out.iterdir()), [])
 
+    @unittest.skipIf(os.name == "nt", "symlinks need privileges on Windows")
     def test_symlinked_object_rejected(self):
         s = tm.snapshot(self.root)
         o = self.root / ".last7/timeline/objects" / s["files"]["a.py"]["sha"]
@@ -123,6 +127,7 @@ class HardeningTests(TempDirCase):
         o.symlink_to(outside)
         self.assertTrue(tm.verify(self.root, s))
 
+    @unittest.skipIf(os.name == "nt", "symlinks need privileges on Windows")
     def test_symlinked_dir_not_followed(self):
         (self.root / "sub").symlink_to(self.out)
         (self.out / "leak.txt").write_text("leak")
@@ -136,6 +141,7 @@ class HardeningTests(TempDirCase):
         f.write_text('{"id":"../../x","t":1,"files":{}}')
         self.assertEqual(tm.list_snapshots(self.root), [])
 
+    @unittest.skipIf(os.name == "nt", "symlinks need privileges on Windows")
     def test_restore_symlink_destination(self):
         s = tm.snapshot(self.root)
         link = self.out / "link"
