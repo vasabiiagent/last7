@@ -10,7 +10,10 @@ LAST7 shows what Claude Code consumed and which operations it repeated. It track
 
 ```sh
 pipx install git+https://github.com/vasabiiagent/last7.git
+last7 demo      # offline preview in seconds, no setup
 ```
+
+**Recovery in three commands:** `last7 checkpoint --goal "..." --next "..."` before you stop, `last7 resume` in the next session or agent, then `last7 receipt --svg receipt.svg` to review (sharing is always your choice).
 
 Run these commands from your project directory.
 
@@ -20,7 +23,7 @@ last7 live
 last7 report
 ```
 
-1. **Set up.** `last7 init` defaults to Smart Guard for local observation and repeat advisories. Choose Monitor Only for silent observation or Continuity Only for manual checkpoints and handoffs. Use `--dry-run` to preview the project settings.
+1. **Set up.** `last7 demo` shows an offline preview first. `last7 init` defaults to Smart Guard for local observation and repeat advisories. Choose Monitor Only for silent observation or Continuity Only for manual checkpoints and handoffs. Use `--dry-run` to preview the project settings.
 2. **Watch.** Open Claude Code in the project and check `/status` and `/hooks`. Use `last7 live --watch` in a separate terminal for refreshes or `last7 live --plain` for one plain-text snapshot.
 3. **Review.** `last7 report --html --output report.html` saves an offline dashboard. Use `last7 report --format markdown` for Markdown or `last7 receipt --svg receipt.svg` for a shareable receipt.
 
@@ -31,7 +34,7 @@ This excerpt was captured from `last7 demo` in an 80-column terminal. All demo m
 ```text
 DEMO DATA / LIVE DASHBOARD
 [/7] LAST7  /  Demo live dashboard
-Make every token count.  v0.4.1
+Make every token count.  v0.5.1
 
 +------------------------------------+  +------------------------------------+
 | ACCOUNT CAPACITY                   |  | SESSION                            |
@@ -102,4 +105,4 @@ The historical recovery pilot showed lower estimated cost and wall time on avera
 
 ## Support
 
-LAST7 is free. Funding is optional and never gates a feature. USDT on BEP20 or TRC20 via a static page with no backend or tracking ([details](docs/SPONSORSHIP.md)). [Support page](https://vasabiiagent.github.io/last7/support/).
+LAST7 is free. Run `last7 support` for the page and addresses (`--open` to launch it, `--dismiss` to silence the one-time hint). Funding is optional and never gates a feature. USDT on BEP20 or TRC20 via a static page with no backend or tracking ([details](docs/SPONSORSHIP.md)). [Support page](https://vasabiiagent.github.io/last7/support/) · [Funding roadmap](docs/ROADMAP.md#voluntary-funding-proposed-uses-not-commitments). Feedback and bugs: [open an issue](https://github.com/vasabiiagent/last7/issues/new/choose) or see [Contributing](CONTRIBUTING.md).

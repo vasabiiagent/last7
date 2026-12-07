@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.1 - Terminal support and recovery polish
+
+- `last7 support [--open] [--dismiss]` shows the voluntary support page (suggested 15 USDT, BEP20/TRC20) in the terminal. A single optional hint appears after `last7 checkpoint` on an interactive terminal only, never in piped output, CI, hooks or agent context; `--dismiss` hides it permanently. No backend, tracking, payment verification or feature gating.
+- `last7 resume` highlights the first recorded next action, labelled unverified and never executed.
+
 ## 0.5.0 - Advisory optimizer and safer recovery
 
 - Opt in to Claude Code tool guidance with `last7 guard install --claude --optimize`. Read reuse requires verified coverage from a successful text response and a matching file snapshot. Advisories leave tool permissions and results unchanged. Reinstall existing opt-in hooks to record the new coverage evidence.

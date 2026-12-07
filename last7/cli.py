@@ -27,7 +27,7 @@ def build_parser() -> argparse.ArgumentParser:
         prog="last7",
         description=f"{TAGLINE} Start with last7 init, then last7 live and last7 report. "
                     "Run last7 without a subcommand to generate a handoff.",
-        epilog="More commands: demo, receipt, checkpoint, checkpoints, resume, doctor, kit, settings, uninstall, guard, mission, bench "
+        epilog="More commands: demo, support, receipt, checkpoint, checkpoints, resume, doctor, kit, settings, uninstall, guard, mission, bench "
                "(see `last7 <cmd> --help`)",
     )
     p.add_argument("--version", action="version", version=f"LAST7 v{__version__}")
@@ -145,6 +145,9 @@ def _checkpoint(args) -> int:
     print(ui.status("ok", f"Checkpoint saved: {path.relative_to(root)}"))
     print("Recommended: add `.last7/` to your .gitignore (LAST7 does not edit it).")
     print("No source code was read into the checkpoint or modified.")
+    from . import funding
+    for line in funding.hint_lines():
+        print(ui.paint(line, "dim"))
     return EXIT_OK
 
 
