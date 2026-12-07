@@ -1,0 +1,39 @@
+# Free open-source CI mirroring .github/workflows/ci.yml (Windows + Linux).
+# macOS is verified locally on the candidate commit; GitHub Actions stays intact.
+version: "{build}"
+branches:
+  only: [main, /release\/.*/]
+
+image:
+  - Visual Studio 2022
+  - Ubuntu2204
+
+environment:
+  matrix:
+    - PYVER: "3.10"
+    - PYVER: "3.13"
+
+install:
+  - cmd: set PATH=C:\Python%PYVER:.=%-x64;C:\Python%PYVER:.=%-x64\Scripts;%PATH%
+  - cmd: python -m pip install . tzdata
+  - sh: |
+      V=$(ls -d $HOME/venv${PYVER}* 2>/dev/null | sort -V | tail -1)
+      if [ -z "$V" ]; then echo "no python $PYVER venv on image"; exit 1; fi
+      . "$V/bin/activate"
+      python -m pip install .
+
+build: off
+
+test_script:
+  - python --version
+  - python -m unittest discover -s tests -v
+  - python -m unittest discover -s benchmarks -t . -v
+  - last7 --version
+  - python -m last7 bench --iterations 50
+  # Docker grading, as in the GitHub workflow (Linux image only, once).
+  - sh: |
+      if [ "$PYVER" = "3.13" ]; then
+        docker pull python:3.13-slim
+        export LAST7_GRADER_IMAGE=$(docker image inspect python:3.13-slim --format '{{index .RepoDigests 0}}')
+        python -m benchmarks.docker_check
+      fi
