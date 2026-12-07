@@ -64,3 +64,17 @@ last7 demo --html docs/examples/report.html --svg docs/examples/receipt.svg --fo
 ```
 
 Both commands use bundled synthetic fixtures. You can copy the dashboard text from stdout or capture it with your terminal recorder. The demo leaves project runtime data untouched. To verify a real Claude Code session, follow [the live verification protocol](BENCHMARK.md).
+
+## Time machine (v0.6.0)
+
+```
+last7 snapshot "before refactor"      # manual snapshot
+last7 record --yes                    # opt-in; Ctrl-C to stop
+last7 timeline
+last7 rewind                          # list; then:
+last7 rewind <id>                     # preview + integrity check
+last7 rewind <id> --to ../restored --yes
+last7 replay                          # .last7/replay.html
+last7 timemachine-demo                # synthetic offline demo
+```
+Recovery targets must be new or empty directories outside the project. Add `.last7/` to `.gitignore`.

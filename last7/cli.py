@@ -9,6 +9,7 @@ from . import TAGLINE, __version__, checkpoint, cli3, doctor, git, handoff, kit,
 from .handoff import clean
 
 EXIT_OK, EXIT_EXISTS, EXIT_BAD_PATH, EXIT_WRITE, EXIT_CHECKPOINT = 0, 1, 2, 3, 4
+TM_COMMANDS = {"record", "snapshot", "timeline", "rewind", "replay", "timemachine-demo"}
 SUBCOMMANDS = {"checkpoint", "checkpoints", "resume", "doctor", "kit"}
 
 
@@ -27,7 +28,7 @@ def build_parser() -> argparse.ArgumentParser:
         prog="last7",
         description=f"{TAGLINE} Start with last7 init, then last7 live and last7 report. "
                     "Run last7 without a subcommand to generate a handoff.",
-        epilog="More commands: demo, support, receipt, checkpoint, checkpoints, resume, doctor, kit, settings, uninstall, guard, mission, bench "
+        epilog="More commands: record, snapshot, timeline, rewind, replay, timemachine-demo, demo, support, receipt, checkpoint, checkpoints, resume, doctor, kit, settings, uninstall, guard, mission, bench "
                "(see `last7 <cmd> --help`)",
     )
     p.add_argument("--version", action="version", version=f"LAST7 v{__version__}")
@@ -236,6 +237,9 @@ def _kit(args) -> int:
 
 def main(argv: Optional[list] = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
+    if argv and argv[0] in TM_COMMANDS:
+        from . import timemachine
+        return timemachine.run(argv[0], argv[1:])
     if argv and argv[0] in cli3.COMMANDS:
         return cli3.main(argv[0], argv[1:])
     if argv and argv[0] in SUBCOMMANDS:
