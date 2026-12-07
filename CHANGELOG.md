@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.0 - Time machine
+
+- `last7 snapshot [label]` stores deduplicated, SHA-256 verified copies of project text files in `.last7/timeline/`. Respects Git ignore rules; excludes `.env`, keys and credentials, symlinks, binaries, caches and LAST7 storage. Limits: 512 KB per file, 2000 files, 200 snapshots, 100 MB store. Never touches the Git index or history.
+- `last7 record [--interval N] [--yes]` is explicit opt-in foreground recording; snapshots only when files change; Ctrl-C stops. No hooks installed.
+- `last7 timeline` lists recorded snapshot IDs, times and changed-file counts.
+- `last7 rewind [id] [--to NEW_DIR --yes]` previews and verifies a snapshot, then restores only into a new or empty directory outside the project. Never overwrites the project, never executes code, rejects unsafe paths; files restore non-executable.
+- `last7 replay` writes a private, offline HTML timeline (paths only, no contents). `last7 timemachine-demo` runs a labelled synthetic demo.
+- Only recorded history is recoverable; nothing before the first snapshot.
+
 ## 0.5.1 - Terminal support and recovery polish
 
 - `last7 support [--open] [--dismiss]` shows the voluntary support page (suggested 15 USDT, BEP20/TRC20) in the terminal. A single optional hint appears after `last7 checkpoint` on an interactive terminal only, never in piped output, CI, hooks or agent context; `--dismiss` hides it permanently. No backend, tracking, payment verification or feature gating.
