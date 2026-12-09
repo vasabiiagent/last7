@@ -52,7 +52,7 @@
   "checks": {
    "arms_A_C_only": true,
    "each_task_has_both_arms_per_group": true,
-   "positions_balanced": false,
+   "positions_balanced": true,
    "starters_identical_across_arms": true,
    "acceptance_outside_workspaces": true,
    "sandbox_on": true
