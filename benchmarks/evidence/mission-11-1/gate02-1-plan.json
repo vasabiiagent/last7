@@ -1,0 +1,57 @@
+{
+  "schema": 2,
+  "tools": [
+    "Read",
+    "Glob",
+    "Grep",
+    "Edit",
+    "Write",
+    "Bash"
+  ],
+  "optimize": true,
+  "sandbox": true,
+  "mode": "live",
+  "model": "claude-sonnet-5-5",
+  "effort": "low",
+  "claude_code_version": "2.1.311",
+  "max_turns": 12,
+  "estimated_budget_usd_per_run": 0.6,
+  "timeout_seconds": 300,
+  "platform": "Darwin",
+  "python": "3.14.5",
+  "implementation_sha256": "dac0cacaf6680c0cf0bfaa39a43d062d0b536cac2bd07dfea1a3d4050399fcce",
+  "challenges": {
+    "alloc-orders": {
+      "starter": "42fa3f0ee0b81ba6721b796eef38a16b81f66e0b4cfb23ca62808921af058467",
+      "prompt": "ba834bb2fd5a523adec8c4bfd6f07bf3ec0075c070fc5c2dd73e78d7a65f6d74",
+      "acceptance": "f3639f7d82b4e26601a8372294e351ccc5c09a2e737606ce58ccca6fba7de003",
+      "reference:test_alloc.py": "444063d07d61ecd17acbd6851ee4a449a223bf90658f94d6a189e2b85d74855e"
+    }
+  },
+  "schedule": [
+    {
+      "id": "alloc-orders-01-A",
+      "challenge": "alloc-orders",
+      "pair": 1,
+      "arm": "A"
+    },
+    {
+      "id": "alloc-orders-01-C",
+      "challenge": "alloc-orders",
+      "pair": 1,
+      "arm": "C"
+    },
+    {
+      "id": "alloc-orders-02-C",
+      "challenge": "alloc-orders",
+      "pair": 2,
+      "arm": "C"
+    },
+    {
+      "id": "alloc-orders-02-A",
+      "challenge": "alloc-orders",
+      "pair": 2,
+      "arm": "A"
+    }
+  ]
+}
