@@ -233,7 +233,9 @@ def preflight():
     check("missing_data_stays_unknown", lambda: not ok2 and not all(c2.values()) and m2["estimated_cost_usd"] is None
           and m2["tool_calls"] is None)
     t0 = time.perf_counter()
-    _, _, status, _ = run.collect([sys.executable, "-c", "import time; time.sleep(30)"], tmp, run.environment(), 1)
+    _, _, status, _ = run.collect([sys.executable, "-c", "import time; time.sleep(30)"], tmp,
+                              {**run.environment(), **{k: v for k, v in os.environ.items()
+                                                       if k.upper() in {"SYSTEMROOT", "WINDIR"}}}, 1)
     check("timeout_enforced", lambda: status == "timed_out" and time.perf_counter() - t0 < 10)
     rows = [{"task": "t", "arm": "A", "rep": 1, "accepted": False, "status": "timed_out", "cost_usd": 0.2},
             {"task": "t", "arm": "C", "rep": 1, "accepted": True, "status": "ok", "cost_usd": None}]
