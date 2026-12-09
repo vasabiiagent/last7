@@ -21,3 +21,9 @@ One historical Claude Code session recorded a reuse advisory and a reply contain
 - Claude Code 2.1.311: hook behavior is exercised by fixtures that follow the documented stdin/stdout contract.
 - Codex 0.174.0: the binary exposes hook events (`PreToolUse`, `PostToolUse`, `PreCompact`, `PostCompact`, `SessionStart`) and a hook-trust gate (`--dangerously-bypass-hook-trust`). The normalization helper has fixture coverage only and is outside the shipped hook dispatch. Codex hook installation is unsupported.
 - Cursor has no Guard adapter. Local checkpoint JSON and handoff text can be used independently of the provider.
+
+## Live verification, v0.7.0 gate (Claude Code 2.1.311, macOS)
+
+- VERIFIED LIVE: project-local `last7 init --profile monitor-only` in a fresh directory; a real `claude -p` session fired the SessionStart hook and LAST7 recorded a `startup` event.
+- NOT VERIFIED LIVE: statusline usage readings (5-hour, weekly, context). `claude -p` does not run the statusline, and one scripted interactive attempt exited before any reading was recorded. Without readings, `last7` correctly reported UNKNOWN. These capabilities remain TESTED WITH FIXTURES (a simulated payload exercised the statusline-to-status path).
+- Rate-limit fields are provided by Claude Code only for some subscription plans, so readings may be absent even in an interactive session.
