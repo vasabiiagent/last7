@@ -142,5 +142,47 @@ class BenchConfigTests(unittest.TestCase):
             configs.summarize([{"arm": "A"}])
 
 
+class RunnerTests(unittest.TestCase):
+    def test_offline_preflight_all_pass(self):
+        res = configs.preflight()
+        self.assertEqual({k: v for k, v in res.items() if not v[0]}, {})
+        self.assertGreaterEqual(len(res), 20)
+
+    def test_synthetic_suite_rows_report_and_inconclusive(self):
+        root = run.prepare(["ledger-sync"], 2, "A", "claude-sonnet-4-6", "low", "2.1.311", 6, 0.35, 120,
+                           synthetic=True, second="C", tools=(*run.measure.TOOLS, "Bash"))
+        plan = run.load_json(root / "plan.json")
+        self.assertEqual([t["arm"] for t in plan["schedule"]], ["A", "C", "C", "A"])
+        rows = configs.rows_from_suite(root)
+        self.assertTrue(all(r["status"] == "not_run" and r["cost_usd"] is None for r in rows))
+        self.assertEqual(configs.verdict(configs.summarize(rows))["verdict"], "INCONCLUSIVE")
+        first = plan["schedule"][0]
+        run.run_trial(root, first["id"], synthetic_stream=run.synthetic_events(plan, root / first["id"] / "project"))
+        rows = configs.rows_from_suite(root)
+        done = [r for r in rows if r["status"] != "not_run"]
+        self.assertEqual(len(done), 1)
+        self.assertFalse(done[0]["accepted"])          # unchanged starter fails independent acceptance
+        sm = configs.summarize(rows)
+        self.assertIsNone(sm["arms"]["A"]["cost_per_success_usd"])
+        self.assertEqual(configs.verdict(sm)["verdict"], "INCONCLUSIVE")
+
+    def test_verdict_only_from_valid_complete_results(self):
+        def row(arm, cost, ok=True):
+            return {"task": "t", "arm": arm, "rep": 1, "accepted": ok, "status": "ok", "cost_usd": cost}
+        v = configs.verdict(configs.summarize([row("A", 0.10), row("C", 0.08)]))
+        self.assertEqual((v["verdict"], v["cost_per_success_delta_pct"], v["direction"]), ("PRELIMINARY", -20.0, "lower"))
+        worse = configs.verdict(configs.summarize([row("A", 0.10), row("C", 0.12)]))
+        self.assertEqual(worse["direction"], "higher")
+        bad = row("C", 0.01)
+        bad["valid"] = False
+        self.assertEqual(configs.verdict(configs.summarize([row("A", 0.1), bad]))["verdict"], "INCONCLUSIVE")
+
+    def test_competitor_manifest_never_claims_tested(self):
+        m = json.loads((run.HERE / "competitors.json").read_text())
+        for e in m["entries"]:
+            if e["arm"].startswith("D"):
+                self.assertEqual(e["status"], "NOT TESTED")
+
+
 if __name__ == "__main__":
     unittest.main()

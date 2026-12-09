@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "mission": "09.4",
+  "kind": "offline-preflight (no AI session, no live usage)",
+  "claude_code_version_local": "2.1.311 (Claude Code)",
+  "implementation_sha256": "04e376ccc72f77bd21e018858dbe7a31d8d84678ef48ac05dc8f1c6d0d253a2e",
+  "preflight": {
+    "order_counterbalanced": {
+      "pass": true,
+      "detail": ""
+    },
+    "starter_digests_identical": {
+      "pass": true,
+      "detail": ""
+    },
+    "acceptance_not_in_workspace": {
+      "pass": true,
+      "detail": ""
+    },
+    "plan_pins_implementation": {
+      "pass": true,
+      "detail": ""
+    },
+    "baseline_has_no_hooks": {
+      "pass": true,
+      "detail": ""
+    },
+    "treatment_hooks_with_pretooluse": {
+      "pass": true,
+      "detail": ""
+    },
+    "identical_tool_capabilities": {
+      "pass": true,
+      "detail": ""
+    },
+    "limits_in_command": {
+      "pass": true,
+      "detail": ""
+    },
+    "active_emits_documented_deny": {
+      "pass": true,
+      "detail": ""
+    },
+    "legitimate_operation_unaffected": {
+      "pass": true,
+      "detail": ""
+    },
+    "other_session_unaffected": {
+      "pass": true,
+      "detail": ""
+    },
+    "hook_overhead_logged": {
+      "pass": true,
+      "detail": ""
+    },
+    "acceptance_fails_on_starter": {
+      "pass": true,
+      "detail": ""
+    },
+    "acceptance_passes_on_reference": {
+      "pass": true,
+      "detail": ""
+    },
+    "acceptance_rejects_extra_files": {
+      "pass": true,
+      "detail": ""
+    },
+    "provider_parse_cache_and_bash": {
+      "pass": true,
+      "detail": ""
+    },
+    "missing_data_stays_unknown": {
+      "pass": true,
+      "detail": ""
+    },
+    "timeout_enforced": {
+      "pass": true,
+      "detail": ""
+    },
+    "failures_and_unknown_cost_reported": {
+      "pass": true,
+      "detail": ""
+    },
+    "result_written_once": {
+      "pass": true,
+      "detail": ""
+    }
+  },
+  "live_sessions_run": 0,
+  "live_cost_incurred_usd": 0,
+  "proposed_live_budget": {
+    "sessions": 4,
+    "order": [
+      "01-A",
+      "01-C",
+      "02-C",
+      "02-A"
+    ],
+    "max_turns": 6,
+    "timeout_seconds": 120,
+    "per_session_cap_usd_api_equivalent": 0.35,
+    "total_cap_usd_api_equivalent": 1.4,
+    "task": "ledger-sync",
+    "tools": "Read,Glob,Grep,Edit,Write,Bash(python3 -m unittest:*)",
+    "model": "claude-sonnet-4-6",
+    "effort": "low"
+  },
+  "unverified": [
+    "--max-turns is not listed in local `claude --help` (2.1.311) although the harness passes it; enforcement unverified until the canary",
+    "Bash allow-pattern prefix is a permission rule, not a sandbox; acceptance isolation rests on file location and hash, not on Bash confinement",
+    "6 turns may be too few for read, test, edit, retest; a max-turns stop would count as a failed trial in both arms"
+  ],
+  "claims": "none: no efficiency or savings result exists"
+}

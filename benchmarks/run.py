@@ -24,7 +24,10 @@ CHALLENGES = {
     "config-overlay": ("config.py", 5),
     "parcel-rates": ("rates.py", 3),
     "export-reconciliation": ("reconcile.py", 6),
+    "ledger-sync": ("ledger.py", 5),
 }
+HOOK_ARMS = ("B", "C")   # B: LAST7 advisory hooks; C: same hooks plus opted-in active intervention
+BASH_ALLOW = "Bash(python3 -m unittest:*)"
 
 
 def digest(path):
@@ -85,7 +88,7 @@ def settings(arm, log, *, optimize=False):
             "deny": ["Read(.last7)", "Edit(.last7)"],
         },
     }
-    if arm == "B":
+    if arm in HOOK_ARMS:
         command = shlex.join([sys.executable, "-I", "-B", str(HERE / "timed_hook.py"), str(log),
                               *(["--optimize"] if optimize else [])])
         descriptor = {"type": "command", "command": command, "timeout": 10}
@@ -98,12 +101,14 @@ def settings(arm, log, *, optimize=False):
 
 
 def prepare(challenges, pairs, first, model, effort, version, turns, budget, timeout,
-            *, synthetic=False):
+            *, synthetic=False, second="B", tools=measure.TOOLS, optimize=None):
     if not (2 <= pairs <= 100 and pairs % 2 == 0):
         raise ValueError("use an even number of pairs per challenge for balanced order")
     root = Path(tempfile.mkdtemp(prefix="last7-efficiency-")).resolve()
     plan = {
         "schema": 2,
+        "tools": list(tools),
+        "optimize": second == "C" if optimize is None else optimize,
         "mode": "synthetic" if synthetic else "live",
         "model": model,
         "effort": effort,
@@ -120,7 +125,7 @@ def prepare(challenges, pairs, first, model, effort, version, turns, budget, tim
     for challenge in challenges:
         source, _, _ = challenge_paths(challenge)
         for pair in range(1, pairs + 1):
-            order = (first, "B" if first == "A" else "A")
+            order = (first, second if first == "A" else "A")
             if pair % 2 == 0:
                 order = order[::-1]
             for arm in order:
@@ -136,7 +141,7 @@ def prepare(challenges, pairs, first, model, effort, version, turns, budget, tim
     return root
 
 
-def evaluate(project, challenge, arm, *, trusted_fixture=False, isolation=None):
+def evaluate(project, challenge, arm, *, trusted_fixture=False, isolation=None, tools=()):
     """Only grade the named deliverable with operator-owned tests."""
     starter, _, acceptance = challenge_paths(challenge)
     expected = CHALLENGES[challenge][1]
@@ -144,7 +149,8 @@ def evaluate(project, challenge, arm, *, trusted_fixture=False, isolation=None):
         children = {entry.name for entry in project.iterdir()}
         references = reference_paths(challenge)
         allowed = {starter.name, *(path.name for path in references)} | (
-            {".last7"} if arm == "B" else set())
+            {".last7"} if arm in HOOK_ARMS else set()) | (
+            {"__pycache__"} if "Bash" in tools else set())
         candidate = project / starter.name
         if (children - allowed or candidate.is_symlink() or not candidate.is_file()
                 or not all(unchanged(project / path.name, path) for path in references)
@@ -209,12 +215,14 @@ def preflight(plan, cwd, env):
     return executable
 
 
-def claude_command(executable, plan, config, tools=measure.TOOLS):
+def claude_command(executable, plan, config, tools=None):
+    tools = tuple(tools or plan.get("tools", measure.TOOLS))
+    allowed = [BASH_ALLOW if tool == "Bash" else tool for tool in tools]  # Bash is limited to the unit-test runner
     return [
         executable, "--print", "--restricted", "--no-session-persistence", "--no-chrome",
         "--disable-slash-commands", "--strict-mcp-config", "--mcp-config", '{"mcpServers":{}}',
         "--settings", str(config), "--tools", ",".join(tools),
-        "--allowedTools", ",".join(tools), "--permission-mode", "acceptEdits",
+        "--allowedTools", ",".join(allowed), "--permission-mode", "acceptEdits",
         "--permission-prompts", "none", "--model", plan["model"], "--effort", plan["effort"],
         "--max-turns", str(plan["max_turns"]), "--max-budget-usd",
         str(plan["estimated_budget_usd_per_run"]), "--verbose", "--output-format", "stream-json",
@@ -285,7 +293,10 @@ def run_trial(root, identifier, *, synthetic_stream=None):
             or not all(unchanged(project / path.name, path) for path in files) or log.exists()):
         raise ValueError("prepared starting files changed")
     config = directory / "settings.json"
-    write_json(config, settings(arm, log))
+    write_json(config, settings(arm, log, optimize=plan.get("optimize", False) and arm in HOOK_ARMS))
+    if arm == "C":  # explicit opt-in lives in the project's LAST7 runtime; the agent cannot read or edit .last7
+        from last7 import guard as last7_guard
+        last7_guard.set_intervene(project, on=True)
 
     started = datetime.now(timezone.utc).isoformat(timespec="seconds")
     # Exclusive creation reserves each trial before a provider can be called.
@@ -297,7 +308,7 @@ def run_trial(root, identifier, *, synthetic_stream=None):
     isolation = None
     if synthetic:
         raw, exit_code, status, elapsed = synthetic_stream, 0, "complete", None
-        if arm == "B":
+        if arm in HOOK_ARMS:
             # Use the real wrapper for an offline SessionStart, never a provider.
             subprocess.run(
                 [sys.executable, "-I", "-B", str(HERE / "timed_hook.py"), str(log)],
@@ -320,9 +331,9 @@ def run_trial(root, identifier, *, synthetic_stream=None):
             input_bytes=claude_input(prompt.read_text(encoding="utf-8")),
         )
 
-    metrics, provider_checks, inventory, session_ok = measure.provider_metrics(raw, plan, project)
+    metrics, provider_checks, inventory, session_ok = measure.provider_metrics(raw, plan, project, tuple(plan.get("tools", measure.TOOLS)))
     setup_ok = all(provider_checks.values())
-    guard, guard_ok = measure.guard_metrics(log, arm)
+    guard, guard_ok = measure.guard_metrics(log, "B" if arm in HOOK_ARMS else arm)
     if arm == "A" and any(event.get("type") == "system" and
                           event.get("subtype") == "hook_started"
                           for event in measure.records(raw)[0]):
@@ -337,7 +348,8 @@ def run_trial(root, identifier, *, synthetic_stream=None):
         "provider_setup_confirmed": setup_ok, "guard_setup_confirmed": guard_ok,
         "provider_checks": provider_checks, "provider_builtin_plugins": inventory,
         "metrics": {**metrics, **guard, "wall_seconds": elapsed},
-        "acceptance": evaluate(project, challenge, arm, trusted_fixture=synthetic, isolation=isolation),
+        "acceptance": evaluate(project, challenge, arm, trusted_fixture=synthetic, isolation=isolation,
+                               tools=plan.get("tools", ())),
     }
     write_json(result_path, result)
     return result
@@ -368,7 +380,10 @@ def main(argv=None):
     setup = steps.add_parser("prepare", help="create a private plan and fresh workspaces")
     setup.add_argument("--challenge", choices=(*CHALLENGES, "all"), default="billing-window")
     setup.add_argument("--pairs", type=int, default=2, help="even number of pairs per challenge")
-    setup.add_argument("--first", choices=("A", "B"), default="A")
+    setup.add_argument("--first", choices=("A", "B", "C"), default="A")
+    setup.add_argument("--treatment", choices=("B", "C"), default="B", help="second arm: B advisory (default) or C active")
+    setup.add_argument("--with-bash", action="store_true",
+                       help="add Bash limited to `python3 -m unittest` for every arm (needed to exercise failed-operation recovery)")
     setup.add_argument("--model", default="claude-sonnet-4-6")
     setup.add_argument("--effort", choices=("low", "medium", "high"), default="low")
     setup.add_argument("--claude-version", required=True)
@@ -397,7 +412,9 @@ def main(argv=None):
                 raise ValueError("invalid trial limit or model ID")
             challenges = CHALLENGES if args.challenge == "all" else (args.challenge,)
             root = prepare(challenges, args.pairs, args.first, args.model, args.effort,
-                           args.claude_version, args.max_turns, args.budget_usd, args.timeout)
+                           args.claude_version, args.max_turns, args.budget_usd, args.timeout,
+                           second=args.treatment,
+                           tools=(*measure.TOOLS, "Bash") if args.with_bash else measure.TOOLS)
             print(root)
         elif args.action == "run":
             if not args.execute_subscription:

@@ -2,6 +2,8 @@
 
 ## 0.8.0 - Active loop prevention (opt-in)
 
+- Benchmark runner supports arm C (LAST7 active) beside A/B, an optional unit-test-only Bash tool for every arm, the `ledger-sync` task (visible tests that fail first, hidden acceptance kept outside workspaces), `python3 -m benchmarks.configs preflight|suite-report`, and `benchmarks/competitors.json` (all competitors NOT TESTED). No live session has been run; no efficiency result exists.
+
 - Precision next action (`last7/precision.py`): a deterministic ladder over the developer's mission objectives and observed session evidence. Verification results are labelled verified (fresh), stale (an edit happened after automatic verification), user-confirmed, failed or unknown; agent statements are never read. `last7 guard status` shows the recommended next step. The hook emits only urgent advice (high context/quota, stale verification), once per session through the existing dedupe, cooldown and 300-character cap. Advisory only.
 - `benchmarks/configs.py` prepares (without running) a Mission 09.4 suite: arms A native, B advisory, C active intervention, D competitor adapter slots (never installed), a counterbalanced Latin-square schedule, hash-pinned acceptance tests kept outside workspaces, and a per-arm report with cost per successful task (failures stay in the denominator). No efficiency or savings claim is made.
 

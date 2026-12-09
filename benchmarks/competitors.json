@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "observed_utc": "2026-12-09",
+  "method": "GitHub metadata only (gh CLI). Nothing was cloned, installed or executed. Capability text restates each repository's own description and is unverified.",
+  "equivalence_rule": "Tools with different capabilities are not ranked against each other; compare only on the identical task, and only if the tool's described mechanism can act on it.",
+  "entries": [
+    {"arm": "A", "name": "Native Claude Code", "status": "READY", "repo": null, "license": null,
+     "capability": "baseline", "pinned_version": "2.1.311 (installed locally)"},
+    {"arm": "B", "name": "LAST7 Advisory", "status": "READY", "repo": "vasabiiagent/last7", "license": "MIT",
+     "capability": "advisory hooks: reuse, narrow-read, search, output, circuit-advice", "pinned_version": "this checkout (0.8.0, commit pinned by implementation_sha256)"},
+    {"arm": "C", "name": "LAST7 Active", "status": "READY", "repo": "vasabiiagent/last7", "license": "MIT",
+     "capability": "advisory plus opt-in denial of 3+ identical failed Bash commands", "pinned_version": "same as B"},
+    {"arm": "D1", "name": "RTK", "status": "NOT TESTED", "repo": "rtk-ai/rtk", "identity_verified": true,
+     "license": "Apache-2.0", "latest_release_seen": "v1.3.0",
+     "capability": "described as a CLI proxy that compresses shell command output",
+     "applicability": "acts on Bash output only; the file-tool tasks in this suite give it little to act on",
+     "install_requirements": "single binary plus agent hook; install not reviewed", "blocker": "not installed, install path unreviewed, version not pinned"},
+    {"arm": "D2", "name": "Context Mode", "status": "NOT TESTED", "repo": "mksglu/context-mode", "identity_verified": true,
+     "license": "not recorded", "latest_release_seen": "v2.2.11",
+     "capability": "described as a local plugin that keeps tool output out of the context window (sandbox + SQLite search)",
+     "applicability": "plugin changes the tool surface; the strict tool-inventory check would reject it without a dedicated adapter",
+     "install_requirements": "plugin install, not reviewed", "blocker": "needs a reviewed adapter and an updated tool/plugin inventory check; license not recorded"},
+    {"arm": "D3", "name": "cc-token-governor", "status": "NOT TESTED", "repo": "jes614753-sketch/cc-token-governor", "identity_verified": false,
+     "license": "MIT (per search result)", "capability": "unknown",
+     "blocker": "only one name match found; maintainer and intended project not confirmed"},
+    {"arm": "D4", "name": "TokenEconomizer", "status": "NOT TESTED", "repo": "microsoft/TokenEconomizer", "identity_verified": false,
+     "license": "MIT (per search result)", "capability": "described as black-box cost control for coding agents",
+     "blocker": "several similarly named repositories; target project not confirmed and Claude Code compatibility unknown"}
+  ]
+}
