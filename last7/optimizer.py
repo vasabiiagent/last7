@@ -169,7 +169,8 @@ def waste_evidence(events: list) -> dict:
     return {
         "detected": {"verified_reuse_opportunities": n(REUSE_SUGGESTED), "oversized_reads": n(NARROW_SCOPE_SUGGESTED),
                      "redundant_searches": n(REUSE_FINDINGS_SUGGESTED), "repeated_operations": n(ADVISE),
-                     "repeated_failures": n(CHANGE_APPROACH_SUGGESTED), "output_pressure": n(BOUND_OUTPUT_SUGGESTED),
+                     "repeated_failures": n(CHANGE_APPROACH_SUGGESTED),
+                     "precision_advisories": sum(1 for e in advs if str(e.get("dec")).startswith("PRECISION_")), "output_pressure": n(BOUND_OUTPUT_SUGGESTED),
                      "oversized_outputs_observed": len(big)},
         "observed": {"output_bytes_total": sum(outs), "output_bytes_oversized": sum(big),
                      "output_tokens_estimate": sum(outs) // 4,

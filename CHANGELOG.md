@@ -2,6 +2,9 @@
 
 ## 0.8.0 - Active loop prevention (opt-in)
 
+- Precision next action (`last7/precision.py`): a deterministic ladder over the developer's mission objectives and observed session evidence. Verification results are labelled verified (fresh), stale (an edit happened after automatic verification), user-confirmed, failed or unknown; agent statements are never read. `last7 guard status` shows the recommended next step. The hook emits only urgent advice (high context/quota, stale verification), once per session through the existing dedupe, cooldown and 300-character cap. Advisory only.
+- `benchmarks/configs.py` prepares (without running) a Mission 09.4 suite: arms A native, B advisory, C active intervention, D competitor adapter slots (never installed), a counterbalanced Latin-square schedule, hash-pinned acceptance tests kept outside workspaces, and a per-arm report with cost per successful task (failures stay in the denominator). No efficiency or savings claim is made.
+
 - Waste advisories (advisory only, never blocking): redundant identical searches with no edit or execution since, and output pressure (a prior run of the same call returned 64 KB+; observed bytes are recorded, tokens are only a labelled bytes/4 estimate). Advisories are deduplicated and capped at 300 characters. `last7 guard status --json` adds a `waste` section (detected, observed, after-advisory, `confirmed_prevented` always 0). Deterministic replay workloads are in `benchmarks/workloads.py`.
 
 - `last7 guard intervene --on` enables a deterministic circuit breaker (PROCEED / ADVISE / INTERVENE). `--off` returns to the advisory default; `--allow-once` lets the next eligible repeat through. Requires hooks installed with `last7 guard install --claude --optimize`.
