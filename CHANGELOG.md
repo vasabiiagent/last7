@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.8.0 - Active loop prevention (opt-in, experimental early access)
+
+- Release notes, benchmark methodology and limitations: `docs/RELEASE-0.8.0.md`. Offline controlled demo: `python3 docs/examples/circuit-breaker-demo.py`. A four-session A/B run (one task, n=2 per arm) passed acceptance everywhere and is INCONCLUSIVE: LAST7 produced no advisories or interventions, and one native session had a cold cache. No live intervention evidence, savings, ROI or competitor claim exists.
+
+- Benchmark runner supports arm C (LAST7 active) beside A/B, an optional unit-test-only Bash tool for every arm, the `ledger-sync` task (visible tests that fail first, hidden acceptance kept outside workspaces), `python3 -m benchmarks.configs preflight|suite-report`, and `benchmarks/competitors.json` (all competitors NOT TESTED). Live sessions were later run only as the inconclusive four-session test above.
+
+- Precision next action (`last7/precision.py`): a deterministic ladder over the developer's mission objectives and observed session evidence. Verification results are labelled verified (fresh), stale (an edit happened after automatic verification), user-confirmed, failed or unknown; agent statements are never read. `last7 guard status` shows the recommended next step. The hook emits only urgent advice (high context/quota, stale verification), once per session through the existing dedupe, cooldown and 300-character cap. Advisory only.
+- `benchmarks/configs.py` prepares (without running) a Mission 09.4 suite: arms A native, B advisory, C active intervention, D competitor adapter slots (never installed), a counterbalanced Latin-square schedule, hash-pinned acceptance tests kept outside workspaces, and a per-arm report with cost per successful task (failures stay in the denominator). No efficiency or savings claim is made.
+
+- Waste advisories (advisory only, never blocking): redundant identical searches with no edit or execution since, and output pressure (a prior run of the same call returned 64 KB+; observed bytes are recorded, tokens are only a labelled bytes/4 estimate). Advisories are deduplicated and capped at 300 characters. `last7 guard status --json` adds a `waste` section (detected, observed, after-advisory, `confirmed_prevented` always 0). Deterministic replay workloads are in `benchmarks/workloads.py`.
+
+- `last7 guard intervene --on` enables a deterministic circuit breaker (PROCEED / ADVISE / INTERVENE). `--off` returns to the advisory default; `--allow-once` lets the next eligible repeat through. Requires hooks installed with `last7 guard install --claude --optimize`.
+- Intervenes only when the newest session evidence is 3+ identical failing Bash commands with no edit, compaction or other command in between. It denies once per evidence epoch via the documented PreToolUse `permissionDecision: "deny"`, at most 3 times per session with a 10 s cooldown; a retry is then allowed. Network, service, credential, VCS-recovery, verification and version commands are never intervened. `LAST7_NO_INTERVENE=1` disables it.
+- Status, dashboard and `last7 guard status --json` report mode, loops, denials, overrides and local overhead. Denials are observed facts, not measured savings; avoided cost is not estimated.
+
 ## 0.7.0 - Intelligence engine and continuity
 
 - `last7` (no arguments) and `last7 status` show an intelligence status: HEALTHY, CAUTION, CRITICAL or UNKNOWN from measured quota, context, freshness and detected repeated operations, with observation, reason and next action. Missing, stale or malformed data is UNKNOWN, never healthy. Thresholds are configurable via `LAST7_*` variables. `--demo` is labelled synthetic.

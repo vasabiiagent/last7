@@ -1,4 +1,4 @@
-<h1 align="center"><span style="color:#fb923c">[ LAST7 ]</span> v0.7.0</h1>
+<h1 align="center"><span style="color:#fb923c">[ LAST7 ]</span> v0.8.0 · Experimental Early Access</h1>
 <h3 align="center">Limited Usage. Unlimited Ambition.</h3>
 <p align="center"><b>Make every token count.</b><br>Your AI session ends. Your progress doesn't.</p>
 <p align="center">
@@ -59,13 +59,13 @@ Only history recorded *after* your first snapshot is recoverable. `.env`, key an
 
 ```sh
 # With pipx (recommended)
-pipx install git+https://github.com/vasabiiagent/last7.git@v0.7.0
+pipx install git+https://github.com/vasabiiagent/last7.git@v0.8.0
 last7 status --demo           # offline synthetic demo, no setup
 last7 init                    # in your project: enable local Claude Code usage observation
 last7                         # your intelligence status
 
 # Without pipx: run straight from source
-git clone --branch v0.7.0 https://github.com/vasabiiagent/last7.git
+git clone --branch v0.8.0 https://github.com/vasabiiagent/last7.git
 cd last7 && python3 -m last7 timemachine-demo
 ```
 
@@ -94,7 +94,7 @@ This excerpt was captured from `last7 demo` in an 80-column terminal. All demo m
 ```text
 DEMO DATA / LIVE DASHBOARD
 [/7] LAST7  /  Demo live dashboard
-Make every token count.  v0.7.0
+Make every token count.  v0.8.0
 
 +------------------------------------+  +------------------------------------+
 | ACCOUNT CAPACITY                   |  | SESSION                            |
@@ -131,19 +131,19 @@ To install into a dedicated virtual environment:
 
 ```sh
 python3 -m venv .venv
-.venv/bin/python -m pip install git+https://github.com/vasabiiagent/last7.git@v0.7.0
+.venv/bin/python -m pip install git+https://github.com/vasabiiagent/last7.git@v0.8.0
 .venv/bin/last7 init
 ```
 
 On Windows use `py -3 -m venv .venv` and the executables in `.venv\Scripts\`, such as `.venv\Scripts\last7.exe`.
 
-Examples pin the published v0.7.0 tag. Drop `@v0.7.0` to track the default branch:
+Examples pin the published v0.8.0 tag. Drop `@v0.8.0` to track the default branch:
 
 ```sh
-pipx install git+https://github.com/vasabiiagent/last7.git@v0.7.0
+pipx install git+https://github.com/vasabiiagent/last7.git@v0.8.0
 ```
 
-Update with `pipx install --force git+https://github.com/vasabiiagent/last7.git@<newer-tag>` or the virtual environment's `python -m pip install --upgrade git+https://github.com/vasabiiagent/last7.git@v0.7.0`. After relocating or replacing an environment, rerun `last7 init` to update the launcher path.
+Update with `pipx install --force git+https://github.com/vasabiiagent/last7.git@<newer-tag>` or the virtual environment's `python -m pip install --upgrade git+https://github.com/vasabiiagent/last7.git@v0.8.0`. After relocating or replacing an environment, rerun `last7 init` to update the launcher path.
 
 Run `last7 uninstall --dry-run` in each configured project, then `last7 uninstall` to approve project integration removal. Run `pipx uninstall last7` to remove the package, or use `python -m pip uninstall last7` inside the installation environment. Checkpoints, reports and locally recorded observations are kept.
 
@@ -151,9 +151,25 @@ Run `last7 uninstall --dry-run` in each configured project, then `last7 uninstal
 
 `last7 guard install --claude --optimize` enables advisory-only guidance. Read reuse requires a successful text response with verified line coverage and a matching bounded file snapshot. Unknown response formats and changed files do not qualify. LAST7 stores fingerprints and coverage, and the hook leaves tool permissions and results alone. Reinstall existing opt-in hooks to record the new coverage evidence.
 
+**Active loop prevention (opt-in, v0.8.0).** `last7 guard intervene --on` makes the pre-tool hook deny, once, a Bash command that already failed 3+ times identically with no edit or other change in between, using Claude Code's documented `permissionDecision: "deny"` with a short reason. Retrying unchanged is then allowed; `last7 guard intervene --allow-once` overrides explicitly and `last7 guard intervene --off` restores advisory-only mode. LAST7 never runs alternatives or grants permissions, and exempts network, service, credential, VCS-recovery and verification commands. Savings are not measured: `last7 guard status --json` reports observed denials, overrides, what the agent did next and hook overhead only.
+
 Claude Code Guard is fixture-tested. Codex has a fixture-tested experimental normalization helper outside the installed hook path. Cursor can use the provider-neutral checkpoint and text handoff workflow. Checkpoints label stored notes as unsigned and untrusted. [Compatibility matrix](docs/COMPATIBILITY.md)
 
 The historical recovery pilot showed lower estimated cost and wall time on average, with one additional completed pair showing worse results. Waste prevention showed no reduction in repeated operations and took longer on average. These exploratory observations do not support general savings claims. [Reconciled evidence and limitations](docs/EFFICIENCY.md) · [Pinned competitor comparison](docs/AUDIT-0.5.0.md#competitors-and-native-recovery)
+
+## v0.8.0 Early Access: active loop prevention (opt-in, experimental)
+
+v0.8.0 adds three **experimental** capabilities on top of the advisory optimizer: an opt-in circuit breaker for repeated identical failures, waste advisories (redundant searches, oversized outputs) and a precision next-action ladder. **Advisory mode stays the default. Active intervention is off until you run `last7 guard intervene --on`.**
+
+```sh
+python3 docs/examples/circuit-breaker-demo.py   # about 1 second, offline, real hook code on a synthetic fixture
+```
+
+The demo is a controlled demonstration, not a live agent session, and it measures nothing about savings.
+
+**Evidence status, stated plainly.** The benchmark harness is validated; economic benefit is **not** proven. In the four-session A/B run on one task, all sessions passed independent acceptance, and LAST7 produced zero advisories and zero interventions because the task gave it nothing to act on. The first arm-A session had a cold cache (10,140 cache-creation tokens against about 3,950 in the other three), which accounts for its higher estimated cost; the warm sessions cost the same within $0.0004, plus about 0.8 to 0.9 s of hook time for LAST7. There is **no live evidence that the circuit breaker prevents cost**, and no competitor was tested. [Methodology, results and limitations](docs/RELEASE-0.8.0.md)
+
+**Early adopters wanted.** Try it on real work and share privacy-safe evidence (counts, estimated costs and outcomes, never code, prompts or paths): see [how to contribute evidence](docs/RELEASE-0.8.0.md#contribute-evidence). Install the pre-release with `pipx install git+https://github.com/vasabiiagent/last7.git@v0.8.0` (see Quick start).
 
 ## Learn more
 
@@ -161,6 +177,7 @@ The historical recovery pilot showed lower estimated cost and wall time on avera
 - [Handoff and receipt schemas](docs/SCHEMA.md)
 - [Agent Kit](docs/AGENT_KIT.md)
 - [Benchmark and live verification protocol](docs/BENCHMARK.md)
+- [v0.8.0 release notes, methodology and limitations](docs/RELEASE-0.8.0.md)
 - [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT License](LICENSE)
 
 ## Support LAST7

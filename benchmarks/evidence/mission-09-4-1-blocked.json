@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "mission": "09.4.1",
+  "outcome": "BLOCKED before any model call",
+  "live_sessions_run": 0,
+  "live_cost_incurred_usd": 0,
+  "verified": {
+    "claude_code": "2.1.311",
+    "auth": "claude.ai subscription (pro), firstParty",
+    "limits_prepared": {
+      "max_turns": 8,
+      "timeout_s": 180,
+      "cap_usd_per_session": 0.35,
+      "cap_usd_total": 1.4
+    },
+    "offline_preflight": "20/20 pass"
+  },
+  "blocker": "The runner grades candidate code only inside a Docker container from a digest-pinned image (LAST7_GRADER_IMAGE). Docker is not installed and the variable is unset, so independent acceptance isolation cannot be established.",
+  "effect": "Trial ledger-sync-01-A stopped at preflight (status preflight_failed) before launching Claude; that disposable plan will refuse a retry, so a new plan is needed.",
+  "not_established": [
+    "subscription usage remaining (no supported query)",
+    "--max-turns enforcement (not in local --help; untested)"
+  ],
+  "claims": "none"
+}

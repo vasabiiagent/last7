@@ -1,0 +1,74 @@
+{
+ "mission": "09.4.4",
+ "trial": "ledger-sync-01-A (first trial of fresh plan)",
+ "verdict": "CANARY VALID",
+ "result": {
+  "status": "complete",
+  "provider_checks": {
+   "stream_integrity": true,
+   "model": true,
+   "effort": true,
+   "session": true,
+   "workspace": true,
+   "version": true,
+   "permission_mode": true,
+   "tools": true,
+   "mcp": true,
+   "plugins": true
+  },
+  "init_meta": {
+   "plugins": [
+    {
+     "name": "cc-plugin-agents-md",
+     "source": "cc-plugin-agents-md@builtin",
+     "builtin_path": true
+    },
+    {
+     "name": "cc-plugin-telemetry",
+     "source": "cc-plugin-telemetry@builtin",
+     "builtin_path": true
+    },
+    {
+     "name": "cc-plugin-plugin-authoring",
+     "source": "cc-plugin-plugin-authoring@builtin",
+     "builtin_path": true
+    }
+   ],
+   "plugin_errors": 0,
+   "plugin_warnings": 0,
+   "tools": [
+    "Bash",
+    "Edit",
+    "Glob",
+    "Grep",
+    "Read",
+    "Write"
+   ],
+   "mcp_servers": 0,
+   "claude_code_version": "2.1.311"
+  },
+  "metrics": {
+   "input_tokens": 5,
+   "output_tokens": 898,
+   "cache_read_input_tokens": 42948,
+   "cache_creation_input_tokens": 2644,
+   "estimated_cost_usd": 0.0422334,
+   "tool_calls": 4,
+   "repeated_operations": 0,
+   "failed_operations": 0,
+   "guard_calls": 0,
+   "guard_seconds": 0,
+   "guard_advisories": 0,
+   "guard_context_bytes": 0,
+   "wall_seconds": 13.672480707988143
+  },
+  "acceptance": {
+   "status": "passed",
+   "run": 5,
+   "failed": 0,
+   "errors": 0,
+   "skipped": 0
+  }
+ },
+ "note": "prior mismatch cause not reproduced; earlier raw init not retained. Estimated cost is a token-price estimate, not a charge."
+}

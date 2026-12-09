@@ -68,6 +68,20 @@ def plugin_inventory(init, version):
     return sorted(names)
 
 
+def init_meta(init):
+    """Sanitized init facts for diagnosing protocol mismatches: names and flags only, no paths or content."""
+    def item(plugin):
+        return {key: plugin.get(key) for key in ("name", "source") if isinstance(plugin.get(key), str)} | {
+            "builtin_path": plugin.get("path") == "builtin"} if isinstance(plugin, dict) else {"malformed": True}
+    plugins = init.get("plugins")
+    return {"plugins": [item(p) for p in plugins] if isinstance(plugins, list) else None,
+            "plugin_errors": len(init.get("plugin_errors") or []),
+            "plugin_warnings": len(init.get("plugin_warnings") or []),
+            "tools": sorted(t for t in init.get("tools", []) if isinstance(t, str)),
+            "mcp_servers": len(init.get("mcp_servers") or []),
+            "claude_code_version": init.get("claude_code_version")}
+
+
 def provider_metrics(raw, plan, project, expected_tools=TOOLS):
     model, effort, version = (plan[key] for key in ("model", "effort", "claude_code_version"))
     events, malformed = records(raw)

@@ -222,6 +222,8 @@ def quote_express(weight_kg, zone, *, residential=False):
 
 def _quote(weight_kg, zone, residential, base, increment):
 """ + helper
+                elif challenge == "ledger-sync":
+                    source = (run.HERE / "challenges" / challenge / "solution" / "ledger.py").read_text(encoding="utf-8")
                 else:
                     source = source.replace("    for row in export_rows:", """    seen = {}
     for row in export_rows:
