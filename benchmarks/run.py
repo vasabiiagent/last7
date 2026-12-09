@@ -105,8 +105,20 @@ def settings(arm, log, *, optimize=False):
     return config
 
 
+def trial_settings(plan, arm, log, project):
+    """Arm settings; Mission 11.1 plans add the identical OS sandbox + file-tool deny rules to every arm."""
+    cfg = settings(arm, log, optimize=plan.get("optimize", False) and arm in HOOK_ARMS)
+    if plan.get("sandbox"):
+        from .mission11 import sandbox_settings
+        iso = sandbox_settings(project)
+        iso["sandbox"]["autoAllowBashIfSandboxed"] = False  # only the pinned allow rule admits a Bash command
+        cfg["sandbox"] = iso["sandbox"]
+        cfg["permissions"]["deny"] = sorted({*cfg["permissions"]["deny"], *iso["permissions"]["deny"]})
+    return cfg
+
+
 def prepare(challenges, pairs, first, model, effort, version, turns, budget, timeout,
-            *, synthetic=False, second="B", tools=measure.TOOLS, optimize=None):
+            *, synthetic=False, second="B", tools=measure.TOOLS, optimize=None, sandbox=False):
     if not (2 <= pairs <= 100 and pairs % 2 == 0):
         raise ValueError("use an even number of pairs per challenge for balanced order")
     root = Path(tempfile.mkdtemp(prefix="last7-efficiency-")).resolve()
@@ -114,6 +126,7 @@ def prepare(challenges, pairs, first, model, effort, version, turns, budget, tim
         "schema": 2,
         "tools": list(tools),
         "optimize": second == "C" if optimize is None else optimize,
+        "sandbox": bool(sandbox),
         "mode": "synthetic" if synthetic else "live",
         "model": model,
         "effort": effort,
@@ -155,7 +168,7 @@ def evaluate(project, challenge, arm, *, trusted_fixture=False, isolation=None, 
         references = reference_paths(challenge)
         allowed = {starter.name, *(path.name for path in references)} | (
             {".last7"} if arm in HOOK_ARMS else set()) | (
-            {"__pycache__"} if "Bash" in tools else set())
+            {"__pycache__", ".claude"} if "Bash" in tools else set())  # .claude: Claude Code sandbox state, not a deliverable
         candidate = project / starter.name
         if (children - allowed or candidate.is_symlink() or not candidate.is_file()
                 or not all(unchanged(project / path.name, path) for path in references)
@@ -301,7 +314,7 @@ def run_trial(root, identifier, *, synthetic_stream=None):
             or not all(unchanged(project / path.name, path) for path in files) or log.exists()):
         raise ValueError("prepared starting files changed")
     config = directory / "settings.json"
-    write_json(config, settings(arm, log, optimize=plan.get("optimize", False) and arm in HOOK_ARMS))
+    write_json(config, trial_settings(plan, arm, log, project))
     if arm == "C":  # explicit opt-in lives in the project's LAST7 runtime; the agent cannot read or edit .last7
         from last7 import guard as last7_guard
         last7_guard.set_intervene(project, on=True)
@@ -395,6 +408,7 @@ def main(argv=None):
     setup.add_argument("--treatment", choices=("B", "C"), default="B", help="second arm: B advisory (default) or C active")
     setup.add_argument("--with-bash", action="store_true",
                        help="add Bash limited to `python3 -m unittest` for every arm (needed to exercise failed-operation recovery)")
+    setup.add_argument("--sandbox", action="store_true", help="add the identical OS sandbox to every arm (Mission 11.1)")
     setup.add_argument("--model", default="claude-sonnet-4-6")
     setup.add_argument("--effort", choices=("low", "medium", "high"), default="low")
     setup.add_argument("--claude-version", required=True)
@@ -424,7 +438,7 @@ def main(argv=None):
             challenges = CHALLENGES if args.challenge == "all" else (args.challenge,)
             root = prepare(challenges, args.pairs, args.first, args.model, args.effort,
                            args.claude_version, args.max_turns, args.budget_usd, args.timeout,
-                           second=args.treatment,
+                           second=args.treatment, sandbox=args.sandbox,
                            tools=(*measure.TOOLS, "Bash") if args.with_bash else measure.TOOLS)
             print(root)
         elif args.action == "run":
