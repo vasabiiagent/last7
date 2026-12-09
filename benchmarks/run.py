@@ -168,8 +168,15 @@ def evaluate(project, challenge, arm, *, trusted_fixture=False, isolation=None, 
         references = reference_paths(challenge)
         allowed = {starter.name, *(path.name for path in references)} | (
             {".last7"} if arm in HOOK_ARMS else set()) | (
-            {"__pycache__", ".claude"} if "Bash" in tools else set())  # .claude: Claude Code sandbox state, not a deliverable
+            {"__pycache__"} if "Bash" in tools else set())
         candidate = project / starter.name
+        meta = project / ".claude"  # Claude Code sandbox metadata: only the exact empty real directory `.cc-writes`
+        if "Bash" in tools and ".claude" in children:
+            mark = meta / ".cc-writes"
+            if (meta.is_symlink() or not meta.is_dir() or {e.name for e in meta.iterdir()} - {".cc-writes"}
+                    or (mark.exists() and (mark.is_symlink() or not mark.is_dir() or any(mark.iterdir())))):
+                return {"status": "invalid_deliverable"}
+            children.discard(".claude")
         if (children - allowed or candidate.is_symlink() or not candidate.is_file()
                 or not all(unchanged(project / path.name, path) for path in references)
                 or candidate.stat().st_size > 1024 * 1024):

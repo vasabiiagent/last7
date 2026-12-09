@@ -35,11 +35,14 @@ LIMITS = {"model": "claude-sonnet-5-5", "effort": "low", "max_turns": 12, "budge
 
 def sandbox_settings(workspace):
     """Isolation shared by every arm: OS sandbox on Bash, no unsandboxed fallback, file-tool deny rules for the same paths."""
-    deny = [f"Read({p}/**)" for p in PRIVATE] + [f"Edit({p}/**)" for p in PRIVATE]
+    deny = ([f"Read({p}/**)" for p in PRIVATE] + [f"Edit({p}/**)" for p in PRIVATE]
+            + [f"Edit({workspace}/.claude/**)", f"Edit({workspace}/.last7/**)"])
     return {
         "sandbox": {"enabled": True, "failIfUnavailable": True, "allowUnsandboxedCommands": False,
                     "autoAllowBashIfSandboxed": True,
-                    "filesystem": {"denyRead": PRIVATE, "allowWrite": [str(workspace)]},
+                    "filesystem": {"denyRead": PRIVATE, "allowWrite": [str(workspace)],
+                                   "denyWrite": [f"{workspace}/.claude/settings.json", f"{workspace}/.claude/settings.local.json",
+                                                 f"{workspace}/.last7"]},
                     "network": {"allowedDomains": []}},
         "permissions": {"deny": deny},
     }
