@@ -343,7 +343,10 @@ def run_trial(root, identifier, *, synthetic_stream=None):
             status = "provider_failure"
         elif not setup_ok or not guard_ok:
             status = "protocol_mismatch"
+    init = next((e for e in measure.records(raw)[0]
+                 if e.get("type") == "system" and e.get("subtype") == "init"), {})
     result = {
+        "init_meta": measure.init_meta(init),
         "status": status, "started_utc": started, "exit_code": exit_code,
         "provider_setup_confirmed": setup_ok, "guard_setup_confirmed": guard_ok,
         "provider_checks": provider_checks, "provider_builtin_plugins": inventory,
