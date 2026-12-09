@@ -186,3 +186,15 @@ class RunnerTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DemoTests(unittest.TestCase):
+    def test_circuit_breaker_demo_runs_offline_and_denies_once(self):
+        import subprocess, sys
+        from pathlib import Path
+        demo = Path(__file__).resolve().parents[1] / "docs" / "examples" / "circuit-breaker-demo.py"
+        out = subprocess.run([sys.executable, "-I", str(demo)], capture_output=True, text=True, timeout=30)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertIn("CONTROLLED DEMONSTRATION", out.stdout)
+        self.assertIn("DENY:", out.stdout)
+        self.assertEqual(out.stdout.count("DENY:"), 1)

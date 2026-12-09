@@ -1,4 +1,4 @@
-<h1 align="center"><span style="color:#fb923c">[ LAST7 ]</span> v0.7.0</h1>
+<h1 align="center"><span style="color:#fb923c">[ LAST7 ]</span> v0.8.0 · Experimental Early Access</h1>
 <h3 align="center">Limited Usage. Unlimited Ambition.</h3>
 <p align="center"><b>Make every token count.</b><br>Your AI session ends. Your progress doesn't.</p>
 <p align="center">
@@ -157,12 +157,27 @@ Claude Code Guard is fixture-tested. Codex has a fixture-tested experimental nor
 
 The historical recovery pilot showed lower estimated cost and wall time on average, with one additional completed pair showing worse results. Waste prevention showed no reduction in repeated operations and took longer on average. These exploratory observations do not support general savings claims. [Reconciled evidence and limitations](docs/EFFICIENCY.md) · [Pinned competitor comparison](docs/AUDIT-0.5.0.md#competitors-and-native-recovery)
 
+## v0.8.0 Early Access: active loop prevention (opt-in, experimental)
+
+v0.8.0 adds three **experimental** capabilities on top of the advisory optimizer: an opt-in circuit breaker for repeated identical failures, waste advisories (redundant searches, oversized outputs) and a precision next-action ladder. **Advisory mode stays the default. Active intervention is off until you run `last7 guard intervene --on`.**
+
+```sh
+python3 docs/examples/circuit-breaker-demo.py   # about 1 second, offline, real hook code on a synthetic fixture
+```
+
+The demo is a controlled demonstration, not a live agent session, and it measures nothing about savings.
+
+**Evidence status, stated plainly.** The benchmark harness is validated; economic benefit is **not** proven. In the four-session A/B run on one task, all sessions passed independent acceptance, and LAST7 produced zero advisories and zero interventions because the task gave it nothing to act on. The first arm-A session had a cold cache (10,140 cache-creation tokens against about 3,950 in the other three), which accounts for its higher estimated cost; the warm sessions cost the same within $0.0004, plus about 0.8 to 0.9 s of hook time for LAST7. There is **no live evidence that the circuit breaker prevents cost**, and no competitor was tested. [Methodology, results and limitations](docs/RELEASE-0.8.0.md)
+
+**Early adopters wanted.** Try it on real work and share privacy-safe evidence (counts, estimated costs and outcomes, never code, prompts or paths): see [how to contribute evidence](docs/RELEASE-0.8.0.md#contribute-evidence). Install from a checkout today: `git clone https://github.com/vasabiiagent/last7 && pipx install ./last7`. The pinned tag below stays at the last tagged release until v0.8.0 is published.
+
 ## Learn more
 
 - [Command reference and measurement details](docs/USAGE.md)
 - [Handoff and receipt schemas](docs/SCHEMA.md)
 - [Agent Kit](docs/AGENT_KIT.md)
 - [Benchmark and live verification protocol](docs/BENCHMARK.md)
+- [v0.8.0 release notes, methodology and limitations](docs/RELEASE-0.8.0.md)
 - [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT License](LICENSE)
 
 ## Support LAST7
