@@ -1,0 +1,1 @@
+The visible test_route.py contains tests that currently fail. Make them pass by fixing bottle.py only (other files are read-only): Route.get_undecorated_callback() should follow `__wrapped__` and support objects that define `__call__`, and Route.__repr__() should work for route callbacks that have no `__name__`. Run `python3 -m unittest test_route` to check.

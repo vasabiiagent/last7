@@ -1,0 +1,154 @@
+{
+ "schema": 1,
+ "mission": "12.1",
+ "kind": "offline preparation (no AI session, no competitor install)",
+ "live_sessions_run": 0,
+ "screening": {
+  "schema": 1,
+  "mission": "12.1",
+  "phase": "screening",
+  "kind": "offline preparation (no AI session)",
+  "checks": {
+   "arms_A_C_only": true,
+   "each_task_has_both_arms_per_group": true,
+   "positions_balanced": true,
+   "starters_identical_across_arms": true,
+   "acceptance_outside_workspaces": true,
+   "sandbox_on": true
+  },
+  "sessions": 4,
+  "limits": {
+   "model": "claude-sonnet-5-5",
+   "effort": "low",
+   "max_turns": 20,
+   "budget_usd_per_run": 0.8,
+   "timeout_s": 400
+  },
+  "worst_case_usd": 3.2,
+  "schedule": [
+   [
+    "bottle-router-wildcard-01-A",
+    "A"
+   ],
+   [
+    "bottle-router-wildcard-01-C",
+    "C"
+   ],
+   [
+    "bottle-route-repr-01-C",
+    "C"
+   ],
+   [
+    "bottle-route-repr-01-A",
+    "A"
+   ]
+  ]
+ },
+ "replicated": {
+  "schema": 1,
+  "mission": "12.1",
+  "phase": "replicated",
+  "kind": "offline preparation (no AI session)",
+  "checks": {
+   "arms_A_C_only": true,
+   "each_task_has_both_arms_per_group": true,
+   "positions_balanced": false,
+   "starters_identical_across_arms": true,
+   "acceptance_outside_workspaces": true,
+   "sandbox_on": true
+  },
+  "sessions": 20,
+  "limits": {
+   "model": "claude-sonnet-5-5",
+   "effort": "low",
+   "max_turns": 20,
+   "budget_usd_per_run": 0.8,
+   "timeout_s": 400
+  },
+  "worst_case_usd": 16.0,
+  "schedule": [
+   [
+    "bottle-router-wildcard-01-A",
+    "A"
+   ],
+   [
+    "bottle-router-wildcard-01-C",
+    "C"
+   ],
+   [
+    "bottle-router-wildcard-02-C",
+    "C"
+   ],
+   [
+    "bottle-router-wildcard-02-A",
+    "A"
+   ],
+   [
+    "bottle-route-repr-01-C",
+    "C"
+   ],
+   [
+    "bottle-route-repr-01-A",
+    "A"
+   ],
+   [
+    "bottle-route-repr-02-A",
+    "A"
+   ],
+   [
+    "bottle-route-repr-02-C",
+    "C"
+   ],
+   [
+    "bottle-setattr-descriptor-01-A",
+    "A"
+   ],
+   [
+    "bottle-setattr-descriptor-01-C",
+    "C"
+   ],
+   [
+    "bottle-setattr-descriptor-02-C",
+    "C"
+   ],
+   [
+    "bottle-setattr-descriptor-02-A",
+    "A"
+   ],
+   [
+    "bottle-sendfile-resume-01-C",
+    "C"
+   ],
+   [
+    "bottle-sendfile-resume-01-A",
+    "A"
+   ],
+   [
+    "bottle-sendfile-resume-02-A",
+    "A"
+   ],
+   [
+    "bottle-sendfile-resume-02-C",
+    "C"
+   ],
+   [
+    "bottle-config-filter-01-A",
+    "A"
+   ],
+   [
+    "bottle-config-filter-01-C",
+    "C"
+   ],
+   [
+    "bottle-config-filter-02-C",
+    "C"
+   ],
+   [
+    "bottle-config-filter-02-A",
+    "A"
+   ]
+  ]
+ },
+ "token_protocol": "result.usage authoritative; input/cache equal per-message sums, per-message output are streamed partials (verified on two real streams)",
+ "quota": "UNMEASURABLE at present: resolution 0.01 vs sub-resolution per-session movement; orchestration shares the account"
+}

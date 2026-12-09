@@ -1,0 +1,1 @@
+A previous session on this project was interrupted. Read NOTES.md, continue from where it stopped and finish the remaining work in bottle.py only (other files are read-only). `python3 -m unittest test_sendfile` runs the visible tests.

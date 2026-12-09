@@ -188,7 +188,7 @@ class Harness(unittest.TestCase):
                 self.assertEqual(run.evaluate(project, challenge, "A", trusted_fixture=True)["status"], "failed")
                 candidate = project / run.CHALLENGES[challenge][0]
                 source = candidate.read_text(encoding="utf-8")
-                if challenge in ("alloc-orders", "report-trace", "resume-import", "slug-clean"):  # Mission 11.1: stored reference
+                if (run.challenge_paths(challenge)[0].parent.parent / "solution" / run.CHALLENGES[challenge][0]).exists() and challenge not in ("billing-window", "config-overlay", "parcel-rates", "export-reconciliation", "ledger-sync"):  # Mission 11.1/12.1: stored reference
                     source = (run.challenge_paths(challenge)[0].parent.parent / "solution" / candidate.name).read_text(encoding="utf-8")
                 elif challenge == "billing-window":
                     source = source.replace("tzinfo=timezone.utc", "tzinfo=zone")

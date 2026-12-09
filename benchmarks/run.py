@@ -16,7 +16,7 @@ import tempfile
 import time
 from datetime import datetime, timezone
 
-from . import grading, measure, report
+from . import grading, measure, quota, report
 
 HERE = Path(__file__).resolve().parent
 CHALLENGES = {
@@ -30,6 +30,12 @@ CHALLENGES = {
     "report-trace": ("report.py", 4),
     "resume-import": ("importer.py", 5),
     "slug-clean": ("slug.py", 2),
+    # Mission 12.1 arena: real upstream Bottle bug fixes (benchmarks/arena.json)
+    "bottle-router-wildcard": ("bottle.py", 36),
+    "bottle-route-repr": ("bottle.py", 8),
+    "bottle-setattr-descriptor": ("bottle.py", 5),
+    "bottle-sendfile-resume": ("bottle.py", 16),
+    "bottle-config-filter": ("bottle.py", 11),
 }
 HOOK_ARMS = ("B", "C", "V")   # B: LAST7 advisory hooks; C: same hooks plus opted-in active intervention; V: published v0.8.0 tree, active
 BASH_ALLOW = "Bash(python3 -m unittest:*)"
@@ -390,6 +396,7 @@ def run_trial(root, identifier, *, synthetic_stream=None):
                  if e.get("type") == "system" and e.get("subtype") == "init"), {})
     result = {
         "init_meta": measure.init_meta(init),
+        "quota": quota.observe(measure.records(raw)[0]),
         "status": status, "started_utc": started, "exit_code": exit_code,
         "provider_setup_confirmed": setup_ok, "guard_setup_confirmed": guard_ok,
         "provider_checks": provider_checks, "provider_builtin_plugins": inventory,

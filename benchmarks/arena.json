@@ -1,0 +1,70 @@
+{
+ "repo": "bottlepy/bottle",
+ "license": "MIT",
+ "note": "Fixtures are unmodified files from https://github.com/bottlepy/bottle (MIT) except `from .tools import` -> `from tools import`, `bottle.debug(True)` appended to tools.py (as upstream test/__init__.py does), and two environment-dependent upstream tests excluded in arena.py.",
+ "tasks": {
+  "bottle-router-wildcard": {
+   "fix": "da7e372f215cb530e537123e471616300336cde7",
+   "parent": "3d0ace47fe8e5ac5177b49597bd8ff872ff08d7b",
+   "sha256": {
+    "starter/bottle.py": "8ed2d55b52d0a1240bb2f56a3befea955ff74910fafee9e902502c4b7d46d050",
+    "starter/test_router.py": "5b6c83960e6888e4c2b7eb8d47a6c77cd52dc40575aea8225822f9894de435ae",
+    "acceptance.py": "fdc938e9dc0c026005e2ac7396f3dbaa99b10cf325bce008ed67f8bfdeeb9bef",
+    "prompt.txt": "b7fbd13e673427f47c3731662615dc3d0f5f8fc58dfdf4a94ec7fe24fc5151b5",
+    "solution/bottle.py": "442440834d94cf995d148b8a95fca05dc2449a01b8597119f5b12b1c16d9c99c"
+   },
+   "category": "long-context code investigation"
+  },
+  "bottle-route-repr": {
+   "fix": "e3d8e71107a05f96dd57f8a848cef2d7cfc6e6fd",
+   "parent": "011016ce30f92e450bd111b0c9844e93ebad5243",
+   "sha256": {
+    "starter/bottle.py": "123e93ac808bc1f4c68adc6dbfd76823b05c5da278e8987dc373a5ce8ab08803",
+    "starter/test_route.py": "299434387b24b1223ecc55895012eb3e96bcea840bd3f94f8d70ce96bfde3c70",
+    "starter/tools.py": "5c08486dd48a2131b377e883a277b1691c38bd3d4161504b5f4c3dd44ecf1711",
+    "acceptance.py": "299434387b24b1223ecc55895012eb3e96bcea840bd3f94f8d70ce96bfde3c70",
+    "prompt.txt": "1a1f8c7777023fa5818eaa1b13cb62acba72faa4dc6fb9455c8cfd1a1a1eb31c",
+    "solution/bottle.py": "246fc2faeb218ece01697a111841ee30adf736e7223077b55904192201eb4d29"
+   },
+   "category": "failing test investigation"
+  },
+  "bottle-setattr-descriptor": {
+   "fix": "7a53615efc42cc521e6031bb363c4d754b8446a4",
+   "parent": "c92516069e664efc9bac3746004402bd6f3cc9ec",
+   "sha256": {
+    "starter/bottle.py": "76b863f6befc32e5c993428754705daee5073c1c5314dfc0b4dd9d53aa56cbeb",
+    "starter/test_exc.py": "afd39cf3c2703712915e3df3ca810b45f28eb1b850df2cf5796d02a4dd98fbf9",
+    "starter/tools.py": "48cd0cdc7d4675dee3b7a090f9bdc1617154634d0a186e99cc03e4df16fd7f82",
+    "acceptance.py": "b0ea7f5e4a929659340de35ef60d3d72318bb80fabef0693b65cc5456dca71bf",
+    "prompt.txt": "b1930a494f8312e7ae1761b39b20f7849d4edfeee4455f91fbf43a8ce5650a77",
+    "solution/bottle.py": "94908b2e157c8495b4973b838f5d01396f53ffc58512d9bb2097c74c18deab82"
+   },
+   "category": "code investigation across application internals"
+  },
+  "bottle-sendfile-resume": {
+   "fix": "457a8fa82f2c96d18c6f5934288387ad83ac12fa",
+   "parent": "62d7e076e1f7d10ed4d9e13314df32c6a1e80173",
+   "sha256": {
+    "starter/bottle.py": "611da3c134f9f080d33f2155614bef7b6324a8c96d5e39f51f8a7fe6ce1838d2",
+    "starter/test_sendfile.py": "5b8dd5f8109edd97af57eddba16a5cc2eeaab74b9d692ea752e201673a337f9f",
+    "starter/NOTES.md": "a8e0716e70c09ef1a0bbc7414badb9ee7a64e9a6a72c0d5b0ac146586be46362",
+    "acceptance.py": "1d2756f12e4553482d2cb92627d62e5982038b5e8c5752f1e3ff146f7dfe090c",
+    "prompt.txt": "9e651d05007b1e16b2ed681b64345922a3c4f0d80b524f0e5c38eee8238ed0f7",
+    "solution/bottle.py": "2dad656dec041c5b932ae43721c5bc1b5662c35399be174225d180709b58272c"
+   },
+   "category": "interrupted-session recovery"
+  },
+  "bottle-config-filter": {
+   "fix": "ba4efd126b964ecfcba926a2636ab44ce4a521aa",
+   "parent": "cbd569c447b3fd53f194cef9a306146ce6a07a59",
+   "sha256": {
+    "starter/bottle.py": "dd76ea14c10a0531df88e372a352e01a18db10a428f693f2c85102c7e092ca01",
+    "starter/test_config.py": "2430180e24ef51fe74aba4965f81351ff22cc1301dcfac1dd8e533d71299676b",
+    "acceptance.py": "cfb14d005cdb05284665a6f5c365ea61882d54e281eeb90ce188d9f166c345fc",
+    "prompt.txt": "d315e47a97b84ea9a067b2d18c67182c49fd27c785ca6aa689ba982df6722e28",
+    "solution/bottle.py": "c65fa4ab6dcf0ee5683e692cb8e6678dcd713c0c2577c1d35273d4da6cfd0a36"
+   },
+   "category": "normal successful workflow (control)"
+  }
+ }
+}

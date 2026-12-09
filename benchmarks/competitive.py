@@ -78,6 +78,76 @@ def prepare(out):
     return ev
 
 
+ARENA_LIMITS = {"max_turns": 20, "timeout_s": 400, "budget_usd_per_run": 0.8}   # proposed: bottle.py is ~4,000 lines
+ARENA_TASKS = ("bottle-router-wildcard", "bottle-route-repr", "bottle-setattr-descriptor", "bottle-sendfile-resume", "bottle-config-filter")
+SCREENING = {"bottle-router-wildcard": [("A", "C")], "bottle-route-repr": [("C", "A")]}   # at most two matched pairs
+
+
+def arena_orders(reps=2):
+    """Replicated benchmark: every task x {A, C} x reps, order alternating by task index and rep (counterbalanced)."""
+    return {t: [("A", "C") if (i + r) % 2 == 0 else ("C", "A") for r in range(reps)] for i, t in enumerate(ARENA_TASKS)}
+
+
+def prepare_arena(out, phase="screening"):
+    out = Path(out).resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    orders = SCREENING if phase == "screening" else arena_orders()
+    root = run.prepare(list(orders), 2, "A", LIMITS["model"], LIMITS["effort"], "2.1.311", ARENA_LIMITS["max_turns"],
+                       ARENA_LIMITS["budget_usd_per_run"], ARENA_LIMITS["timeout_s"], tools=(*measure.TOOLS, "Bash"),
+                       optimize=True, sandbox=True, orders=orders)
+    plan = run.load_json(root / "plan.json")
+    sched = plan["schedule"]
+    checks = {
+        "arms_A_C_only": {s["arm"] for s in sched} == {"A", "C"},
+        "each_task_has_both_arms_per_group": all(sorted(a for a in g) == ["A", "C"] for o in orders.values() for g in o),
+        "positions_balanced": phase == "screening" or sum(g[0] == "A" for o in orders.values() for g in o) == sum(len(o) for o in orders.values()) // 2,
+        "starters_identical_across_arms": all(len({run.digest(root / s["id"] / "project" / "bottle.py") for s in sched if s["challenge"] == t}) == 1 for t in orders),
+        "acceptance_outside_workspaces": not any(p.name == "acceptance.py" for p in root.rglob("acceptance.py")),
+        "sandbox_on": plan["sandbox"] is True,
+    }
+    ev = {"schema": 1, "mission": "12.1", "phase": phase, "kind": "offline preparation (no AI session)", "checks": checks,
+          "sessions": len(sched), "limits": {**LIMITS, **ARENA_LIMITS}, "worst_case_usd": round(len(sched) * ARENA_LIMITS["budget_usd_per_run"], 2),
+          "schedule": [(s["id"], s["arm"]) for s in sched], "plan_root": str(root)}
+    run.write_json(out / f"mission-12-1-{phase}.json", ev)
+    return ev
+
+
+def net_value(rows):
+    """Cost per accepted task and net value vs native (positive = LAST7 cheaper). API-equivalent dollars, not subscription value."""
+    a, c = rows.get("A"), rows.get("C")
+    if not (a and c and a["cost_per_accepted_task_usd"] is not None and c["cost_per_accepted_task_usd"] is not None):
+        return {"net_value_usd_per_accepted_task": None, "reason": "missing arm, no accepted task or unknown cost"}
+    return {"net_value_usd_per_accepted_task": a["cost_per_accepted_task_usd"] - c["cost_per_accepted_task_usd"],
+            "note": "time, quota and quality are reported separately; no subscription value is implied"}
+
+
+def token_reduction(root):
+    """Paired reductions (A -> C) per task in total processed and uncached tokens; target 30% needs all pairs, accepted both arms."""
+    plan = run.load_json(Path(root) / "plan.json")
+    by = {}
+    for s in plan["schedule"]:
+        f = Path(root) / s["id"] / "result.json"
+        if not f.exists():
+            continue
+        r = run.load_json(f)
+        m = r.get("metrics") or {}
+        k = lambda n: m.get(n) or 0  # noqa: E731
+        by.setdefault((s["challenge"], s["pair"]), {})[s["arm"]] = {
+            "accepted": r.get("acceptance", {}).get("status") == "passed",
+            "total": k("input_tokens") + k("output_tokens") + k("cache_read_input_tokens") + k("cache_creation_input_tokens"),
+            "uncached": k("input_tokens") + k("output_tokens") + k("cache_creation_input_tokens")}
+    pairs = [(key, v) for key, v in by.items() if {"A", "C"} <= v.keys()]
+    rows = []
+    for key, v in pairs:
+        valid = v["A"]["accepted"] and v["C"]["accepted"]
+        rows.append({"pair": f"{key[0]}#{key[1]}", "valid": valid,
+                     **{n: (round(100 * (v["A"][n] - v["C"][n]) / v["A"][n], 1) if valid and v["A"][n] else None) for n in ("total", "uncached")}})
+    vals = [r["total"] for r in rows if r["total"] is not None]
+    verdict = ("NO DATA" if not vals else "PRELIMINARY: >=30% lower in every valid pair (needs independent replication)"
+               if all(x >= 30 for x in vals) else "NOT SUPPORTED: not every valid pair is >=30% lower")
+    return {"pairs": rows, "target_30pct_total_tokens": verdict, "note": "provider-reported tokens only; avoided bytes, denials and estimates never count"}
+
+
 def report(root):
     root = Path(root).resolve()
     plan = run.load_json(root / "plan.json")

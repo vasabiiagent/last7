@@ -53,7 +53,14 @@
       "install_requirements": "single binary plus agent hook; install not reviewed",
       "blocker": "binary and hook command not yet reviewed or checksum-verified; needs a Bash-output-heavy workload (the current tasks only run `python3 -m unittest`); explicit approval required",
       "release_assets": "checksums.txt plus rtk-aarch64-apple-darwin.tar.gz (this host)",
-      "installer_effect": "`rtk init -g` registers a global hook (modifies global agent settings): must NOT be run; an isolated arm would register the hook through the per-arm --settings file after the hook command is reviewed"
+      "installer_effect": "`rtk init -g` registers a global hook (modifies global agent settings): must NOT be run; an isolated arm would register the hook through the per-arm --settings file after the hook command is reviewed",
+      "tag_commit": "b3693b49c56ce2bf8d6529600a8a586345a6f226",
+      "tag_commit_signature_verified_by_github": true,
+      "artifact": "rtk-aarch64-apple-darwin.tar.gz (6,121,056 bytes)",
+      "artifact_sha256": "f815ede4d19294150fb4d5cd6be337a2007ac621b8d3f669f5c9dce7996ef134",
+      "checksum_cross_check": "GitHub asset digest equals the release checksums.txt entry",
+      "avoid": "rtk-proxy-* variant and `rtk proxy`/`rtk claude`: they sit on provider-API traffic and would change what is measured and where credentials flow",
+      "install_safety": "extract the tarball into the arena directory only; register the hook through the per-arm --settings file; never run `rtk init -g`; hash-check before first execution"
     },
     {
       "arm": "D2",
@@ -67,7 +74,12 @@
       "applicability": "plugin changes the tool surface; the strict tool-inventory check would reject it without a dedicated adapter",
       "install_requirements": "plugin install, not reviewed",
       "blocker": "adds MCP tools, so the strict tool/MCP inventory checks (identical_tool_capabilities) need a reviewed adapter; license terms and code unreviewed; explicit approval required",
-      "installer_effect": "`claude plugin install` writes to the user plugin store; an isolated arm would load the plugin only through --plugin-dir after review"
+      "installer_effect": "`claude plugin install` writes to the user plugin store; an isolated arm would load the plugin only through --plugin-dir after review",
+      "tag_commit": "450c1a2316bf5c048efbcbd1ad3b1b7b33ca1652",
+      "artifact": "context-mode.tar.gz (1,588,469 bytes)",
+      "artifact_sha256": "609cd25d486c351538842693f9c94f1f4818bb5f944c6146c4c155adbd6aee96",
+      "checksum_cross_check": "GitHub asset digest only (no separate checksum file)",
+      "install_safety": "extract into the arena directory and load via --plugin-dir only; do not run `claude plugin install`; review hooks and the 9 MCP tools before first execution; license ELv2 permits local evaluation but is not OSI open source"
     },
     {
       "arm": "D3",
