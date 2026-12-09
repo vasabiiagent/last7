@@ -31,7 +31,7 @@ CHALLENGES = {
     "resume-import": ("importer.py", 5),
     "slug-clean": ("slug.py", 2),
 }
-HOOK_ARMS = ("B", "C")   # B: LAST7 advisory hooks; C: same hooks plus opted-in active intervention
+HOOK_ARMS = ("B", "C", "V")   # B: LAST7 advisory hooks; C: same hooks plus opted-in active intervention; V: published v0.8.0 tree, active
 BASH_ALLOW = "Bash(python3 -m unittest:*)"
 
 
@@ -108,18 +108,31 @@ def settings(arm, log, *, optimize=False):
 def trial_settings(plan, arm, log, project):
     """Arm settings; Mission 11.1 plans add the identical OS sandbox + file-tool deny rules to every arm."""
     cfg = settings(arm, log, optimize=plan.get("optimize", False) and arm in HOOK_ARMS)
+    if arm == "V":  # published tree: same wrapper and flags, executed from the extracted v0.8.0 checkout
+        if not plan.get("v080_root"):
+            raise ValueError("arm V needs a prepared v0.8.0 tree")
+        mine, theirs = str(HERE / "timed_hook.py"), str(Path(plan["v080_root"]) / "benchmarks" / "timed_hook.py")
+        for groups in cfg["hooks"].values():
+            for group in groups:
+                for h in group["hooks"]:
+                    h["command"] = h["command"].replace(shlex.quote(mine) if " " in mine else mine, shlex.quote(theirs) if " " in theirs else theirs)
     if plan.get("sandbox"):
         from .mission11 import sandbox_settings
         iso = sandbox_settings(project)
         iso["sandbox"]["autoAllowBashIfSandboxed"] = False  # only the pinned allow rule admits a Bash command
+        if plan.get("v080_root"):  # the published tree ships acceptance tests: hide it from every arm
+            v = plan["v080_root"]
+            iso["sandbox"]["filesystem"]["denyRead"] = [*iso["sandbox"]["filesystem"]["denyRead"], v]
+            iso["permissions"]["deny"] = [*iso["permissions"]["deny"], f"Read({v}/**)", f"Edit({v}/**)"]
         cfg["sandbox"] = iso["sandbox"]
         cfg["permissions"]["deny"] = sorted({*cfg["permissions"]["deny"], *iso["permissions"]["deny"]})
     return cfg
 
 
 def prepare(challenges, pairs, first, model, effort, version, turns, budget, timeout,
-            *, synthetic=False, second="B", tools=measure.TOOLS, optimize=None, sandbox=False):
-    if not (2 <= pairs <= 100 and pairs % 2 == 0):
+            *, synthetic=False, second="B", tools=measure.TOOLS, optimize=None, sandbox=False, orders=None, v080_root=None):
+    """`orders` ({challenge: [arm tuple per group]}) replaces the two-arm pair schedule (Mission 11.3 multi-arm plans)."""
+    if orders is None and not (2 <= pairs <= 100 and pairs % 2 == 0):
         raise ValueError("use an even number of pairs per challenge for balanced order")
     root = Path(tempfile.mkdtemp(prefix="last7-efficiency-")).resolve()
     plan = {
@@ -127,6 +140,7 @@ def prepare(challenges, pairs, first, model, effort, version, turns, budget, tim
         "tools": list(tools),
         "optimize": second == "C" if optimize is None else optimize,
         "sandbox": bool(sandbox),
+        "v080_root": str(v080_root) if v080_root else None,
         "mode": "synthetic" if synthetic else "live",
         "model": model,
         "effort": effort,
@@ -142,9 +156,10 @@ def prepare(challenges, pairs, first, model, effort, version, turns, budget, tim
     }
     for challenge in challenges:
         source, _, _ = challenge_paths(challenge)
-        for pair in range(1, pairs + 1):
-            order = (first, second if first == "A" else "A")
-            if pair % 2 == 0:
+        groups = orders[challenge] if orders else range(1, pairs + 1)
+        for pair, group in enumerate(groups, 1):
+            order = tuple(group) if orders else (first, second if first == "A" else "A")
+            if not orders and pair % 2 == 0:
                 order = order[::-1]
             for arm in order:
                 identifier = f"{challenge}-{pair:02d}-{arm}"
@@ -322,7 +337,7 @@ def run_trial(root, identifier, *, synthetic_stream=None):
         raise ValueError("prepared starting files changed")
     config = directory / "settings.json"
     write_json(config, trial_settings(plan, arm, log, project))
-    if arm == "C":  # explicit opt-in lives in the project's LAST7 runtime; the agent cannot read or edit .last7
+    if arm in ("C", "V"):  # explicit opt-in lives in the project's LAST7 runtime; the agent cannot read or edit .last7
         from last7 import guard as last7_guard
         last7_guard.set_intervene(project, on=True)
 

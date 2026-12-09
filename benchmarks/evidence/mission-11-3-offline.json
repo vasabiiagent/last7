@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "mission": "11.3",
+  "kind": "offline preparation (no AI session, no install)",
+  "live_sessions_run": 0,
+  "v080_commit": "f346c320727256f811aeca230f37ef21e5e35863",
+  "implementation_sha256": "3361791704b1af96d829ec84d86f025531cecc250599edbe96d20266eb0519c8",
+  "checks": {
+    "v080_tree_is_published_tag": true,
+    "each_arm_once_per_task": true,
+    "positions_rotated": true,
+    "sandbox_and_permissions_identical": true,
+    "published_tree_hidden_from_agent": true,
+    "arm_A_no_hooks": true,
+    "arm_V_uses_published_wrapper_only": true,
+    "arm_C_uses_current_wrapper_only": true,
+    "same_event_registrations_V_C": true,
+    "published_hook_runs_offline": true
+  },
+  "plan_root": "PLAN_ROOT",
+  "schedule": [
+    [
+      "report-trace-01-A",
+      "A"
+    ],
+    [
+      "report-trace-01-V",
+      "V"
+    ],
+    [
+      "report-trace-01-C",
+      "C"
+    ],
+    [
+      "resume-import-01-V",
+      "V"
+    ],
+    [
+      "resume-import-01-C",
+      "C"
+    ],
+    [
+      "resume-import-01-A",
+      "A"
+    ]
+  ],
+  "limits": {
+    "model": "claude-sonnet-5-5",
+    "effort": "low",
+    "max_turns": 12,
+    "budget_usd_per_run": 0.6,
+    "timeout_s": 300
+  }
+}
