@@ -306,15 +306,16 @@ _RECOVERY_ACTIONS = {
 
 def _recovery_reason(c: dict) -> str:
     """Concise recovery guidance built only from fixed strings and bounded integers (never raw command or output)."""
-    detail = ""
+    facts = []
     if isinstance(c.get("code"), int):
-        detail += f" (exit code {c['code']})"
+        facts.append(f"exit code {c['code']}")
     if c.get("cls") in _RECOVERY_ACTIONS:
-        detail += f", looks like: {c['cls'].replace('_', ' ')}"
+        facts.append(f"looks like: {c['cls'].replace('_', ' ')}")
+    detail = f" ({'; '.join(facts)})" if facts else ""
     action = _RECOVERY_ACTIONS.get(c.get("cls"), "read the error output and find the cause")
     return (f"LAST7 circuit breaker: this identical command failed {c['n']} times in a row{detail} with no edit or "
-            f"other change in between. Blocked this attempt. Before any retry: {action}, then change the command or fix the "
-            "cause. This block is one-time and a later unchanged retry is not blocked again. "
+            f"other change in between. Blocked this attempt. Before any retry: {action}. Change the command or fix "
+            "the cause. This block is one-time and a later unchanged retry is not blocked again. "
             "User override: `last7 guard intervene --allow-once`; disable: `--off`.")
 
 
