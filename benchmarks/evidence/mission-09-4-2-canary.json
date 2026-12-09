@@ -1,0 +1,61 @@
+{
+ "mission": "09.4.2",
+ "verdict": "INCONCLUSIVE",
+ "reason": "canary protocol_mismatch: provider plugin inventory check failed (raw stream not retained, cause undiagnosed); later sessions not launched",
+ "isolation": {
+  "grader": "docker python@sha256:f78d4aeebc7903c6a445e7480e2d765dc0f67e6d235564e66f1f556172e60612 (python:3.12-alpine)",
+  "docker_check": "4/4 PASS (network none, read-only, correct/incorrect grading)",
+  "candidate": "host disposable workspace, --restricted, tools limited, Bash allow pattern only (not a sandbox)"
+ },
+ "limits": {
+  "model": "claude-sonnet-4-6",
+  "effort": "low",
+  "max_turns": 8,
+  "timeout_s": 180,
+  "budget_usd_per_session": 0.35,
+  "enforcement": "--max-turns, --max-budget-usd passed; wall 12.3s"
+ },
+ "sessions_run": 1,
+ "sessions_planned": 4,
+ "canary": {
+  "status": "protocol_mismatch",
+  "provider_setup_confirmed": false,
+  "guard_setup_confirmed": true,
+  "provider_checks": {
+   "stream_integrity": true,
+   "model": true,
+   "effort": true,
+   "session": true,
+   "workspace": true,
+   "version": true,
+   "permission_mode": true,
+   "tools": true,
+   "mcp": true,
+   "plugins": false
+  },
+  "metrics": {
+   "input_tokens": 5,
+   "output_tokens": 865,
+   "cache_read_input_tokens": 33556,
+   "cache_creation_input_tokens": 12065,
+   "estimated_cost_usd": 0.09544679999999998,
+   "tool_calls": 4,
+   "repeated_operations": 0,
+   "failed_operations": 0,
+   "guard_calls": 0,
+   "guard_seconds": 0,
+   "guard_advisories": 0,
+   "guard_context_bytes": 0,
+   "wall_seconds": 12.275503541983198
+  },
+  "acceptance": {
+   "status": "passed",
+   "run": 5,
+   "failed": 0,
+   "errors": 0,
+   "skipped": 0
+  }
+ },
+ "a_vs_c": null,
+ "note": "estimated cost is a token-price estimate, not a subscription charge; one invalid arm-A trial, no comparison possible"
+}
