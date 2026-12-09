@@ -1,0 +1,47 @@
+{
+ "schema": 1,
+ "mission": "11.3.2",
+ "kind": "offline replay of local real-session tool metadata (this project's Claude Code transcripts); aggregates only, no content, paths or prompts stored",
+ "sessions": 12,
+ "main_chain_events": 519,
+ "scope": "only ~/.claude/projects entry for this repository; sidechain (subagent) events excluded; tool_result bodies used in memory for length/class only",
+ "independent_ground_truth": {
+  "tool_calls": 517,
+  "failed_calls": 21,
+  "repeated_identical_reads_no_edit_between": 0,
+  "repeated_identical_bash_failures": 0,
+  "outputs_30kB_or_more": 0,
+  "compactions": 2
+ },
+ "published_v0_8_0": {
+  "advisories": {},
+  "agg": {},
+  "ground_truth": {
+   "compactions": 2,
+   "failed_calls": 21,
+   "tool_calls": 517
+  },
+  "hook_calls": 1034,
+  "median_ms_in_process": 0.365,
+  "p95_ms": 0.544
+ },
+ "current": {
+  "advisories": {},
+  "agg": {},
+  "ground_truth": {
+   "compactions": 2,
+   "failed_calls": 21,
+   "tool_calls": 517
+  },
+  "hook_calls": 1034,
+  "median_ms_in_process": 0.603,
+  "p95_ms": 0.835
+ },
+ "findings": "no naturally occurring repeated failures, redundant reads or excessive output in this data; both LAST7 versions emitted 0 advisories and 0 interventions (detection accuracy: no positives to detect, 0 false positives)",
+ "limits": [
+  "single developer, single repository, mostly LAST7-development sessions",
+  "reads replayed without tool_response so read-coverage proofs were unavailable",
+  "in-process handler latency only; end-to-end process latency measured separately in Mission 11.2.1",
+  "replayed interventions are not savings"
+ ]
+}
