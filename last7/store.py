@@ -7,7 +7,6 @@ prompts, source code, tool output, or full commands.
 import hashlib
 import json
 import os
-import secrets
 import time
 from pathlib import Path
 from typing import Optional
@@ -98,7 +97,7 @@ def _make(root: Path, sub: str = "") -> Path:
 def atomic_write(path: Path, data: str, mode: int = 0o600) -> None:
     if path.is_symlink():
         raise StoreError(f"refusing to write through symlink: {path.name}")
-    tmp = path.with_name(f".{path.name}.{secrets.token_hex(4)}.tmp")
+    tmp = path.with_name(f".{path.name}.{os.urandom(4).hex()}.tmp")
     fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, mode)
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as fh:
@@ -133,7 +132,7 @@ def salt(root: Path) -> str:
             return s
     except OSError:
         pass
-    s = secrets.token_hex(16)
+    s = os.urandom(16).hex()
     try:  # first writer wins; losers read the winner's value
         fd = _retry(lambda: os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600))
         with os.fdopen(fd, "w", encoding="utf-8") as fh:
@@ -200,14 +199,79 @@ def read_events(path: Path) -> list:
     except OSError:
         return []
     out = []
-    for line in raw.splitlines():
+    for line in reversed(raw.splitlines()):  # only the newest MAX_EVENTS valid events are kept, so stop parsing there
         try:
             e = json.loads(line)
         except ValueError:
             continue
         if isinstance(e, dict) and isinstance(e.get("t"), (int, float)):
             out.append(e)
-    return out[-MAX_EVENTS:]
+            if len(out) == MAX_EVENTS:
+                break
+    out.reverse()
+    return out
+
+
+def incremental_findings(root: Path, session_id: str, analyzer_cls) -> Optional[list]:
+    """Findings for a session via a validated incremental sidecar, or None to make the caller run the full analysis.
+
+    The sidecar is a consistent snapshot (offset, checksum of the preceding bytes, analyzer state) written atomically.
+    Anything uncertain (missing, corrupt, rewritten or compacted file, more than MAX_EVENTS events) returns None.
+    """
+    try:
+        path = runtime_dir(root, "events") / f"{sid_key(session_id)}.jsonl"
+        side = _make(root, "state") / f"{sid_key(session_id)}.an.json"
+        if path.is_symlink() or side.is_symlink():
+            return None
+        size = path.stat().st_size
+        if size > READ_TAIL_BYTES:
+            return None
+        snap = read_json(side, {}) if side.exists() else {}
+        offset, count, analyzer = 0, 0, analyzer_cls()
+        with open(path, "rb") as fh:
+            if snap:
+                try:
+                    off, n = snap["offset"], snap["n"]
+                    if type(off) is not int or type(n) is not int or not 0 <= off <= size:
+                        raise ValueError
+                    fh.seek(max(0, off - 256))
+                    if hashlib.sha256(fh.read(min(256, off))).hexdigest() != snap["tail"]:
+                        raise ValueError
+                    if snap.get("big"):
+                        return None  # known to exceed MAX_EVENTS; the file is append-only until compaction
+                    analyzer, offset, count = analyzer_cls.load(snap["state"]), off, n
+                except (KeyError, TypeError, ValueError, IndexError):
+                    offset, count, analyzer = 0, 0, analyzer_cls()
+            fh.seek(offset)
+            data = fh.read()
+        end = data.rfind(b"\n") + 1
+        if end != len(data):
+            return None  # trailing partial line: leave to the full path
+        chunk = data[:end]
+        for line in chunk.decode("utf-8", "replace").splitlines():
+            try:
+                e = json.loads(line)
+            except ValueError:
+                continue
+            if isinstance(e, dict) and isinstance(e.get("t"), (int, float)):
+                analyzer.feed(e)
+                count += 1
+        new_off = offset + end
+        if count > MAX_EVENTS:  # the full path only sees the newest MAX_EVENTS: remember that, answer via the full path
+            with open(path, "rb") as fh:
+                fh.seek(max(0, new_off - 256))
+                tail = hashlib.sha256(fh.read(min(256, new_off))).hexdigest()
+            atomic_write(side, json.dumps({"offset": new_off, "n": count, "tail": tail, "big": True}, separators=(",", ":")))
+            return None
+        if new_off != (snap.get("offset") if snap else 0):
+            with open(path, "rb") as fh:
+                fh.seek(max(0, new_off - 256))
+                tail = hashlib.sha256(fh.read(min(256, new_off))).hexdigest()
+            atomic_write(side, json.dumps({"offset": new_off, "n": count, "tail": tail, "state": analyzer.dump()},
+                                          separators=(",", ":")))
+        return analyzer.findings()
+    except (OSError, StoreError, ValueError, KeyError, TypeError):
+        return None
 
 
 def session_events(root: Path, session_id: str) -> list:
