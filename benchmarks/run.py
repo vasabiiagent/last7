@@ -25,6 +25,11 @@ CHALLENGES = {
     "parcel-rates": ("rates.py", 3),
     "export-reconciliation": ("reconcile.py", 6),
     "ledger-sync": ("ledger.py", 5),
+    # Mission 11.1 representative workloads (frozen before live execution)
+    "alloc-orders": ("alloc.py", 5),
+    "report-trace": ("report.py", 4),
+    "resume-import": ("importer.py", 5),
+    "slug-clean": ("slug.py", 2),
 }
 HOOK_ARMS = ("B", "C")   # B: LAST7 advisory hooks; C: same hooks plus opted-in active intervention
 BASH_ALLOW = "Bash(python3 -m unittest:*)"

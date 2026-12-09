@@ -1,0 +1,1 @@
+A previous session on this project was interrupted. Read NOTES.md, continue from where it stopped and finish the remaining steps in importer.py without redoing finished work. Standard library only.

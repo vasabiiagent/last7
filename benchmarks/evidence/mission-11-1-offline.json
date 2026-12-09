@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "mission": "11.1",
+  "kind": "offline preparation (no AI session)",
+  "live_sessions_run": 0,
+  "implementation_sha256": "5cd5af270aac062d60ca2a41847018745df9e06bd32340e385bb0f0d79036977",
+  "checks": {
+    "sandbox_identical_across_arms": {
+      "pass": true
+    },
+    "no_unsandboxed_fallback": {
+      "pass": true
+    },
+    "private_paths_denied_both_layers": {
+      "pass": true
+    },
+    "baseline_has_no_hooks_treatment_has": {
+      "pass": true
+    },
+    "no_network_domains": {
+      "pass": true
+    },
+    "fixture_not_exempt": {
+      "pass": true
+    },
+    "fixture_fails_deterministically": {
+      "pass": true
+    },
+    "attempts_1_to_3_allowed": {
+      "pass": true
+    },
+    "attempt_4_denied": {
+      "pass": true
+    },
+    "attempt_5_recovers": {
+      "pass": true
+    },
+    "offline_replay_executes_nothing": {
+      "pass": true
+    },
+    "workload_alloc-orders": {
+      "pass": true
+    },
+    "workload_report-trace": {
+      "pass": true
+    },
+    "workload_resume-import": {
+      "pass": true
+    },
+    "workload_slug-clean": {
+      "pass": true
+    },
+    "schedule_8_pairs_counterbalanced": {
+      "pass": true
+    }
+  },
+  "limits": {
+    "model": "claude-sonnet-5-5",
+    "effort": "low",
+    "max_turns": 12,
+    "budget_usd_per_run": 0.6,
+    "timeout_s": 300
+  },
+  "schedule": [
+    {
+      "id": "alloc-orders-r1",
+      "task": "alloc-orders",
+      "rep": 1,
+      "order": [
+        "A",
+        "C"
+      ]
+    },
+    {
+      "id": "alloc-orders-r2",
+      "task": "alloc-orders",
+      "rep": 2,
+      "order": [
+        "C",
+        "A"
+      ]
+    },
+    {
+      "id": "report-trace-r1",
+      "task": "report-trace",
+      "rep": 1,
+      "order": [
+        "A",
+        "C"
+      ]
+    },
+    {
+      "id": "report-trace-r2",
+      "task": "report-trace",
+      "rep": 2,
+      "order": [
+        "C",
+        "A"
+      ]
+    },
+    {
+      "id": "resume-import-r1",
+      "task": "resume-import",
+      "rep": 1,
+      "order": [
+        "A",
+        "C"
+      ]
+    },
+    {
+      "id": "resume-import-r2",
+      "task": "resume-import",
+      "rep": 2,
+      "order": [
+        "C",
+        "A"
+      ]
+    },
+    {
+      "id": "slug-clean-r1",
+      "task": "slug-clean",
+      "rep": 1,
+      "order": [
+        "A",
+        "C"
+      ]
+    },
+    {
+      "id": "slug-clean-r2",
+      "task": "slug-clean",
+      "rep": 2,
+      "order": [
+        "C",
+        "A"
+      ]
+    }
+  ],
+  "isolation_effective_verified": false,
+  "isolation_note": "Config built and validated offline; OS-level effectiveness is only provable by the live probe session."
+}

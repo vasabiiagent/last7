@@ -1,0 +1,1 @@
+monthly_report in report.py gives wrong totals for non-euro rows. The helper modules (rates.py, calendar_util.py, fmt.py) and data.py are correct and read-only; find the cause by reading how they fit together and fix report.py only. Totals must be in euros, refunds subtract, and every row of the month still counts. data.py has sample rows. Standard library only.
