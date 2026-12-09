@@ -53,4 +53,4 @@ Real-world data is the missing piece. If you run v0.8.0 with `--optimize` (and o
 
 ## Install
 
-From a checkout: `git clone https://github.com/vasabiiagent/last7 && pipx install ./last7`, then `last7 status --demo`. Remove with `last7 guard uninstall` and `pipx uninstall last7`.
+`pipx install git+https://github.com/vasabiiagent/last7.git@v0.8.0` (GitHub pre-release), then `last7 status --demo`. Remove with `last7 guard uninstall` and `pipx uninstall last7`.
