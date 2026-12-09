@@ -171,6 +171,10 @@ The demo is a controlled demonstration, not a live agent session, and it measure
 
 **Early adopters wanted.** Try it on real work and share privacy-safe evidence (counts, estimated costs and outcomes, never code, prompts or paths): see [how to contribute evidence](docs/RELEASE-0.8.0.md#contribute-evidence). Install the pre-release with `pipx install git+https://github.com/vasabiiagent/last7.git@v0.8.0` (see Quick start).
 
+## v0.8.1 (experimental): faster hooks, clearer breaker guidance
+
+The hook engine is about 54% faster per call (median about 62 ms to about 28 to 30 ms, measured offline), and the circuit breaker's deny message now gives short, class-aware guidance instead of inviting an unchanged retry. **Savings in tokens, cost or quota remain unproven**: every live comparison so far was inconclusive because LAST7 had nothing to act on, and a replay of real local sessions found no repeated failures, redundant reads or oversized outputs. [Release notes and all results](docs/RELEASE-0.8.1.md) · [Opt-in, local-only Early Adopter program](docs/EARLY-ADOPTERS.md)
+
 ## Learn more
 
 - [Command reference and measurement details](docs/USAGE.md)

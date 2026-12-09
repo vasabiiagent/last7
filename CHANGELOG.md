@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.1 - Faster hooks, clearer circuit-breaker guidance (experimental early access)
+
+- Hook engine: `last7 guard hook` dispatches directly (no CLI import tree), per-event imports are lazy, and Claude's post-tool waste analysis uses a validated incremental sidecar that falls back to the full analysis on any doubt. Measured median wall time of the production-style hook command fell from about 62 ms to about 28 to 30 ms. Outputs, events and alert state were byte-identical to v0.8.0 over 6,269 replayed hook calls.
+- Circuit breaker: the deny message is now short, class-aware guidance (exit code and a fixed failure class only; no command or output text is stored or shown) instead of "run it again (it will be allowed)". One live session showed the v0.8.0 deny followed by identical retries; offline tests do not show the model changes strategy.
+- Benchmark: OS-sandboxed arms, exact `.claude/.cc-writes` tolerance in the grader, a three-arm plan (native, published v0.8.0, current), competitor manifest with RTK and Context Mode identity-verified and NOT TESTED.
+- Evidence and limits: all economic runs are inconclusive; no token, cost or quota savings are proven, and no real local session contained repeated failures, redundant reads or oversized output. See `docs/RELEASE-0.8.1.md` and the opt-in `docs/EARLY-ADOPTERS.md`.
+
 ## 0.8.0 - Active loop prevention (opt-in, experimental early access)
 
 - Release notes, benchmark methodology and limitations: `docs/RELEASE-0.8.0.md`. Offline controlled demo: `python3 docs/examples/circuit-breaker-demo.py`. A four-session A/B run (one task, n=2 per arm) passed acceptance everywhere and is INCONCLUSIVE: LAST7 produced no advisories or interventions, and one native session had a cold cache. No live intervention evidence, savings, ROI or competitor claim exists.
