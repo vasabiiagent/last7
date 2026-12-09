@@ -254,7 +254,10 @@ def collect(command, project, env, timeout, *, input_bytes=None):
             except (subprocess.TimeoutExpired, KeyboardInterrupt) as error:
                 status = "timed_out" if isinstance(error, subprocess.TimeoutExpired) else "interrupted"
                 try:
-                    os.killpg(process.pid, signal.SIGKILL)
+                    if hasattr(os, "killpg"):
+                        os.killpg(process.pid, signal.SIGKILL)
+                    else:  # Windows has no process groups here
+                        process.kill()
                 except ProcessLookupError:
                     pass
                 raw, _ = process.communicate()
