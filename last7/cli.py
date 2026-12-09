@@ -27,8 +27,8 @@ def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="last7",
         description=f"{TAGLINE} Start with last7 init, then last7 live and last7 report. "
-                    "Run last7 without a subcommand to generate a handoff.",
-        epilog="More commands: record, snapshot, timeline, rewind, replay, timemachine-demo, demo, support, receipt, checkpoint, checkpoints, resume, doctor, kit, settings, uninstall, guard, mission, bench "
+                    "Run last7 alone for intelligence status; last7 handoff generates a handoff.",
+        epilog="More commands: status, handoff, record, snapshot, timeline, rewind, replay, timemachine-demo, demo, support, receipt, checkpoint, checkpoints, resume, doctor, kit, settings, uninstall, guard, mission, bench "
                "(see `last7 <cmd> --help`)",
     )
     p.add_argument("--version", action="version", version=f"LAST7 v{__version__}")
@@ -237,6 +237,11 @@ def _kit(args) -> int:
 
 def main(argv: Optional[list] = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
+    if not argv or argv[0] == "status":
+        from . import intel
+        return intel.run(argv[1:])
+    if argv[0] == "handoff":
+        return _handoff(build_parser().parse_args(argv[1:]))
     if argv and argv[0] in TM_COMMANDS:
         from . import timemachine
         return timemachine.run(argv[0], argv[1:])
