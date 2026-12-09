@@ -119,3 +119,14 @@ class FastPath(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ReuseReplay(unittest.TestCase):
+    """Mission 11.2.2: synthetic read-reuse scenarios; advisory only, never a false positive, never an intervention."""
+
+    def test_scenarios(self):
+        from benchmarks import reuse_replay
+        out = reuse_replay.report()
+        self.assertEqual((out["false_positives"], out["missed_expected"]), (0, 0))
+        self.assertEqual(out["interventions_issued_for_reads"], 0)
+        self.assertEqual({r["scenario"]: r["reuse_advisories"] for r in out["scenarios"]}["after_compaction"], 0)

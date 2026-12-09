@@ -1,0 +1,64 @@
+{
+ "kind": "SYNTHETIC replay through the real Guard hook; not real-session evidence",
+ "scenarios": [
+  {
+   "scenario": "unchanged_full_reread",
+   "expected_reuse_advisories": 1,
+   "reuse_advisories": 1
+  },
+  {
+   "scenario": "partial_then_covered_range",
+   "expected_reuse_advisories": 1,
+   "reuse_advisories": 1
+  },
+  {
+   "scenario": "partial_not_covered",
+   "expected_reuse_advisories": 0,
+   "reuse_advisories": 0
+  },
+  {
+   "scenario": "modified_between",
+   "expected_reuse_advisories": 0,
+   "reuse_advisories": 0
+  },
+  {
+   "scenario": "touched_same_size_between",
+   "expected_reuse_advisories": 0,
+   "reuse_advisories": 0
+  },
+  {
+   "scenario": "after_compaction",
+   "expected_reuse_advisories": 0,
+   "reuse_advisories": 0
+  },
+  {
+   "scenario": "other_session",
+   "expected_reuse_advisories": 0,
+   "reuse_advisories": 0
+  },
+  {
+   "scenario": "other_agent_scope",
+   "expected_reuse_advisories": 0,
+   "reuse_advisories": 0
+  },
+  {
+   "scenario": "missing_evidence_truncated",
+   "expected_reuse_advisories": 0,
+   "reuse_advisories": 0
+  },
+  {
+   "scenario": "legit_verify_after_edit",
+   "expected_reuse_advisories": 1,
+   "reuse_advisories": 1
+  }
+ ],
+ "verified_reuse_advisories": 3,
+ "false_positives": 0,
+ "missed_expected": 0,
+ "interventions_issued_for_reads": 0,
+ "confirmed_prevented_operations": 0,
+ "advisory_payload_bytes": 906,
+ "estimated_avoidable_retrieval_bytes_upper_bound": 1413,
+ "note": "avoidable bytes are not token or quota savings; advisories never block a read",
+ "in_process_pretool_read_median_ms": 0.258
+}
