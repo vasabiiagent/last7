@@ -17,7 +17,7 @@ def build(cmd: str) -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog=f"last7 {cmd}")
     p.add_argument("--path", default=".", help="project directory (default: current)")
     if cmd == "guard":
-        p.add_argument("action", choices=["install", "status", "uninstall", "hook", "statusline"])
+        p.add_argument("action", choices=["install", "status", "uninstall", "hook", "statusline", "intervene"])
         p.add_argument("--claude", action="store_true", help="install for Claude Code")
         p.add_argument("--shared", action="store_true",
                        help="write .claude/settings.json (committable) instead of settings.local.json")
@@ -30,6 +30,10 @@ def build(cmd: str) -> argparse.ArgumentParser:
                        help="also add a PreToolUse advisory hook (advisory only; never blocks tools)")
         p.add_argument("--inject-context", action="store_true",
                        help="also add each (deduplicated) alert to the model's context; default: user-visible only")
+        p.add_argument("--on", action="store_true", help="intervene: opt in to blocking repeated identical failures once")
+        p.add_argument("--off", action="store_true", help="intervene: back to advisory-only (default)")
+        p.add_argument("--allow-once", action="store_true", help="intervene: let the next eligible repeat through")
+        p.add_argument("--json", action="store_true", help="status: print machine-readable intervention evidence")
         p.add_argument("--yes", action="store_true", help="apply without the confirmation prompt")
         p.add_argument("--dry-run", action="store_true", help="show the planned change only")
         p.add_argument("--purge-runtime", action="store_true", help="uninstall: also delete .last7/runtime")
@@ -126,6 +130,23 @@ def _guard(a, root: Path) -> int:
         return 0
     if a.action == "statusline":
         print(sanitize_line(guard.handle_statusline(_read_stdin(), a.checkpoint_at)))
+        return 0
+    if a.action == "intervene":
+        if a.on == a.off and not a.allow_once:
+            print("error: use `last7 guard intervene --on`, `--off` or `--allow-once`", file=sys.stderr)
+            return 2
+        try:
+            cfg = guard.set_intervene(root, on=True if a.on else False if a.off else None,
+                                      allow_once=a.allow_once)
+        except (OSError, store.StoreError) as exc:
+            print(f"error: {clean(str(exc), 200)}", file=sys.stderr)
+            return EXIT_WRITE
+        print(ui.status("ok", f"intervention: {cfg['mode']}" + (" (next eligible repeat allowed)" if cfg["allow"] else "")))
+        if cfg["mode"] == "active" and not any(e == "PreToolUse" for e, _ in guard.configuration(root)["hooks"]):
+            print(ui.status("warn", "PreToolUse hook not installed: run `last7 guard install --claude --optimize`"))
+        return 0
+    if a.action == "status" and a.json:
+        print(json.dumps(guard.intervention_summary(root)["evidence"], indent=2))
         return 0
     if a.action == "status":
         print(ui.banner())

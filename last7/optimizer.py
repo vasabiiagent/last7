@@ -10,6 +10,7 @@ from typing import Optional
 
 PROCEED = "PROCEED"
 ADVISE = "ADVISE"
+INTERVENE = "INTERVENE"
 REUSE_SUGGESTED = "REUSE_SUGGESTED"
 NARROW_SCOPE_SUGGESTED = "NARROW_SCOPE_SUGGESTED"
 CHANGE_APPROACH_SUGGESTED = "CHANGE_APPROACH_SUGGESTED"
@@ -17,6 +18,9 @@ CHANGE_APPROACH_SUGGESTED = "CHANGE_APPROACH_SUGGESTED"
 FAIL_REPEATS = 2        # identical failures (no edit between) before suggesting a new approach
 OP_REPEATS = 2          # identical successful operations (no edit between) before advising
 LARGE_READ_BYTES = 256 * 1024
+BREAKER_FAILS = 3       # consecutive identical failures, nothing else changed, before INTERVENE
+INT_MAX_PER_SESSION = 3
+INT_COOLDOWN_S = 10
 MESSAGES = {
     REUSE_SUGGESTED: "this range of the file was already read this session and is unchanged on disk. "
                      "If it is still in your context, reuse it instead of re-reading.",
@@ -81,8 +85,69 @@ def decide(events: list, cand: dict) -> dict:
     return {"decision": PROCEED, "key": "", "count": 0, "message": ""}
 
 
+def circuit(events: list, cand: dict) -> dict:
+    """Circuit-breaker evidence for one candidate exec. Pure; any doubt yields a non-trip.
+
+    Trips only when the newest evidence in this scope is ``BREAKER_FAILS``+ identical failures
+    with nothing between them except reads/searches: an edit, compaction, another command
+    (success or different failure) or another agent's failure invalidates the evidence.
+    ``denied`` is True when this evidence epoch already produced a denial or override (never deny twice).
+    """
+    fp, scope = cand.get("fp"), cand.get("scope") or ""
+    out = {"decision": PROCEED, "n": 0, "denied": False, "session_denials": 0, "last_denial_t": 0.0}
+    if cand.get("kind") != "exec" or not fp:
+        return out
+    for e in events:
+        if e.get("ev") == "int" and e.get("act") == "deny":
+            out["session_denials"] += 1
+            out["last_denial_t"] = max(out["last_denial_t"], float(e.get("t") or 0))
+    for e in reversed(events):
+        ev = e.get("ev")
+        if ev in ("adv", "int", "agent"):
+            if ev == "int" and e.get("act") in ("deny", "override") and e.get("fp") == fp and (e.get("scope") or "") == scope:
+                out["denied"] = True
+            continue
+        if ev == "tool" and e.get("kind") in ("read", "search"):
+            continue
+        if ev == "fail" and e.get("fp") == fp and (e.get("scope") or "") == scope:
+            out["n"] += 1
+            continue
+        break
+    if out["n"] >= BREAKER_FAILS:
+        out["decision"] = INTERVENE
+    return out
+
+
+def intervention_evidence(events: list) -> dict:
+    """Observed local facts about interventions. Denials are not treated as savings."""
+    ints = [e for e in events if e.get("ev") == "int"]
+    count = lambda act: sum(1 for e in ints if e.get("act") == act)  # noqa: E731
+    ms = [e["ms"] for e in ints if isinstance(e.get("ms"), (int, float))]
+    return {
+        "schema": "last7.intervention-evidence/1",
+        "observed": {
+            "eligible": len(ints), "advisories_emitted": sum(1 for e in events if e.get("ev") == "adv"),
+            "interventions_attempted": len(ints), "denied": count("deny"),
+            "overrides": count("override"), "bounded_allowed": count("bounded"),
+            "after_denial": intervention_outcomes(events),
+            "overhead_ms_total": round(sum(ms), 3), "overhead_ms_max": round(max(ms), 3) if ms else 0.0,
+        },
+        "inferred": {"avoided_cost": None,
+                     "note": "not measured: a denied call is not a token or cost saving"},
+    }
+
+
+def intervention_outcomes(events: list) -> dict:
+    """Like advisory_outcomes, for denials ('int' events with act=deny)."""
+    return _outcomes(events, lambda e: e.get("ev") == "int" and e.get("act") == "deny")
+
+
 def advisory_outcomes(events: list) -> dict:
-    """Classify each emitted advisory ('adv' event) by what the agent did next.
+    return _outcomes(events, lambda e: e.get("ev") == "adv")
+
+
+def _outcomes(events: list, marker) -> dict:
+    """Classify each emitted advisory/denial marker by what the agent did next.
 
     ``emitted``: hook produced output (model receipt is NOT observable).
     ``repeated``: the very next operation in that scope had the same fingerprint.
@@ -93,7 +158,7 @@ def advisory_outcomes(events: list) -> dict:
     pending = {}
     for e in events:
         ev, scope = e.get("ev"), e.get("scope") or ""
-        if ev == "adv":
+        if marker(e):
             out["emitted"] += 1
             if scope in pending:
                 out["unresolved"] += 1

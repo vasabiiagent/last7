@@ -29,8 +29,16 @@ def collect(root) -> dict:
         checkpoint_count = None
     return {"guard": guard.configuration(root)["state"], "sample": sample,
             "operations": waste.totals(events), "repeats": waste.excess_repeats(findings),
-            "advisories": advisories, "objectives": mission.progress(active) if active else None,
+            "advisories": advisories, "intervention": guard.intervention_summary(root),
+            "objectives": mission.progress(active) if active else None,
             "checkpoints": checkpoint_count}
+
+
+def _intervention_line(data: dict) -> str:
+    i = data.get("intervention") or {"mode": "advisory", "loops": 0,
+                                     "evidence": {"observed": {"denied": 0}}}
+    return (f"Intervention: {'ACTIVE' if i['mode'] == 'active' else 'advisory'} / "
+            f"loops {i['loops']} / denied {i['evidence']['observed']['denied']}")
 
 
 def lines(data: dict, now: float | None = None, *, plain: bool = False) -> list:
@@ -38,6 +46,7 @@ def lines(data: dict, now: float | None = None, *, plain: bool = False) -> list:
     sample = data["sample"] or {}
     model = clean(sample.get("model") or "", 40)
     out = [f"LAST7 v{ui.__version__}", f"Guard (on disk): {data['guard']}",
+           _intervention_line(data),
            "Agent/provider: " + ("Claude Code / " + (model or "model unknown") if sample else
                                   "unknown (no statusline reading)")]
     for label, key in (("5-hour quota", "five_hour"), ("Weekly quota", "seven_day")):
@@ -131,6 +140,7 @@ def render(data: dict, now: float | None = None, *, plain: bool = False, stream=
             f"Tool operations  {ops['tool_calls']} / Failed  {ops['failed_calls']}"
             if ops["tool_calls"] else "No operations recorded",
             f"Guard (on disk)  {data['guard']}",
+            _intervention_line(data),
         ]),
         ("Advisories & recovery", [
             f"Advisories  {data['advisories']} / Extra repeats*  {data['repeats']}",

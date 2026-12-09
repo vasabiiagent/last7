@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.0 - Active loop prevention (opt-in)
+
+- `last7 guard intervene --on` enables a deterministic circuit breaker (PROCEED / ADVISE / INTERVENE). `--off` returns to the advisory default; `--allow-once` lets the next eligible repeat through. Requires hooks installed with `last7 guard install --claude --optimize`.
+- Intervenes only when the newest session evidence is 3+ identical failing Bash commands with no edit, compaction or other command in between. It denies once per evidence epoch via the documented PreToolUse `permissionDecision: "deny"`, at most 3 times per session with a 10 s cooldown; a retry is then allowed. Network, service, credential, VCS-recovery, verification and version commands are never intervened. `LAST7_NO_INTERVENE=1` disables it.
+- Status, dashboard and `last7 guard status --json` report mode, loops, denials, overrides and local overhead. Denials are observed facts, not measured savings; avoided cost is not estimated.
+
 ## 0.7.0 - Intelligence engine and continuity
 
 - `last7` (no arguments) and `last7 status` show an intelligence status: HEALTHY, CAUTION, CRITICAL or UNKNOWN from measured quota, context, freshness and detected repeated operations, with observation, reason and next action. Missing, stale or malformed data is UNKNOWN, never healthy. Thresholds are configurable via `LAST7_*` variables. `--demo` is labelled synthetic.
