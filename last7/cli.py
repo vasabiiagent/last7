@@ -27,7 +27,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="last7",
         description=f"{TAGLINE} Start with last7 init, then last7 live and last7 report. "
-                    "Run last7 alone for intelligence status; last7 handoff generates a handoff.",
+                    "Run last7 alone for intelligence status. Workflows: preserve, continue, share.",
         epilog="More commands: status, preserve, continue, share, handoff, record, snapshot, timeline, rewind, replay, timemachine-demo, demo, support, receipt, checkpoint, checkpoints, resume, doctor, kit, settings, uninstall, guard, mission, bench "
                "(see `last7 <cmd> --help`)",
     )
@@ -241,9 +241,11 @@ def main(argv: Optional[list] = None) -> int:
         from . import intel
         return intel.run(argv[1:])
     if argv[0] == "preserve":
-        args = _sub_parser("checkpoint").parse_args(argv[1:])
+        snap = "--snapshot" in argv
+        args = _sub_parser("checkpoint").parse_args([x for x in argv[1:] if x != "--snapshot"])
         args.note = args.note + continuity.mission_notes(Path(args.path).expanduser())
-        return _checkpoint(args)
+        rc = _checkpoint(args)
+        return continuity.snapshot_after(args.path, rc) if snap else rc
     if argv[0] == "continue":
         return continuity.run_continue(argv[1:])
     if argv[0] == "share":

@@ -9,6 +9,8 @@ Run `last7 agents` for the matrix on your machine. Historical evidence reference
 | Pre-tool advisory (`--optimize`) | TESTED WITH FIXTURES | EXPERIMENTAL | UNSUPPORTED |
 | Compaction/session reset | TESTED WITH FIXTURES | EXPERIMENTAL | UNSUPPORTED |
 | Usage statusline | TESTED WITH FIXTURES | UNSUPPORTED | UNSUPPORTED |
+| Intelligence status (`last7`) | TESTED WITH FIXTURES | UNSUPPORTED (no verified usage source) | UNSUPPORTED |
+| Preserve / continue / share | TESTED WITH FIXTURES | TESTED WITH FIXTURES | TESTED WITH FIXTURES |
 | Checkpoint / handoff | TESTED WITH FIXTURES | TESTED WITH FIXTURES | TESTED WITH FIXTURES |
 | Project-local install | TESTED WITH FIXTURES | UNSUPPORTED | UNSUPPORTED |
 | Blocking a tool / substituting results | UNSUPPORTED | UNSUPPORTED | UNSUPPORTED |

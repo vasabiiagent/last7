@@ -1,6 +1,6 @@
-<h1 align="center"><span style="color:#fb923c">[ LAST7 ]</span> v0.6.0</h1>
-<h3 align="center">A Time Machine for AI Coding.</h3>
-<p align="center"><b>Your AI moves forward. You can go back.</b><br>Record. Replay. Recover.</p>
+<h1 align="center"><span style="color:#fb923c">[ LAST7 ]</span> v0.7.0</h1>
+<h3 align="center">Limited Usage. Unlimited Ambition.</h3>
+<p align="center"><b>Make every token count.</b><br>Your AI session ends. Your progress doesn't.</p>
 <p align="center">
 <img alt="MIT" src="https://img.shields.io/badge/license-MIT-fb923c">
 <img alt="local-first" src="https://img.shields.io/badge/local--first-yes-fb923c">
@@ -9,6 +9,20 @@
 </p>
 
 LAST7 is an open-source, local-first toolkit for AI coding sessions. **MIT licensed. Zero runtime dependencies. LAST7 makes no external AI requests and sends no telemetry.** Everything stays on your machine.
+
+## The problem, and what LAST7 does
+
+AI coding agents run into limits: a usage quota, a full context window, repeated work, and sessions that end mid-task. LAST7 reads only local measurements, labels every number by how it was obtained, and turns them into one next action. It never blocks a tool, bypasses a limit, or calls an AI service.
+
+```sh
+last7                    # intelligence status: HEALTHY / CAUTION / CRITICAL / UNKNOWN + next action
+last7 preserve --goal "..." --next "..."   # save progress as a local checkpoint (add --snapshot for a Time Machine snapshot)
+last7 continue --for codex                 # compact, untrusted-labelled handoff for any agent
+last7 share                                # preview a privacy-safe progress receipt; save only with --approve --output FILE
+last7 status --demo                        # offline demo, clearly labelled synthetic
+```
+
+Quota and context readings need Claude Code and `last7 init`; without them LAST7 reports UNKNOWN rather than guessing. Codex and Cursor have no verified usage source: they can use `continue` handoffs only. A sample share receipt is in [docs/examples/share-receipt.md](docs/examples/share-receipt.md). Thresholds are configurable with `LAST7_QUOTA_CAUTION`, `LAST7_QUOTA_CRITICAL`, `LAST7_CONTEXT_CAUTION`, `LAST7_CONTEXT_CRITICAL`. Token savings are not measured or claimed. See the [compatibility matrix](docs/COMPATIBILITY.md) and [release notes](docs/RELEASE-0.7.0.md).
 
 ## Time Machine
 
@@ -45,11 +59,13 @@ Only history recorded *after* your first snapshot is recoverable. `.env`, key an
 
 ```sh
 # With pipx (recommended)
-pipx install git+https://github.com/vasabiiagent/last7.git@v0.6.0
-last7 timemachine-demo        # offline synthetic demo, no setup
+pipx install git+https://github.com/vasabiiagent/last7.git@v0.7.0
+last7 status --demo           # offline synthetic demo, no setup
+last7 init                    # in your project: enable local Claude Code usage observation
+last7                         # your intelligence status
 
 # Without pipx: run straight from source
-git clone --branch v0.6.0 https://github.com/vasabiiagent/last7.git
+git clone --branch v0.7.0 https://github.com/vasabiiagent/last7.git
 cd last7 && python3 -m last7 timemachine-demo
 ```
 
@@ -78,7 +94,7 @@ This excerpt was captured from `last7 demo` in an 80-column terminal. All demo m
 ```text
 DEMO DATA / LIVE DASHBOARD
 [/7] LAST7  /  Demo live dashboard
-Make every token count.  v0.6.0
+Make every token count.  v0.7.0
 
 +------------------------------------+  +------------------------------------+
 | ACCOUNT CAPACITY                   |  | SESSION                            |
@@ -115,19 +131,19 @@ To install into a dedicated virtual environment:
 
 ```sh
 python3 -m venv .venv
-.venv/bin/python -m pip install git+https://github.com/vasabiiagent/last7.git@v0.6.0
+.venv/bin/python -m pip install git+https://github.com/vasabiiagent/last7.git@v0.7.0
 .venv/bin/last7 init
 ```
 
 On Windows use `py -3 -m venv .venv` and the executables in `.venv\Scripts\`, such as `.venv\Scripts\last7.exe`.
 
-Examples pin the published v0.6.0 tag. Drop `@v0.6.0` to track the default branch:
+Examples pin the published v0.7.0 tag. Drop `@v0.7.0` to track the default branch:
 
 ```sh
-pipx install git+https://github.com/vasabiiagent/last7.git@v0.6.0
+pipx install git+https://github.com/vasabiiagent/last7.git@v0.7.0
 ```
 
-Update with `pipx install --force git+https://github.com/vasabiiagent/last7.git@<newer-tag>` or the virtual environment's `python -m pip install --upgrade git+https://github.com/vasabiiagent/last7.git@v0.6.0`. After relocating or replacing an environment, rerun `last7 init` to update the launcher path.
+Update with `pipx install --force git+https://github.com/vasabiiagent/last7.git@<newer-tag>` or the virtual environment's `python -m pip install --upgrade git+https://github.com/vasabiiagent/last7.git@v0.7.0`. After relocating or replacing an environment, rerun `last7 init` to update the launcher path.
 
 Run `last7 uninstall --dry-run` in each configured project, then `last7 uninstall` to approve project integration removal. Run `pipx uninstall last7` to remove the package, or use `python -m pip uninstall last7` inside the installation environment. Checkpoints, reports and locally recorded observations are kept.
 

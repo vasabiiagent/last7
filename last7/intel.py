@@ -167,7 +167,7 @@ def evaluate(data: dict, now: Optional[float] = None, limits: Optional[dict] = N
         if sample is None:
             recs.append((UNKNOWN, "No usage observation is available.",
                          "Without a measurement LAST7 cannot judge quota or context.",
-                         "Run `last7 init` to record Claude Code usage locally, then use Claude Code."))
+                         "Run `last7 init` to record Claude Code usage locally (or try `last7 status --demo`)."))
         else:
             recs.append((UNKNOWN, "The latest usage observation is stale.",
                          "Old readings do not describe the current state.",

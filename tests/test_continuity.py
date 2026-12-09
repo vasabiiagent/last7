@@ -74,3 +74,19 @@ class ContinuityTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ReleaseTests(unittest.TestCase):
+    def test_preserve_snapshot_is_explicit(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "a.py").write_text("print(1)\n")
+            self.assertEqual(run(["preserve", "--path", d])[0], 0)
+            self.assertFalse((Path(d) / ".last7" / "timeline").exists())
+            code, out, _ = run(["preserve", "--path", d, "--snapshot"])
+            self.assertEqual(code, 0)
+            self.assertIn("Snapshot", out)
+            self.assertTrue((Path(d) / ".last7" / "timeline").is_dir())
+
+    def test_version(self):
+        from last7 import __version__
+        self.assertEqual(__version__, "0.7.0")

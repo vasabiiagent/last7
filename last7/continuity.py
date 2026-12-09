@@ -30,6 +30,20 @@ def mission_notes(root: Path) -> list:
     return []
 
 
+def snapshot_after(path: str, rc: int) -> int:
+    """Explicit `preserve --snapshot`: add a Time Machine snapshot after a saved checkpoint."""
+    if rc != EXIT_OK:
+        return rc
+    from . import timemachine
+    try:
+        s = timemachine.snapshot(Path(path).expanduser().resolve(), "preserve")
+    except Exception as exc:  # the checkpoint is already saved; report, don't fail it
+        print(f"warning: snapshot not taken: {clean(str(exc), 200)}", file=sys.stderr)
+        return EXIT_WRITE
+    print(ui.status("ok", f"Snapshot {s['id']}: {len(s['files'])} files (see `last7 timeline`)"))
+    return EXIT_OK
+
+
 def build_continue(cp: dict, current: dict, same: bool, agent: str, objectives: list) -> str:
     g = cp.get("git") or {}
     L = [f"# Continuation handoff for {AGENTS[agent]}", "",
