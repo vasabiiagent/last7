@@ -193,6 +193,12 @@ def build_event(payload: dict, root: Path, salt: str, now: float, *,
         if isinstance(payload.get("tool_input"), dict):
             blob = json.dumps(tin, sort_keys=True, separators=(",", ":"))
             ev["fp"] = store.fingerprint(salt, tool, blob)
+    resp = payload.get("tool_response")
+    if kind in ("exec", "search", "other") and name == "PostToolUse" and resp is not None:
+        try:  # observed size of the documented tool_response; content is never stored
+            ev["out"] = len((resp if isinstance(resp, str) else json.dumps(resp)).encode("utf-8", "replace"))
+        except (TypeError, ValueError):
+            pass
     return ev
 
 
@@ -216,6 +222,7 @@ def _alert(root: Path, sid: str, findings: list, now: float) -> Optional[str]:
 
 PRE_COOLDOWN_S = 10
 PRE_MAX_PER_SESSION = 8
+MAX_ADVISORY_CHARS = 300
 # Commands whose failure can depend on state LAST7 cannot see (network, services, credentials,
 # VCS recovery) or that are verification/recovery/security operations: never intervene.
 EXEMPT_RE = re.compile(
@@ -308,11 +315,13 @@ def _pre(payload: dict, root: Path, now: float) -> str:
     last = state.get("last_t") if isinstance(state.get("last_t"), (int, float)) else 0
     if d["key"] in seen or len(seen) >= PRE_MAX_PER_SESSION or now - last < PRE_COOLDOWN_S:
         return ""
+    msg = f"LAST7 advisory ({d['decision']}): {d['message']} Advisory only; the tool call was not blocked."
+    msg = msg[:MAX_ADVISORY_CHARS]
     seen[d["key"]] = now
     store.atomic_write(path, json.dumps({"seen": seen, "last_t": now}))
     store.append_event(root, sid, {"t": now, "ev": "adv", "scope": cand.get("scope", ""),
-                                   "fp": cand.get("fp"), "dec": d["decision"]})
-    msg = f"LAST7 advisory ({d['decision']}): {d['message']} Advisory only; the tool call was not blocked."
+                                   "fp": cand.get("fp"), "dec": d["decision"], "b": len(msg.encode()),
+                                   "ms": round((time.perf_counter() - t0) * 1000, 3)})
     return json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "additionalContext": msg}})
 
 

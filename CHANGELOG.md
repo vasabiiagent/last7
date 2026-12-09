@@ -2,6 +2,8 @@
 
 ## 0.8.0 - Active loop prevention (opt-in)
 
+- Waste advisories (advisory only, never blocking): redundant identical searches with no edit or execution since, and output pressure (a prior run of the same call returned 64 KB+; observed bytes are recorded, tokens are only a labelled bytes/4 estimate). Advisories are deduplicated and capped at 300 characters. `last7 guard status --json` adds a `waste` section (detected, observed, after-advisory, `confirmed_prevented` always 0). Deterministic replay workloads are in `benchmarks/workloads.py`.
+
 - `last7 guard intervene --on` enables a deterministic circuit breaker (PROCEED / ADVISE / INTERVENE). `--off` returns to the advisory default; `--allow-once` lets the next eligible repeat through. Requires hooks installed with `last7 guard install --claude --optimize`.
 - Intervenes only when the newest session evidence is 3+ identical failing Bash commands with no edit, compaction or other command in between. It denies once per evidence epoch via the documented PreToolUse `permissionDecision: "deny"`, at most 3 times per session with a 10 s cooldown; a retry is then allowed. Network, service, credential, VCS-recovery, verification and version commands are never intervened. `LAST7_NO_INTERVENE=1` disables it.
 - Status, dashboard and `last7 guard status --json` report mode, loops, denials, overrides and local overhead. Denials are observed facts, not measured savings; avoided cost is not estimated.

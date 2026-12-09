@@ -14,10 +14,13 @@ INTERVENE = "INTERVENE"
 REUSE_SUGGESTED = "REUSE_SUGGESTED"
 NARROW_SCOPE_SUGGESTED = "NARROW_SCOPE_SUGGESTED"
 CHANGE_APPROACH_SUGGESTED = "CHANGE_APPROACH_SUGGESTED"
+REUSE_FINDINGS_SUGGESTED = "REUSE_FINDINGS_SUGGESTED"
+BOUND_OUTPUT_SUGGESTED = "BOUND_OUTPUT_SUGGESTED"
 
 FAIL_REPEATS = 2        # identical failures (no edit between) before suggesting a new approach
 OP_REPEATS = 2          # identical successful operations (no edit between) before advising
 LARGE_READ_BYTES = 256 * 1024
+OUTPUT_BYTES = 64 * 1024  # a prior run of this call returned at least this much output
 BREAKER_FAILS = 3       # consecutive identical failures, nothing else changed, before INTERVENE
 INT_MAX_PER_SESSION = 3
 INT_COOLDOWN_S = 10
@@ -28,6 +31,10 @@ MESSAGES = {
                             "Consider reading only the relevant range or searching first.",
     CHANGE_APPROACH_SUGGESTED: "this identical call already failed {n} times with no edit in between. "
                                "Change the approach or inspect the failure before retrying.",
+    REUSE_FINDINGS_SUGGESTED: "this identical search already ran and nothing was edited or executed since. "
+                              "Reuse the earlier findings or try a different query.",
+    BOUND_OUTPUT_SUGGESTED: "the previous run of this call returned {n} bytes. "
+                            "Bound it (head/tail, a filter, a narrower selector) if you need only part.",
     ADVISE: "this identical operation already ran {n} times with no edit in between. "
             "Confirm another run is needed.",
 }
@@ -44,12 +51,14 @@ def decide(events: list, cand: dict) -> dict:
     if not fp or kind not in ("read", "exec", "search", "other"):
         return {"decision": PROCEED, "key": "", "count": 0, "message": ""}
     reads = []          # verified coverage of prior reads of this target and scope
-    same_ok = same_fail = 0
+    same_ok = same_fail = search_ok = big = 0
     for e in events:
         ev = e.get("ev")
         if ev == "reset":                       # compaction / new session: context visibility unknown
-            reads, same_ok, same_fail = [], 0, 0
+            reads, same_ok, same_fail, search_ok, big = [], 0, 0, 0, 0
             continue
+        if ev == "tool" and e.get("kind") in ("exec", "other", "write"):
+            search_ok = 0                       # any execution or edit may have changed searchable state
         if ev == "tool" and e.get("kind") == "write":
             tgt = e.get("tgt")
             if not tgt or tgt == cand.get("tgt"):
@@ -61,6 +70,10 @@ def decide(events: list, cand: dict) -> dict:
             reads.append(e)
         elif ev == "tool" and e.get("fp") == fp:
             same_ok += 1
+            if e.get("kind") == "search":
+                search_ok += 1
+            if type(e.get("out")) is int:
+                big = max(big, e["out"])
         elif ev == "fail" and e.get("fp") == fp:
             same_fail += 1
     if kind == "read":
@@ -80,6 +93,10 @@ def decide(events: list, cand: dict) -> dict:
         return {"decision": PROCEED, "key": "", "count": 0, "message": ""}
     if same_fail >= FAIL_REPEATS:
         return _decision(CHANGE_APPROACH_SUGGESTED, fp, same_fail)
+    if big >= OUTPUT_BYTES:
+        return _decision(BOUND_OUTPUT_SUGGESTED, fp, big)
+    if kind == "search" and search_ok >= 1:
+        return _decision(REUSE_FINDINGS_SUGGESTED, fp, search_ok)
     if same_ok >= OP_REPEATS:
         return _decision(ADVISE, fp, same_ok)
     return {"decision": PROCEED, "key": "", "count": 0, "message": ""}
@@ -132,8 +149,34 @@ def intervention_evidence(events: list) -> dict:
             "after_denial": intervention_outcomes(events),
             "overhead_ms_total": round(sum(ms), 3), "overhead_ms_max": round(max(ms), 3) if ms else 0.0,
         },
+        "waste": waste_evidence(events),
         "inferred": {"avoided_cost": None,
                      "note": "not measured: a denied call is not a token or cost saving"},
+    }
+
+
+def waste_evidence(events: list) -> dict:
+    """Observed waste facts. detected != attempted prevention != confirmed prevention.
+
+    ``output_bytes`` are observed; ``output_tokens_estimate`` is bytes // 4, an estimate only.
+    ``confirmed_prevented`` is always 0: LAST7 cannot observe an operation that never ran.
+    """
+    advs = [e for e in events if e.get("ev") == "adv"]
+    n = lambda dec: sum(1 for e in advs if e.get("dec") == dec)  # noqa: E731
+    outs = [e["out"] for e in events if e.get("ev") in ("tool", "fail") and type(e.get("out")) is int]
+    big = [b for b in outs if b >= OUTPUT_BYTES]
+    ms = [e["ms"] for e in advs if isinstance(e.get("ms"), (int, float))]
+    return {
+        "detected": {"verified_reuse_opportunities": n(REUSE_SUGGESTED), "oversized_reads": n(NARROW_SCOPE_SUGGESTED),
+                     "redundant_searches": n(REUSE_FINDINGS_SUGGESTED), "repeated_operations": n(ADVISE),
+                     "repeated_failures": n(CHANGE_APPROACH_SUGGESTED), "output_pressure": n(BOUND_OUTPUT_SUGGESTED),
+                     "oversized_outputs_observed": len(big)},
+        "observed": {"output_bytes_total": sum(outs), "output_bytes_oversized": sum(big),
+                     "output_tokens_estimate": sum(outs) // 4,
+                     "advisory_payload_bytes": sum(e["b"] for e in advs if type(e.get("b")) is int),
+                     "advisory_decision_ms_total": round(sum(ms), 3)},
+        "after_advisory": advisory_outcomes(events),
+        "confirmed_prevented": 0,
     }
 
 
