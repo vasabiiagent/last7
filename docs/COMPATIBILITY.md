@@ -8,8 +8,8 @@ Run `last7 agents` for the matrix on your machine. Historical evidence reference
 | Post-tool observation | TESTED WITH FIXTURES | EXPERIMENTAL | UNSUPPORTED |
 | Pre-tool advisory (`--optimize`) | TESTED WITH FIXTURES | EXPERIMENTAL | UNSUPPORTED |
 | Compaction/session reset | TESTED WITH FIXTURES | EXPERIMENTAL | UNSUPPORTED |
-| Usage statusline | TESTED WITH FIXTURES | UNSUPPORTED | UNSUPPORTED |
-| Intelligence status (`last7`) | TESTED WITH FIXTURES | UNSUPPORTED (no verified usage source) | UNSUPPORTED |
+| Usage statusline | VERIFIED LIVE | UNSUPPORTED | UNSUPPORTED |
+| Intelligence status (`last7`) | VERIFIED LIVE (statusline usage, see below) | UNSUPPORTED (no verified usage source) | UNSUPPORTED |
 | Preserve / continue / share | TESTED WITH FIXTURES | TESTED WITH FIXTURES | TESTED WITH FIXTURES |
 | Checkpoint / handoff | TESTED WITH FIXTURES | TESTED WITH FIXTURES | TESTED WITH FIXTURES |
 | Project-local install | TESTED WITH FIXTURES | UNSUPPORTED | UNSUPPORTED |
@@ -25,5 +25,8 @@ One historical Claude Code session recorded a reuse advisory and a reply contain
 ## Live verification, v0.7.0 gate (Claude Code 2.1.311, macOS)
 
 - VERIFIED LIVE: project-local `last7 init --profile monitor-only` in a fresh directory; a real `claude -p` session fired the SessionStart hook and LAST7 recorded a `startup` event.
-- NOT VERIFIED LIVE: statusline usage readings (5-hour, weekly, context). `claude -p` does not run the statusline, and one scripted interactive attempt exited before any reading was recorded. Without readings, `last7` correctly reported UNKNOWN. These capabilities remain TESTED WITH FIXTURES (a simulated payload exercised the statusline-to-status path).
+- VERIFIED LIVE (manual interactive session, Haiku 5.5, maintainer-reported): `last7` showed 5-hour usage 32% used / 68% remaining, weekly 29% used / 71% remaining, context 5% used, data age 28 seconds, reset timestamps, estimated session cost ~$0.01, and status HEALTHY.
+- Automated `claude -p` runs do not execute the statusline; usage readings require an interactive session.
+- Still TESTED WITH FIXTURES only: CAUTION/CRITICAL classification against real data, preserve/continue/share inside a live session.
+- Codex usage monitoring: UNSUPPORTED (no verified local usage source). Cursor: handoff only.
 - Rate-limit fields are provided by Claude Code only for some subscription plans, so readings may be absent even in an interactive session.

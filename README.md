@@ -22,7 +22,7 @@ last7 share                                # preview a privacy-safe progress rec
 last7 status --demo                        # offline demo, clearly labelled synthetic
 ```
 
-Quota and context readings need Claude Code and `last7 init`; without them LAST7 reports UNKNOWN rather than guessing. Codex and Cursor have no verified usage source: they can use `continue` handoffs only. A sample share receipt is in [docs/examples/share-receipt.md](docs/examples/share-receipt.md). Thresholds are configurable with `LAST7_QUOTA_CAUTION`, `LAST7_QUOTA_CRITICAL`, `LAST7_CONTEXT_CAUTION`, `LAST7_CONTEXT_CRITICAL`. Token savings are not measured or claimed. See the [compatibility matrix](docs/COMPATIBILITY.md) and [release notes](docs/RELEASE-0.7.0.md).
+Quota, context and freshness readings are verified live on Claude Code (interactive session, one maintainer test) and need `last7 init`; without them LAST7 reports UNKNOWN rather than guessing. Codex usage monitoring is unsupported and Cursor has no usage source: they can use `continue` handoffs only. A sample share receipt is in [docs/examples/share-receipt.md](docs/examples/share-receipt.md). Thresholds are configurable with `LAST7_QUOTA_CAUTION`, `LAST7_QUOTA_CRITICAL`, `LAST7_CONTEXT_CAUTION`, `LAST7_CONTEXT_CRITICAL`. Token savings are not measured or claimed. See the [compatibility matrix](docs/COMPATIBILITY.md) and [release notes](docs/RELEASE-0.7.0.md).
 
 ## Time Machine
 

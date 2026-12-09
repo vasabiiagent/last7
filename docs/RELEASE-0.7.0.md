@@ -6,7 +6,7 @@ v0.7.0: Intelligence engine. Know your limits, keep your progress.
 ## Release notes
 See [CHANGELOG](../CHANGELOG.md#070---intelligence-engine-and-continuity). Highlights: `last7` status with a next action, `preserve` / `continue` / `share`, optional Time Machine snapshot on preserve. Bare `last7` no longer writes `LAST7.md` (use `last7 handoff`).
 
-Verification: fixture-tested end to end; the statusline-to-status path was exercised with a simulated payload only. Not yet live-verified against a real Claude Code session's rate-limit data. Codex/Cursor: handoff only.
+Verification: live-verified on Claude Code 2.1.311 with Haiku 5.5 in one interactive session: 5-hour 32% used, weekly 29% used, context 5%, freshness 28s, reset timestamps, ~$0.01 estimated cost, HEALTHY. Other health states, preserve/continue/share and the rest are fixture-tested. Codex usage monitoring is unsupported; Cursor and Codex get handoffs only.
 
 ## GitHub description
 Local-first, zero-dependency intelligence for AI coding agents: see usage and context limits, get a next action, and carry progress to the next session. MIT. No telemetry, no AI calls.
