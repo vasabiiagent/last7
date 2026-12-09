@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 from typing import Optional
 
-from . import TAGLINE, __version__, checkpoint, cli3, doctor, git, handoff, kit, scanner, ui
+from . import TAGLINE, __version__, checkpoint, cli3, continuity, doctor, git, handoff, kit, scanner, ui
 from .handoff import clean
 
 EXIT_OK, EXIT_EXISTS, EXIT_BAD_PATH, EXIT_WRITE, EXIT_CHECKPOINT = 0, 1, 2, 3, 4
@@ -28,7 +28,7 @@ def build_parser() -> argparse.ArgumentParser:
         prog="last7",
         description=f"{TAGLINE} Start with last7 init, then last7 live and last7 report. "
                     "Run last7 alone for intelligence status; last7 handoff generates a handoff.",
-        epilog="More commands: status, handoff, record, snapshot, timeline, rewind, replay, timemachine-demo, demo, support, receipt, checkpoint, checkpoints, resume, doctor, kit, settings, uninstall, guard, mission, bench "
+        epilog="More commands: status, preserve, continue, share, handoff, record, snapshot, timeline, rewind, replay, timemachine-demo, demo, support, receipt, checkpoint, checkpoints, resume, doctor, kit, settings, uninstall, guard, mission, bench "
                "(see `last7 <cmd> --help`)",
     )
     p.add_argument("--version", action="version", version=f"LAST7 v{__version__}")
@@ -240,6 +240,14 @@ def main(argv: Optional[list] = None) -> int:
     if not argv or argv[0] == "status":
         from . import intel
         return intel.run(argv[1:])
+    if argv[0] == "preserve":
+        args = _sub_parser("checkpoint").parse_args(argv[1:])
+        args.note = args.note + continuity.mission_notes(Path(args.path).expanduser())
+        return _checkpoint(args)
+    if argv[0] == "continue":
+        return continuity.run_continue(argv[1:])
+    if argv[0] == "share":
+        return continuity.run_share(argv[1:])
     if argv[0] == "handoff":
         return _handoff(build_parser().parse_args(argv[1:]))
     if argv and argv[0] in TM_COMMANDS:

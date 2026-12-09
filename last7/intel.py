@@ -115,12 +115,12 @@ def evaluate(data: dict, now: Optional[float] = None, limits: Optional[dict] = N
             levels.append(CRITICAL)
             recs.append((CRITICAL, f"{name} quota is critically low ({q['left']:g}% remaining).",
                          "A large task may be cut off before it finishes.",
-                         f"Run `last7 checkpoint` to preserve progress, and defer large tasks.{reset}"))
+                         f"Run `last7 preserve` to save progress, and defer large tasks.{reset}"))
         elif q["left"] <= th["quota_caution"]:
             levels.append(CAUTION)
             recs.append((CAUTION, f"{name} quota is running low ({q['left']:g}% remaining).",
                          "Remaining headroom limits how much work fits before the reset.",
-                         f"Prefer small, focused tasks; checkpoint before large ones.{reset}"))
+                         f"Prefer small, focused tasks; run `last7 preserve` before large ones.{reset}"))
         else:
             levels.append(HEALTHY)
 
@@ -131,12 +131,12 @@ def evaluate(data: dict, now: Optional[float] = None, limits: Optional[dict] = N
             levels.append(CRITICAL)
             recs.append((CRITICAL, f"Context window is {ctx:g}% used.",
                          "The session is close to its limit and may compact or lose detail.",
-                         "Run `last7 checkpoint`, start a fresh session, then `last7 resume`."))
+                         "Run `last7 preserve`, start a fresh session, then `last7 continue`."))
         elif ctx >= th["context_caution"]:
             levels.append(CAUTION)
             recs.append((CAUTION, f"Context window is {ctx:g}% used.",
                          "Less room remains for large files and long outputs.",
-                         "Finish the current step, then consider `last7 checkpoint` and a fresh session."))
+                         "Finish the current step, then consider `last7 preserve` and a fresh session."))
         else:
             levels.append(HEALTHY)
 
@@ -151,7 +151,7 @@ def evaluate(data: dict, now: Optional[float] = None, limits: Optional[dict] = N
             levels.append(CAUTION)
             recs.append((CAUTION, f"The same file was read {n} times with no observed change.",
                          "Re-reads add context without new information (suspected, not confirmed).",
-                         "Reuse what was already read; note key findings in a checkpoint."))
+                         "Reuse what was already read; note key findings with `last7 preserve`."))
         elif f["kind"] in ("repeated_operation", "excessive_retries"):
             levels.append(CAUTION)
             recs.append((CAUTION, waste.describe(f).capitalize() + ".",
@@ -235,7 +235,7 @@ def render(data: dict, now: Optional[float] = None, *, plain: bool = False, stre
     out.append("")
     for level, what, why, nxt in r["recommendations"][:4]:
         out += [f"Observation:    {what}", f"Why it matters: {why}", f"Next:           {nxt}", ""]
-    out.append("Details: last7 live | last7 report | last7 checkpoint | last7 handoff")
+    out.append("Details: last7 live | last7 preserve | last7 continue | last7 share")
     return ui.wrap(out, 79)
 
 

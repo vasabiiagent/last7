@@ -61,7 +61,7 @@ class IntelTests(unittest.TestCase):
     def test_classification_and_recommendations(self):
         r = intel.evaluate(data(sample(week=95)), NOW)
         self.assertEqual(r["state"], intel.CRITICAL)
-        self.assertIn("last7 checkpoint", r["recommendations"][0][3])
+        self.assertIn("last7 preserve", r["recommendations"][0][3])
         self.assertEqual(intel.evaluate(data(sample(ctx=70)), NOW)["state"], intel.CAUTION)
         self.assertEqual(intel.evaluate(data(sample(ctx=90)), NOW)["state"], intel.CRITICAL)
         r = intel.evaluate(data(sample(week=95)), NOW, {"quota_critical": 1, "quota_caution": 2})
