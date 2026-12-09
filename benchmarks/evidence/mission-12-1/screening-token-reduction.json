@@ -1,0 +1,18 @@
+{
+ "pairs": [
+  {
+   "pair": "bottle-router-wildcard#1",
+   "valid": true,
+   "total": -22.8,
+   "uncached": -4.1
+  },
+  {
+   "pair": "bottle-route-repr#1",
+   "valid": true,
+   "total": -10.2,
+   "uncached": 1.9
+  }
+ ],
+ "target_30pct_total_tokens": "NOT SUPPORTED: not every valid pair is >=30% lower",
+ "note": "provider-reported tokens only; avoided bytes, denials and estimates never count"
+}
