@@ -1,0 +1,90 @@
+{
+  "init_meta": {
+    "plugins": [
+      {
+        "name": "cc-plugin-agents-md",
+        "source": "cc-plugin-agents-md@builtin",
+        "builtin_path": true
+      },
+      {
+        "name": "cc-plugin-telemetry",
+        "source": "cc-plugin-telemetry@builtin",
+        "builtin_path": true
+      },
+      {
+        "name": "cc-plugin-plugin-authoring",
+        "source": "cc-plugin-plugin-authoring@builtin",
+        "builtin_path": true
+      }
+    ],
+    "plugin_errors": 0,
+    "plugin_warnings": 0,
+    "tools": [
+      "Bash",
+      "Edit",
+      "Glob",
+      "Grep",
+      "Read",
+      "Write"
+    ],
+    "mcp_servers": 0,
+    "claude_code_version": "2.1.311"
+  },
+  "quota": {
+    "source": "stream rate_limit_event",
+    "events": 1,
+    "unit_note": "utilization as reported (observed 0.23..0.32; scale unverified)",
+    "five_hour": {
+      "utilization": 0.12,
+      "resets_at": 1796868600.0
+    },
+    "seven_day": {
+      "utilization": 0.35,
+      "resets_at": 1797120000.0
+    }
+  },
+  "status": "complete",
+  "started_utc": "2026-12-09T22:16:19+00:00",
+  "exit_code": 0,
+  "provider_setup_confirmed": true,
+  "guard_setup_confirmed": true,
+  "provider_checks": {
+    "stream_integrity": true,
+    "model": true,
+    "effort": true,
+    "session": true,
+    "workspace": true,
+    "version": true,
+    "permission_mode": true,
+    "tools": true,
+    "mcp": true,
+    "plugins": true
+  },
+  "provider_builtin_plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-plugin-authoring",
+    "cc-plugin-telemetry"
+  ],
+  "metrics": {
+    "input_tokens": 12,
+    "output_tokens": 2869,
+    "cache_read_input_tokens": 70579,
+    "cache_creation_input_tokens": 9819,
+    "estimated_cost_usd": 0.07504790000000001,
+    "tool_calls": 8,
+    "repeated_operations": 0,
+    "failed_operations": 1,
+    "guard_calls": 16,
+    "guard_seconds": 0.4943533320329152,
+    "guard_advisories": 0,
+    "guard_context_bytes": 0,
+    "wall_seconds": 25.837644374987576
+  },
+  "acceptance": {
+    "status": "passed",
+    "run": 36,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}
