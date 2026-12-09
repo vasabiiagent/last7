@@ -1,0 +1,56 @@
+{
+ "note": "single run per arm per task: preliminary; no variance estimate; no quota data",
+ "arms": {
+  "A": {
+   "runs": 1,
+   "accepted": 1,
+   "total_cost_usd": 0.0575645,
+   "cost_per_accepted_task_usd": 0.0575645,
+   "tokens": {
+    "input_tokens": 8,
+    "output_tokens": 759,
+    "cache_read_input_tokens": 51225,
+    "cache_creation_input_tokens": 11209
+   },
+   "tool_calls": 3,
+   "repeated_operations": 0,
+   "failed_operations": 1,
+   "wall_s_median": 13.14541287504835,
+   "guard_seconds": 0
+  },
+  "V": {
+   "runs": 1,
+   "accepted": 1,
+   "total_cost_usd": 0.06416780000000001,
+   "cost_per_accepted_task_usd": 0.06416780000000001,
+   "tokens": {
+    "input_tokens": 10,
+    "output_tokens": 1171,
+    "cache_read_input_tokens": 70138,
+    "cache_creation_input_tokens": 11356
+   },
+   "tool_calls": 4,
+   "repeated_operations": 0,
+   "failed_operations": 1,
+   "wall_s_median": 28.217906333040446,
+   "guard_seconds": 1.0225825820234604
+  },
+  "C": {
+   "runs": 1,
+   "accepted": 1,
+   "total_cost_usd": 0.041602,
+   "cost_per_accepted_task_usd": 0.041602,
+   "tokens": {
+    "input_tokens": 10,
+    "output_tokens": 1095,
+    "cache_read_input_tokens": 55120,
+    "cache_creation_input_tokens": 6280
+   },
+   "tool_calls": 4,
+   "repeated_operations": 0,
+   "failed_operations": 2,
+   "wall_s_median": 14.617058250005357,
+   "guard_seconds": 0.2655628341017291
+  }
+ }
+}
