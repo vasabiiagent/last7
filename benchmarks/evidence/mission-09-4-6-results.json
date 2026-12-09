@@ -1,0 +1,280 @@
+{
+ "mission": "09.4.6",
+ "workload": "export-reconciliation, no Bash (candidate executes no code)",
+ "plan_root_note": "temp plan dir, disposable",
+ "trials": {
+  "01-A": {
+   "status": "complete",
+   "provider_checks": {
+    "stream_integrity": true,
+    "model": true,
+    "effort": true,
+    "session": true,
+    "workspace": true,
+    "version": true,
+    "permission_mode": true,
+    "tools": true,
+    "mcp": true,
+    "plugins": true
+   },
+   "guard_setup_confirmed": true,
+   "init_meta": {
+    "plugins": [
+     {
+      "name": "cc-plugin-agents-md",
+      "source": "cc-plugin-agents-md@builtin",
+      "builtin_path": true
+     },
+     {
+      "name": "cc-plugin-telemetry",
+      "source": "cc-plugin-telemetry@builtin",
+      "builtin_path": true
+     },
+     {
+      "name": "cc-plugin-plugin-authoring",
+      "source": "cc-plugin-plugin-authoring@builtin",
+      "builtin_path": true
+     }
+    ],
+    "plugin_errors": 0,
+    "plugin_warnings": 0,
+    "tools": [
+     "Edit",
+     "Glob",
+     "Grep",
+     "Read",
+     "Write"
+    ],
+    "mcp_servers": 0,
+    "claude_code_version": "2.1.311"
+   },
+   "metrics": {
+    "input_tokens": 5,
+    "output_tokens": 1786,
+    "cache_read_input_tokens": 23277,
+    "cache_creation_input_tokens": 10140,
+    "estimated_cost_usd": 0.0946281,
+    "tool_calls": 5,
+    "repeated_operations": 0,
+    "failed_operations": 0,
+    "guard_calls": 0,
+    "guard_seconds": 0,
+    "guard_advisories": 0,
+    "guard_context_bytes": 0,
+    "wall_seconds": 23.52373804198578
+   },
+   "acceptance": {
+    "status": "passed",
+    "run": 6,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+   }
+  },
+  "01-C": {
+   "status": "complete",
+   "provider_checks": {
+    "stream_integrity": true,
+    "model": true,
+    "effort": true,
+    "session": true,
+    "workspace": true,
+    "version": true,
+    "permission_mode": true,
+    "tools": true,
+    "mcp": true,
+    "plugins": true
+   },
+   "guard_setup_confirmed": true,
+   "init_meta": {
+    "plugins": [
+     {
+      "name": "cc-plugin-agents-md",
+      "source": "cc-plugin-agents-md@builtin",
+      "builtin_path": true
+     },
+     {
+      "name": "cc-plugin-telemetry",
+      "source": "cc-plugin-telemetry@builtin",
+      "builtin_path": true
+     },
+     {
+      "name": "cc-plugin-plugin-authoring",
+      "source": "cc-plugin-plugin-authoring@builtin",
+      "builtin_path": true
+     }
+    ],
+    "plugin_errors": 0,
+    "plugin_warnings": 0,
+    "tools": [
+     "Edit",
+     "Glob",
+     "Grep",
+     "Read",
+     "Write"
+    ],
+    "mcp_servers": 0,
+    "claude_code_version": "2.1.311"
+   },
+   "metrics": {
+    "input_tokens": 5,
+    "output_tokens": 1910,
+    "cache_read_input_tokens": 29725,
+    "cache_creation_input_tokens": 3949,
+    "estimated_cost_usd": 0.0612765,
+    "tool_calls": 5,
+    "repeated_operations": 0,
+    "failed_operations": 0,
+    "guard_calls": 11,
+    "guard_seconds": 0.7748459189897403,
+    "guard_advisories": 0,
+    "guard_context_bytes": 0,
+    "wall_seconds": 24.100323165999725
+   },
+   "acceptance": {
+    "status": "passed",
+    "run": 6,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+   }
+  },
+  "02-C": {
+   "status": "complete",
+   "provider_checks": {
+    "stream_integrity": true,
+    "model": true,
+    "effort": true,
+    "session": true,
+    "workspace": true,
+    "version": true,
+    "permission_mode": true,
+    "tools": true,
+    "mcp": true,
+    "plugins": true
+   },
+   "guard_setup_confirmed": true,
+   "init_meta": {
+    "plugins": [
+     {
+      "name": "cc-plugin-agents-md",
+      "source": "cc-plugin-agents-md@builtin",
+      "builtin_path": true
+     },
+     {
+      "name": "cc-plugin-telemetry",
+      "source": "cc-plugin-telemetry@builtin",
+      "builtin_path": true
+     },
+     {
+      "name": "cc-plugin-plugin-authoring",
+      "source": "cc-plugin-plugin-authoring@builtin",
+      "builtin_path": true
+     }
+    ],
+    "plugin_errors": 0,
+    "plugin_warnings": 0,
+    "tools": [
+     "Edit",
+     "Glob",
+     "Grep",
+     "Read",
+     "Write"
+    ],
+    "mcp_servers": 0,
+    "claude_code_version": "2.1.311"
+   },
+   "metrics": {
+    "input_tokens": 5,
+    "output_tokens": 1882,
+    "cache_read_input_tokens": 29711,
+    "cache_creation_input_tokens": 3950,
+    "estimated_cost_usd": 0.0608583,
+    "tool_calls": 5,
+    "repeated_operations": 0,
+    "failed_operations": 0,
+    "guard_calls": 11,
+    "guard_seconds": 0.9412651249440387,
+    "guard_advisories": 0,
+    "guard_context_bytes": 0,
+    "wall_seconds": 22.656433500000276
+   },
+   "acceptance": {
+    "status": "passed",
+    "run": 6,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+   }
+  },
+  "02-A": {
+   "status": "complete",
+   "provider_checks": {
+    "stream_integrity": true,
+    "model": true,
+    "effort": true,
+    "session": true,
+    "workspace": true,
+    "version": true,
+    "permission_mode": true,
+    "tools": true,
+    "mcp": true,
+    "plugins": true
+   },
+   "guard_setup_confirmed": true,
+   "init_meta": {
+    "plugins": [
+     {
+      "name": "cc-plugin-agents-md",
+      "source": "cc-plugin-agents-md@builtin",
+      "builtin_path": true
+     },
+     {
+      "name": "cc-plugin-telemetry",
+      "source": "cc-plugin-telemetry@builtin",
+      "builtin_path": true
+     },
+     {
+      "name": "cc-plugin-plugin-authoring",
+      "source": "cc-plugin-plugin-authoring@builtin",
+      "builtin_path": true
+     }
+    ],
+    "plugin_errors": 0,
+    "plugin_warnings": 0,
+    "tools": [
+     "Edit",
+     "Glob",
+     "Grep",
+     "Read",
+     "Write"
+    ],
+    "mcp_servers": 0,
+    "claude_code_version": "2.1.311"
+   },
+   "metrics": {
+    "input_tokens": 5,
+    "output_tokens": 1899,
+    "cache_read_input_tokens": 29725,
+    "cache_creation_input_tokens": 3965,
+    "estimated_cost_usd": 0.0612075,
+    "tool_calls": 5,
+    "repeated_operations": 0,
+    "failed_operations": 0,
+    "guard_calls": 0,
+    "guard_seconds": 0,
+    "guard_advisories": 0,
+    "guard_context_bytes": 0,
+    "wall_seconds": 22.969937208050396
+   },
+   "acceptance": {
+    "status": "passed",
+    "run": 6,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+   }
+  }
+ },
+ "note": "estimated cost = token-price estimate, not a subscription charge; n=2 per arm"
+}
