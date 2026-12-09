@@ -127,6 +127,11 @@ def circuit(events: list, cand: dict) -> dict:
         if ev == "tool" and e.get("kind") in ("read", "search"):
             continue
         if ev == "fail" and e.get("fp") == fp and (e.get("scope") or "") == scope:
+            if not out["n"]:  # newest failure of this evidence run
+                if type(e.get("code")) is int and 0 <= e["code"] <= 255:
+                    out["code"] = e["code"]
+                if isinstance(e.get("cls"), str) and len(e["cls"]) <= 20:
+                    out["cls"] = e["cls"]
             out["n"] += 1
             continue
         break

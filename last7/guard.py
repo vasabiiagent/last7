@@ -141,6 +141,31 @@ def _read_version(st):
     return st.st_dev, st.st_ino, st.st_ctime_ns, st.st_mtime_ns, st.st_size
 
 
+_FAIL_CLASSES = (
+    ("not_found", re.compile(r"command not found|No such file or directory|not recognized as an internal", re.I)),
+    ("permission", re.compile(r"permission denied|operation not permitted|EACCES", re.I)),
+    ("timeout", re.compile(r"timed out|timeout", re.I)),
+    ("import_error", re.compile(r"ModuleNotFoundError|ImportError|Cannot find module", re.I)),
+    ("test_failure", re.compile(r"AssertionError|\bFAILED\b|\d+ failed", re.I)),
+)
+_EXIT_RE = re.compile(r"\AExit code (\d{1,3})\b")
+
+
+def classify_failure(error: object) -> dict:
+    """Bounded, content-free summary of a failure: exit code and a fixed class label. Raw text is never kept."""
+    if not isinstance(error, str):
+        return {}
+    text, out = error[:4096], {}
+    m = _EXIT_RE.match(text)
+    if m and int(m.group(1)) <= 255:
+        out["code"] = int(m.group(1))
+    for label, rx in _FAIL_CLASSES:
+        if rx.search(text):
+            out["cls"] = label
+            break
+    return out
+
+
 def build_event(payload: dict, root: Path, salt: str, now: float, *,
                 prior: Optional[list] = None, verify_reads: bool = False) -> Optional[dict]:
     """Reduce a hook payload to a minimal event. Content is hashed, never stored."""
@@ -165,6 +190,8 @@ def build_event(payload: dict, root: Path, salt: str, now: float, *,
     ev = {"t": now, "ev": "fail" if name == "PostToolUseFailure" else "tool",
           "tool": sanitize(tool)[:40], "kind": waste.kind_of(tool),
           "scope": store.sid_key(agent) if isinstance(agent, str) and agent else ""}
+    if name == "PostToolUseFailure":
+        ev.update(classify_failure(payload.get("error")))
     kind = ev["kind"]
     if kind in ("read", "write"):
         raw = tin.get("file_path") or tin.get("notebook_path") or tin.get("path")
@@ -268,6 +295,29 @@ def set_intervene(root: Path, *, on: Optional[bool] = None, allow_once: bool = F
     return cfg
 
 
+_RECOVERY_ACTIONS = {
+    "not_found": "check that the command, path or tool exists",
+    "permission": "check file or tool permissions instead of retrying",
+    "timeout": "reduce the scope or raise the timeout instead of retrying",
+    "import_error": "install or fix the missing module",
+    "test_failure": "read the failing assertion, then edit the code under test",
+}
+
+
+def _recovery_reason(c: dict) -> str:
+    """Concise recovery guidance built only from fixed strings and bounded integers (never raw command or output)."""
+    detail = ""
+    if isinstance(c.get("code"), int):
+        detail += f" (exit code {c['code']})"
+    if c.get("cls") in _RECOVERY_ACTIONS:
+        detail += f", looks like: {c['cls'].replace('_', ' ')}"
+    action = _RECOVERY_ACTIONS.get(c.get("cls"), "read the error output and find the cause")
+    return (f"LAST7 circuit breaker: this identical command failed {c['n']} times in a row{detail} with no edit or "
+            f"other change in between. Blocked this attempt. Before any retry: {action}, then change the command or fix the "
+            "cause. This block is one-time and a later unchanged retry is not blocked again. "
+            "User override: `last7 guard intervene --allow-once`; disable: `--off`.")
+
+
 def _intervene(payload: dict, cand: dict, events: list, root: Path, sid: str, now: float,
                t0: float) -> str:
     """Active circuit breaker. Returns a documented PreToolUse deny, or '' to proceed."""
@@ -297,11 +347,7 @@ def _intervene(payload: dict, cand: dict, events: list, root: Path, sid: str, no
                                    "ms": round((time.perf_counter() - t0) * 1000, 3)})
     if act != "deny":
         return ""
-    reason = (f"LAST7 circuit breaker: this identical command failed {c['n']} times in a row with no edit "
-              "or other change in between. Blocked once to avoid another identical failure. "
-              "Inspect the last error and change the command or fix the cause first. "
-              "To retry unchanged, run it again (it will be allowed) or run "
-              "`last7 guard intervene --allow-once`; disable with `last7 guard intervene --off`.")
+    reason = _recovery_reason(c)
     return json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse",
                                               "permissionDecision": "deny",
                                               "permissionDecisionReason": reason}})
