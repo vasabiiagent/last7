@@ -1,4 +1,4 @@
 """LAST7: transfer project context between AI coding agents."""
 
-__version__ = "0.6.0"
+__version__ = "0.7.0"
 TAGLINE = "Make every token count."

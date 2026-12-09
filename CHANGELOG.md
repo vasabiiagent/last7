@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0 - Intelligence engine and continuity
+
+- `last7` (no arguments) and `last7 status` show an intelligence status: HEALTHY, CAUTION, CRITICAL or UNKNOWN from measured quota, context, freshness and detected repeated operations, with observation, reason and next action. Missing, stale or malformed data is UNKNOWN, never healthy. Thresholds are configurable via `LAST7_*` variables. `--demo` is labelled synthetic.
+- `last7 preserve` (checkpoint wrapper; `--snapshot` adds an explicit Time Machine snapshot), `last7 continue [--for claude|codex|cursor|any]` (compact handoff, labelled untrusted, never executed) and `last7 share` (preview-first, local-only receipt; write requires `--approve --output`).
+- Behaviour change: bare `last7` no longer writes `LAST7.md`. Use `last7 handoff` (or the existing flag forms, e.g. `last7 --dry-run`).
+- No new dependencies, no telemetry, no external AI requests. Token savings remain unmeasured.
+
 ## 0.6.0 - Time machine
 
 - `last7 snapshot [label]` stores deduplicated, SHA-256 verified copies of project text files in `.last7/timeline/`. Respects Git ignore rules; excludes `.env`, keys and credentials, symlinks, binaries, caches and LAST7 storage. Limits: 512 KB per file, 2000 files, 200 snapshots, 100 MB store. Never touches the Git index or history.
