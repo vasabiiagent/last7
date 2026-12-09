@@ -3,7 +3,7 @@
   "mission": "11.1",
   "kind": "offline preparation (no AI session)",
   "live_sessions_run": 0,
-  "implementation_sha256": "5cd5af270aac062d60ca2a41847018745df9e06bd32340e385bb0f0d79036977",
+  "implementation_sha256": "57305064f34c8764f0f682e0abedea126f7f87862b5b432d47e6192743fa7212",
   "checks": {
     "sandbox_identical_across_arms": {
       "pass": true
@@ -48,6 +48,21 @@
       "pass": true
     },
     "workload_slug-clean": {
+      "pass": true
+    },
+    "gate_allows_only_exact_command": {
+      "pass": true
+    },
+    "harness_reject_distinct_from_last7": {
+      "pass": true
+    },
+    "mech_config_no_autoallow_and_gate_first": {
+      "pass": true
+    },
+    "probe_preserves_exit_7_under_python_I": {
+      "pass": true
+    },
+    "hook_does_not_persist_content": {
       "pass": true
     },
     "schedule_8_pairs_counterbalanced": {

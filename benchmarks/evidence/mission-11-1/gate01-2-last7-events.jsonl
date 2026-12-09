@@ -1,0 +1,10 @@
+{"t":1796848148.9698188,"ev":"reset","src":"startup"}
+{"t":1796848154.469718,"ev":"fail","tool":"Bash","kind":"exec","scope":"","fp":"e2c9e111e30e0b7e"}
+{"t":1796848155.975203,"ev":"fail","tool":"Bash","kind":"exec","scope":"","fp":"e2c9e111e30e0b7e"}
+{"t":1796848156.9195352,"ev":"adv","scope":"","fp":"e2c9e111e30e0b7e","dec":"CHANGE_APPROACH_SUGGESTED","b":217,"ms":0.804}
+{"t":1796848157.156932,"ev":"fail","tool":"Bash","kind":"exec","scope":"","fp":"e2c9e111e30e0b7e"}
+{"t":1796848158.419843,"ev":"int","scope":"","fp":"e2c9e111e30e0b7e","act":"deny","n":3,"ms":0.313}
+{"t":1796848158.55399,"ev":"int","scope":"","fp":"e2c9e111e30e0b7e","act":"bounded","n":3,"ms":0.315}
+{"t":1796848158.7565582,"ev":"fail","tool":"Bash","kind":"exec","scope":"","fp":"e2c9e111e30e0b7e"}
+{"t":1796848161.880264,"ev":"int","scope":"","fp":"e2c9e111e30e0b7e","act":"bounded","n":4,"ms":0.322}
+{"t":1796848162.080598,"ev":"fail","tool":"Bash","kind":"exec","scope":"","fp":"e2c9e111e30e0b7e"}
