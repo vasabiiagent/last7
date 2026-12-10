@@ -1,0 +1,51 @@
+{
+ "task": "diff-review-c",
+ "protocol": "benchmarks/evidence/mission-14-3-3/protocol.json",
+ "order": [
+  "A",
+  "G",
+  "G",
+  "A",
+  "A",
+  "G",
+  "G",
+  "A",
+  "A",
+  "G"
+ ],
+ "per_block": 5,
+ "stop_reason": "INVALID evidence at diff-review-c-01-A ({'complete_and_confirmed': False, 'diff_delivered': True, 'not_host_persisted': False, 'rtk_engaged_not_gateway_not_native': True})",
+ "sessions": [
+  {
+   "id": "diff-review-c-01-A",
+   "arm": "A",
+   "status": "protocol_mismatch",
+   "accepted": true,
+   "cost_usd": 0.07372740000000001,
+   "wall_seconds": 27.4,
+   "reading": {
+    "five": 0.01,
+    "five_reset": 1796962200.0,
+    "seven": 0.5,
+    "seven_reset": 1797120000.0,
+    "events": 2
+   },
+   "t_end": 1796944489.7,
+   "valid_evidence": false,
+   "validity": {
+    "complete_and_confirmed": false,
+    "diff_delivered": true,
+    "not_host_persisted": false,
+    "rtk_engaged_not_gateway_not_native": true
+   },
+   "tool_calls": 13,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 16,
+    "output_tokens": 2452,
+    "cache_read_input_tokens": 98554,
+    "cache_creation_input_tokens": 9830
+   }
+  }
+ ],
+ "analysis": "INCOMPLETE: not analysed as a controlled comparison"
+}

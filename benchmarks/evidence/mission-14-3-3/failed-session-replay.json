@@ -1,0 +1,137 @@
+{
+ "note": "sanitized copy of the result of the first Tier 1 session (diff-review-c-01-A) that stopped the experiment; host persisted the native output as expected",
+ "session": {
+  "status": "protocol_mismatch",
+  "provider_setup_confirmed": false,
+  "guard_setup_confirmed": true,
+  "provider_checks": {
+   "stream_integrity": true,
+   "model": true,
+   "effort": true,
+   "session": true,
+   "workspace": true,
+   "version": true,
+   "permission_mode": true,
+   "tools": true,
+   "mcp": true,
+   "plugins": false
+  },
+  "init_meta": {
+   "plugins": [
+    {
+     "name": "cc-plugin-agents-md",
+     "source": "cc-plugin-agents-md@builtin",
+     "builtin_path": true
+    },
+    {
+     "name": "cc-plugin-telemetry",
+     "source": "cc-plugin-telemetry@builtin",
+     "builtin_path": true
+    },
+    {
+     "name": "cc-plugin-plugin-authoring",
+     "source": "cc-plugin-plugin-authoring@builtin",
+     "builtin_path": true
+    },
+    {
+     "name": "cc-plugin-easel",
+     "source": "cc-plugin-easel@builtin",
+     "builtin_path": true
+    }
+   ],
+   "plugin_errors": 0,
+   "plugin_warnings": 0,
+   "tools": [
+    "Bash",
+    "Edit",
+    "Glob",
+    "Grep",
+    "Read",
+    "Write"
+   ],
+   "mcp_servers": 0,
+   "additional_directories": 0,
+   "claude_code_version": "2.1.311"
+  },
+  "acceptance": {
+   "status": "passed",
+   "run": 6,
+   "failed": 0,
+   "errors": 0,
+   "skipped": 0
+  },
+  "reduction": {
+   "tool_result_bytes": 6844,
+   "reduced_results": 0,
+   "native_spills": 1,
+   "recovery_reads": 0,
+   "hook_starts": {
+    "PreToolUse:PreToolUse:Bash": 4
+   }
+  },
+  "quota": {
+   "source": "stream rate_limit_event",
+   "events": 2,
+   "sequence": [
+    {
+     "five_hour": {
+      "utilization": 0.0,
+      "resets_at": 1796962200.0,
+      "status": "allowed"
+     },
+     "seven_day": {
+      "utilization": 0.5,
+      "resets_at": 1797120000.0,
+      "status": "allowed"
+     }
+    },
+    {
+     "five_hour": {
+      "utilization": 0.01,
+      "resets_at": 1796962200.0,
+      "status": "allowed"
+     },
+     "seven_day": {
+      "utilization": 0.5,
+      "resets_at": 1797120000.0,
+      "status": "allowed"
+     }
+    }
+   ],
+   "unit_note": "host schema: utilization is the fraction of the window used (usually 0-1), resetsAt epoch seconds; emitted when rate limit info changes",
+   "five_hour": {
+    "utilization": 0.01,
+    "resets_at": 1796962200.0
+   },
+   "seven_day": {
+    "utilization": 0.5,
+    "resets_at": 1797120000.0
+   }
+  },
+  "exit_code": 0,
+  "metrics": {
+   "estimated_cost_usd": 0.07372740000000001,
+   "wall_seconds": 27.38891183299711,
+   "input_tokens": 16,
+   "output_tokens": 2452,
+   "cache_read_input_tokens": 98554,
+   "cache_creation_input_tokens": 9830
+  },
+  "trace": {
+   "diff_result_bytes": [
+    2303
+   ],
+   "last7_marker": false,
+   "rtk_marker": false,
+   "gateway_marker": false,
+   "host_persisted_marker": true,
+   "tool_calls": 13,
+   "bash_calls": 4,
+   "reads_after_diff": 7,
+   "harness_rejects": 3,
+   "gateway_lines": [],
+   "gateway_fail_open": [],
+   "errors_count": 3
+  }
+ }
+}

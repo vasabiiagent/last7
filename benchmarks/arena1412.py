@@ -270,6 +270,9 @@ def session_report(root, sid, arm, r, trusted):
         v.update({"gateway_marker_with_trusted_sha": any(sha in g for g in t.get("gateway_lines") or []), "no_fail_open_diagnostic": not t.get("gateway_fail_open"),
                   "spill_equals_trusted_sha": len(spills) == 1 and hashlib.sha256(spills[0].read_bytes()).hexdigest() == sha,
                   "delivered_below_host_limit": bool(sizes) and sizes[0] < 12000})
+    elif arm == "A":   # native Claude: natural host persistence of a large output is EXPECTED (recorded, not required); no optimizer may have acted
+        v = {"complete_and_confirmed": v["complete_and_confirmed"], "diff_delivered": v["diff_delivered"],
+             "no_optimizer_acted": not t.get("gateway_marker") and not t.get("last7_marker") and not t.get("rtk_marker") and not r.get("reduction", {}).get("reduced_results")}
     else:
         v.update({"rtk_engaged_not_gateway_not_native": bool(sizes) and sizes[0] < 0.5 * nbytes and not t.get("gateway_marker") and not t.get("last7_marker")})
     m = r["metrics"]
@@ -277,7 +280,7 @@ def session_report(root, sid, arm, r, trusted):
     return {"id": sid, "arm": arm, "valid_evidence": all(v.values()), "validity": v, "status": r["status"], "accepted": r["acceptance"].get("status") == "passed" and r["acceptance"].get("run") == run.CHALLENGES[TASK][1],
             "cost_usd": m.get("estimated_cost_usd"), "wall_seconds": round(m.get("wall_seconds") or 0, 1), "tokens": {k: m.get(k) for k in ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")},
             "total_tokens": sum(m.get(k) or 0 for k in ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")), "uncached_tokens": uncached,
-            "delivered_diff_bytes": sizes, "tool_calls": t.get("tool_calls"), "bash_calls": t.get("bash_calls"), "reads_after_diff": t.get("reads_after_diff"),
+            "delivered_diff_bytes": sizes, "host_persisted_output": bool(t.get("host_persisted_marker")), "plugins": [p["name"] for p in (r.get("init_meta") or {}).get("plugins") or []], "tool_calls": t.get("tool_calls"), "bash_calls": t.get("bash_calls"), "reads_after_diff": t.get("reads_after_diff"),
             "harness_rejects": t.get("harness_rejects"), "errors": t.get("errors"), "calls": t.get("calls"), "gateway_lines": t.get("gateway_lines"),
             "hook_diag_codes": [l.split(" ", 1)[1] for l in (project / ".last7" / "runtime" / "gateway.diag").read_text().splitlines()] if (project / ".last7" / "runtime" / "gateway.diag").is_file() else None}
 

@@ -10,7 +10,9 @@ from pathlib import Path, PurePosixPath, PureWindowsPath
 TOOLS = ("Read", "Glob", "Grep", "Edit", "Write")
 SETTINGS_REQUEST = "benchmark-settings"
 BUILTIN_PLUGINS = {
-    "2.1.311": ("cc-plugin-agents-md", "cc-plugin-plugin-authoring", "cc-plugin-telemetry"),
+    # cc-plugin-easel: bundled in the 2.1.311 binary itself and listed by the host from 2026-12-10 (host-side gating, same version string); init shows no extra tool or MCP server.
+    # Added by amendment A1 (benchmarks/evidence/mission-14-3-3/amendment-A1.md); the path/source/errors checks are unchanged and experiments require an identical inventory in every session.
+    "2.1.311": ("cc-plugin-agents-md", "cc-plugin-plugin-authoring", "cc-plugin-telemetry", "cc-plugin-easel"),
 }
 TOKEN_KEYS = ("input_tokens", "output_tokens", "cache_read_input_tokens",
               "cache_creation_input_tokens")

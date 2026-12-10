@@ -1,6 +1,7 @@
 """Mission 14.3.2: the calibration runner refuses contaminated conditions and analyses readings conservatively (no live session)."""
 import json
 import unittest
+from pathlib import Path
 from unittest import mock
 
 from benchmarks import calibrate
@@ -128,6 +129,135 @@ class Experiment(unittest.TestCase):
         b0 = w["blocks"][0]
         self.assertEqual((b0["points"], b0["accepted"], b0["pts_per_accepted"]), (3.0, 0, None))   # nothing accepted: block has no per-task rate
         self.assertEqual(w["verdict"], "UNMEASURABLE")
+
+
+EVID = Path(__file__).resolve().parent.parent / "benchmarks" / "evidence"
+
+
+class Integrity(unittest.TestCase):
+    """Mission 14.3.3.1: replay of the recorded failed Tier 1 session and of the real calibration data."""
+
+    def replay(self):
+        return json.loads((EVID / "mission-14-3-3" / "failed-session-replay.json").read_text())["session"]
+
+    def init_from(self, meta, extra=()):
+        plugins = [{"name": p["name"], "source": p["source"], "path": "builtin" if p["builtin_path"] else "/x"} for p in meta["plugins"]] + list(extra)
+        return {"plugins": plugins, "plugin_errors": [], "plugin_warnings": []}
+
+    def test_recorded_failure_was_the_unlisted_builtin_plugin_not_the_arm(self):
+        from benchmarks import measure
+        s = self.replay()
+        self.assertEqual({k for k, v in s["provider_checks"].items() if v is not True}, {"plugins"})
+        names = [p["name"] for p in s["init_meta"]["plugins"]]
+        self.assertIn("cc-plugin-easel", names)
+        self.assertIsNotNone(measure.plugin_inventory(self.init_from(s["init_meta"]), "2.1.311"))                # accepted now
+        old = {"2.1.311": tuple(n for n in measure.BUILTIN_PLUGINS["2.1.311"] if n != "cc-plugin-easel")}
+        with mock.patch.dict(measure.BUILTIN_PLUGINS, old, clear=True):
+            self.assertIsNone(measure.plugin_inventory(self.init_from(s["init_meta"]), "2.1.311"))               # the old list rejected it
+
+    def test_validation_was_not_weakened(self):
+        from benchmarks import measure
+        meta = self.replay()["init_meta"]
+        for extra in ({"name": "cc-plugin-evil", "source": "cc-plugin-evil@builtin", "path": "builtin"}, {"name": "cc-plugin-easel", "source": "cc-plugin-easel@market", "path": "builtin"},
+                      {"name": "third-party", "source": "third-party@builtin", "path": "/home/x"}):
+            self.assertIsNone(measure.plugin_inventory(self.init_from(meta, [extra]), "2.1.311"), extra)
+
+    def test_native_arm_expects_host_persistence_and_still_rejects_optimizer_activity(self):
+        from benchmarks import arena1412
+        patch = mock.patch.object(arena1412, "TASK", "diff-review-c")
+        patch.start()
+        self.addCleanup(patch.stop)
+        s = self.replay()
+        r = {"status": "complete", "provider_setup_confirmed": True, "guard_setup_confirmed": s["guard_setup_confirmed"], "acceptance": s["acceptance"], "metrics": s["metrics"],
+             "trace": dict(s["trace"]), "reduction": s["reduction"], "init_meta": s["init_meta"], "provider_checks": {}}
+        rep = arena1412.session_report(Path("/nonexistent"), "x", "A", r, ("00" * 32, 54381))
+        self.assertTrue(rep["valid_evidence"], rep["validity"])
+        self.assertTrue(rep["host_persisted_output"])
+        self.assertEqual(rep["accepted"], True)
+        for mut in ({"gateway_marker": True}, {"last7_marker": True}, {"rtk_marker": True}):
+            bad = dict(r, trace={**s["trace"], **mut})
+            self.assertFalse(arena1412.session_report(Path("/nonexistent"), "x", "A", bad, ("00" * 32, 54381))["valid_evidence"], mut)
+        self.assertFalse(arena1412.session_report(Path("/nonexistent"), "x", "A", dict(r, status="protocol_mismatch"), ("00" * 32, 54381))["valid_evidence"])
+        self.assertFalse(arena1412.session_report(Path("/nonexistent"), "x", "A", dict(r, reduction={"reduced_results": 1}), ("00" * 32, 54381))["valid_evidence"])
+
+    def test_adaptive_arm_still_requires_genuine_gateway_activation(self):
+        from benchmarks import arena1412
+        s = self.replay()                                   # a native-looking session labelled G must fail: no marker, host persisted
+        r = {"status": "complete", "provider_setup_confirmed": True, "guard_setup_confirmed": True, "acceptance": s["acceptance"], "metrics": s["metrics"], "trace": dict(s["trace"]),
+             "reduction": s["reduction"], "init_meta": s["init_meta"]}
+        v = arena1412.session_report(Path("/nonexistent"), "x", "G", r, ("00" * 32, 54381))
+        self.assertFalse(v["valid_evidence"])
+        self.assertFalse(v["validity"]["not_host_persisted"])
+        self.assertFalse(v["validity"]["gateway_marker_with_trusted_sha"])
+
+    def test_placebo_on_real_calibration_data_finds_no_effect(self):
+        """Pipeline check on recorded native consumption: labelling real native sessions A/G must not 'find' savings."""
+        d = json.loads((EVID / "mission-14-3-2" / "calibration.json").read_text())
+        ss = [{"id": s["id"], "accepted": s["accepted"], "reading": s["reading"]} for s in d["sessions"]]
+        order = list("AGGAAGG")
+        w = calibrate.analyze_experiment(ss, 1, order)["windows"]["five_hour"]
+        self.assertNotIn(w["verdict"], ("SAVINGS_SUPPORTED", "HIGHER_CONSUMPTION"), w)
+        self.assertEqual(sum(b["points"] for b in w["blocks"]), 4.0)                    # boundary readings telescope to the observed total
+        self.assertEqual(calibrate.analyze_experiment(ss, 1, order)["windows"]["seven_day"]["verdict"], "UNMEASURABLE")
+
+
+class Pipeline(unittest.TestCase):
+    """Whole experiment() loop with the model and host replaced by a deterministic simulator: stopping rules, boundary readings and the written analysis."""
+
+    def run_sim(self, per_block=2, blocks=2, rates=None, mutate=None, busy=False):
+        import argparse
+        import tempfile
+        from benchmarks import arena1412, run
+        rates = rates or {"A": 1.0, "G": 0.5}
+        order = calibrate.design_order(blocks)
+        seq = ["A"] + [x for x in order for _ in range(per_block)]
+        root = Path(tempfile.mkdtemp())
+        (root / "plan.json").write_text(json.dumps({"schedule": [{"id": f"s{i:02d}", "arm": arm} for i, arm in enumerate(seq)]}))
+        state = {"used": 30.0, "n": 0}
+
+        def trial(_root, sid):
+            i = int(sid[1:])
+            state["used"] += rates[seq[i]] if i else 0.0
+            r = {"status": "complete", "acceptance": {"status": "passed", "run": 6}, "metrics": {"estimated_cost_usd": 0.07, "wall_seconds": 20}, "provider_setup_confirmed": True,
+                 "quota": {"events": 1, "sequence": [{"five_hour": {"utilization": int(state["used"]) / 100, "resets_at": RST}, "seven_day": {"utilization": 0.5, "resets_at": WRST}}]}}
+            if mutate:
+                mutate(i, r)
+            return r
+
+        def report(_root, sid, arm, r, trusted):
+            return {"valid_evidence": r.get("_valid", True), "validity": {}, "accepted": r["acceptance"]["status"] == "passed", "wall_seconds": 20, "tool_calls": 5, "tokens": {},
+                    "plugins": ["cc-plugin-easel"], "host_persisted_output": arm == "A"}
+        out = root / "out.json"
+        a = argparse.Namespace(blocks_per_arm=blocks, per_block=per_block, budget=5.0, out=str(out), attest_account_idle=True)
+        with mock.patch.object(arena1412, "prepare", return_value=root), mock.patch.object(arena1412, "trusted_native_sha", return_value=("0" * 64, 1)), \
+                mock.patch.object(arena1412, "session_report", report), mock.patch.object(run, "run_trial", trial), \
+                mock.patch.object(calibrate, "idle_check", return_value=["claude"] if busy else []), mock.patch.object(calibrate.time, "time", return_value=RST - 20000):
+            calibrate.experiment(a)
+        return json.loads(out.read_text())
+
+    def test_complete_run_is_analysed_with_boundary_readings(self):
+        ev = self.run_sim(per_block=5, blocks=5)
+        self.assertEqual((ev["stop_reason"], len(ev["sessions"])), ("completed 51 sessions", 51))
+        w = ev["analysis"]["windows"]["five_hour"]
+        self.assertEqual(w["blocks_used"], 10)
+        self.assertEqual(w["verdict"], "SAVINGS_SUPPORTED")
+        self.assertAlmostEqual(sum(b["points"] for b in w["blocks"]), 5 * 5 * 1.0 + 5 * 5 * 0.5, delta=1.0)   # whole-point readings: the total is exact only to one step
+        self.assertEqual(ev["analysis"]["windows"]["seven_day"]["verdict"], "UNMEASURABLE")
+
+    def test_stopping_rules(self):
+        self.assertTrue(self.run_sim(busy=True)["stop_reason"].startswith("INVALID: other Claude processes"))
+        self.assertTrue(self.run_sim(mutate=lambda i, r: r.update(_valid=False) if i == 3 else None)["stop_reason"].startswith("INVALID evidence at s03"))
+        self.assertTrue(self.run_sim(mutate=lambda i, r: r.update(quota={"events": 0, "sequence": []}) if i == 2 else None)["stop_reason"].startswith("INVALID evidence at s02"))
+        reset = self.run_sim(mutate=lambda i, r: r["quota"]["sequence"][0]["five_hour"].update(resets_at=RST + 18000) if i == 4 else None)
+        self.assertIn("window reset", reset["stop_reason"])
+        rej = self.run_sim(mutate=lambda i, r: r["acceptance"].update(status="failed") if i in (3, 4, 5) else None)
+        self.assertTrue(rej["stop_reason"].startswith("STOP: three consecutive rejected"))
+        self.assertTrue(all(isinstance(rej["analysis"], str) for _ in [0]))        # incomplete runs are never analysed as a comparison
+
+    def test_unsuitable_window_after_warmup_runs_nothing_else(self):
+        ev = self.run_sim(mutate=lambda i, r: r["quota"]["sequence"][0]["five_hour"].update(utilization=0.9) if i == 0 else None)
+        self.assertTrue(ev["stop_reason"].startswith("NOT STARTED"))
+        self.assertEqual(len(ev["sessions"]), 1)
 
 
 if __name__ == "__main__":

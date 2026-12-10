@@ -265,9 +265,9 @@ def experiment(a):
         r = run.run_trial(root, sd["id"])
         prev_end = time.time()
         rep = arena1412.session_report(root, sd["id"], sd["arm"], r, trusted)
-        valid = rep["valid_evidence"] if sd["arm"] == "G" else (rep["validity"]["complete_and_confirmed"] and rep["validity"]["diff_delivered"] and not rep.get("gateway_lines"))
+        valid = rep["valid_evidence"]
         rec = {"id": sd["id"], "arm": sd["arm"], "status": r["status"], "accepted": rep["accepted"], "cost_usd": r["metrics"].get("estimated_cost_usd"), "wall_seconds": rep["wall_seconds"],
-               "reading": reading(r), "t_end": round(prev_end, 1), "valid_evidence": valid, "validity": rep["validity"], "tool_calls": rep["tool_calls"],
+               "reading": reading(r), "t_end": round(prev_end, 1), "valid_evidence": valid, "validity": rep["validity"], "plugins": rep["plugins"], "host_persisted_output": rep["host_persisted_output"], "tool_calls": rep["tool_calls"],
                "tokens_reported_not_used_for_quota": rep["tokens"]}
         sessions.append(rec)
         if not valid or rec["reading"] is None:
@@ -278,6 +278,9 @@ def experiment(a):
             if not ok:
                 stop = f"NOT STARTED: window not suitable after the warm-up ({info}); wait for a fresh window"
                 break
+        if sessions[0]["plugins"] != rec["plugins"]:
+            stop = "INVALID: the plugin inventory changed during the experiment"
+            break
         if len(sessions) >= 3 and not any(x["accepted"] for x in sessions[-3:]):
             stop = "STOP: three consecutive rejected sessions (quality signal)"
             break
