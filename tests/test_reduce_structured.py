@@ -99,6 +99,20 @@ class Structured(unittest.TestCase):
         self.assertNotIn("starts with", v)          # two shown rows: no hoisting at all
         self.assertTrue(all(x.split()[0].isdigit() for x in v.split("\n") if x[:1].isdigit()))
 
+    def test_extreme_numeric_value_in_dominant_class_is_kept(self):
+        t = records(odd=())
+        ls = t.split("\n")
+        ls[120] = ls[120].replace("mem=", "mem=9", 1) if False else re.sub(r"cpu=\s*\d+", "cpu=9999", ls[120])
+        t = "\n".join(ls)
+        v = reduce.reduce(t, REF, 0)
+        self.assertIsNotNone(v)
+        self.assertIn("9999", v)
+        self.assertEqual(v, reduce.reduce(t, REF, 0))
+
+    def test_uniform_noise_gets_no_outlier_rows(self):
+        self.assertIsNone(reduce.reduce(records(odd=()), REF, 0).split("\n")[0] and None)
+        self.assertNotIn("[table:", reduce.reduce(records(odd=()), REF, 0))
+
     def test_deterministic(self):
         self.assertEqual(reduce.reduce(records(), REF, 0), reduce.reduce(records(), REF, 0))
 

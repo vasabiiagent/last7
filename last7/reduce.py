@@ -26,6 +26,27 @@ def _row(line):
     return t[:i], [tuple(x.split("=", 1)) for x in t[i:]]
 
 
+def _outliers(recs, top, ncol):
+    """Dominant-class rows holding an extreme numeric value (beyond 3 interquartile ranges of the column): kept so a hidden
+    anomaly needs no recovery call. Skipped for a column where more than 2% of rows qualify (a heavy-tailed column, not anomalies)."""
+    rows = [(i, r) for i, r in recs.items() if r[0][0] == top]
+    found = set()
+    for c in range(ncol):
+        try:
+            xs = sorted((float(r[1][c][1]), i) for i, r in rows)
+        except ValueError:
+            continue
+        v = [x for x, _ in xs]
+        q1, q3 = v[len(v) // 4], v[3 * len(v) // 4]
+        if q3 <= q1 or len(set(v)) < 10:
+            continue
+        lo, hi = q1 - 3 * (q3 - q1), q3 + 3 * (q3 - q1)
+        hit = {i for x, i in xs if x < lo or x > hi}
+        if hit and len(hit) <= 0.02 * len(rows):
+            found |= hit
+    return found
+
+
 def _table(ls):
     """Columnar view of repeated key=value records: every record outside the dominant class (and any with diagnostic words or
     a rare value of a low-cardinality field) is kept in full, in order, as one table; the dominant class is counted. None if the
@@ -38,7 +59,7 @@ def _table(ls):
     recs = {i: r for i, r in enumerate(rows) if r and shape(r) == modal[0][0] and r[0]}
     cls = Counter(r[0][0] for r in recs.values())
     top, n_top = cls.most_common(1)[0]
-    if len(recs) < 20 or len(cls) > 8 or n_top < 0.5 * len(recs) or n_top == len(recs):
+    if len(recs) < 20 or len(cls) > 8 or n_top < 0.5 * len(recs):
         return None
     keys = modal[0][0][1]
     rare = set()
@@ -47,6 +68,10 @@ def _table(ls):
         if 2 <= len(cnt) <= 12:
             rare |= {(c, v) for v, n in cnt.items() if n <= 2}
     keep = {i for i, r in recs.items() if r[0][0] != top or _DIAG.search(ls[i]) or any((c, v) in rare for c, (_, v) in enumerate(r[1]))}
+    out_ = _outliers(recs, top, len(keys))
+    keep |= out_
+    if len(cls) == 1 and not out_:
+        return None   # one class and no extreme value: nothing exceptional to preserve
     others = [i for i, l in enumerate(ls) if i not in recs and l.strip()]
     if len(others) > 40:
         return None
