@@ -1,0 +1,17 @@
+{
+ "git-diff-large": {
+  "median_s": 0.057,
+  "max_s": 0.14,
+  "engaged": true
+ },
+ "git-log-stat": {
+  "median_s": 0.035,
+  "max_s": 0.038,
+  "engaged": true
+ },
+ "git-diff-medium": {
+  "median_s": 0.031,
+  "max_s": 0.035,
+  "engaged": true
+ }
+}

@@ -13,7 +13,7 @@ _DIAG = re.compile(
 
 
 _KV = re.compile(r"[A-Za-z_][\w.-]*=\S*")
-_TESTLINE = re.compile(r"\.\.\. (\w+)\s*$")
+_TESTLINE = re.compile(r"(?:\.\.\. |::\S+ )(\w+)\s*(?:\[\s*\d+%\])?\s*$")   # unittest `name ... ok` and pytest -v `path::test PASSED [ 3%]`
 _FOLD_NOTE = "[folded %d '%s' %s with no exceptional content; line numbers are original]"
 
 
@@ -116,7 +116,7 @@ def _fold_tests(ls):
         return None
     out, run = [], 0
     for l, c in zip(ls, cls):
-        if c == top[0][0] and not _DIAG.search(l.rsplit("...", 1)[0]):
+        if c == top[0][0] and not _DIAG.search(_TESTLINE.sub("", l.rsplit("...", 1)[0])):
             run += 1
             continue
         if run:
@@ -128,12 +128,85 @@ def _fold_tests(ls):
     return out
 
 
+_DIFFHDR = re.compile(r"diff --git ")
+_COMMIT = re.compile(r"commit [0-9a-f]{40}\b")
+_STATLINE = re.compile(r"^ .+\| +(?:\d+|Bin\b)")
+DIFF_FILE_BUDGET, NEWFILE_HEAD, LOG_STAT_KEEP = 12, 6, 6
+
+
+def _git_diff(ls):
+    """Format-aware `git diff`: every file header, hunk header and deletion is kept; context and long runs of additions are folded per file.
+    Fails open (None) unless every `diff --git` header survives."""
+    starts = [i for i, l in enumerate(ls) if _DIFFHDR.match(l)]
+    if len(starts) < 2 or any(ls[i].strip() for i in range(starts[0])):
+        return None
+    out = []
+    for k, a in enumerate(starts):
+        sec = ls[a:starts[k + 1] if k + 1 < len(starts) else len(ls)]
+        h = next((i for i, l in enumerate(sec) if l.startswith("@@")), len(sec))
+        out += sec[:h]
+        new = any(l.startswith("new file mode") for l in sec[:h])
+        used = ctx = hid = 0
+        for l in sec[h:]:
+            if l.startswith("@@") or l.startswith("\\"):
+                out.append(l)
+            elif l[:1] == " " or not l:
+                ctx += 1
+            elif used < (NEWFILE_HEAD if new else DIFF_FILE_BUDGET) or (l[0] == "-" and not new):
+                out.append(l)
+                used += 1
+            else:
+                hid += 1
+        if ctx or hid:
+            out.append("[... %d context and %d changed lines omitted in this file ...]" % (ctx, hid))
+    if sum(1 for l in out if _DIFFHDR.match(l)) != len(starts):
+        return None
+    return out
+
+
+def _git_log(ls):
+    """Format-aware `git log --stat`: commit, author, date and message lines are kept; per-commit file stat lines beyond a few are counted."""
+    if sum(1 for l in ls if _COMMIT.match(l)) < 3:
+        return None
+    out, run = [], []
+
+    def flush():
+        out.extend(run[:LOG_STAT_KEEP])
+        if len(run) > LOG_STAT_KEEP:
+            out.append("[... %d more file stat lines omitted; the summary line below counts them ...]" % (len(run) - LOG_STAT_KEEP))
+        run.clear()
+    for l in ls:
+        if _STATLINE.match(l):
+            run.append(l)
+        else:
+            flush()
+            out.append(l)
+    flush()
+    if sum(len(l) + 1 for l in out) > 0.4 * sum(len(l) + 1 for l in ls):   # message bodies dominate: keep each commit's header and subject only
+        out, body, subj = [], 0, False
+        for l in ls:
+            if _COMMIT.match(l):
+                subj = False
+            if _COMMIT.match(l) or l.startswith(("Author:", "Date:", "Merge:")) or re.match(r" .+\| +(?:\d+|Bin)\b", l) is None and re.match(r"\s*\d+ files? changed", l):
+                out.append(l)
+            elif l.startswith("    ") and not subj:
+                out.append(l)
+                subj = True
+            elif l.strip():
+                body += 1
+        out.append("[... %d message-body and file-stat lines omitted; each commit's header, subject and files-changed summary are kept ...]" % body)
+    return out if sum(1 for l in out if _COMMIT.match(l)) == sum(1 for l in ls if _COMMIT.match(l)) else None
+
+
 def _structured_view(text, ls, ref):
     out = _table(ls) or _fold_tests(ls)
+    share = 0.4
+    if not out:
+        out, share = _git_diff(ls) or _git_log(ls), 0.5   # identifiers survive here, unlike the generic head/tail preview
     if not out:
         return None
     body = "\n".join(out)
-    if len(body) > 0.4 * len(text):
+    if len(body) > share * len(text):
         return None   # not worth a different view: the generic preview applies
     return body + "\n[LAST7 reduced successful output: %d of %d chars shown, %d of %d lines. Full output: %s]" % (len(body), len(text), len(out), len(ls), ref)
 
