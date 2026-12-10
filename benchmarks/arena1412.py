@@ -130,6 +130,9 @@ def execute(root):
         r = run.run_trial(root, s["id"])
         if r["status"] != "complete":
             return {"stopped_after": s["id"], "reason": r["status"], "spent_usd": round(cost_of(root), 4)}
+        t = r.get("trace") or {}
+        if not (t.get("rtk_marker") if s["arm"] == "D1" else t.get("last7_marker")):   # invalid evidence: the optimizer did not act on the diff
+            return {"stopped_after": s["id"], "reason": "optimizer_not_engaged", "trace": t, "spent_usd": round(cost_of(root), 4)}
         out.append(s["id"])
     return {"done": out, "spent_usd": round(cost_of(root), 4)}
 
