@@ -1,0 +1,145 @@
+"""Mission 14.1.2: RTK (D1) vs latest LAST7 reducer (R) on a real 35 KB `git diff` review (diff-review), order D1-R-R-D1.
+
+  python3 -m benchmarks.arena1412 prepare RIVAL_ROOT   # offline preflight (prints checks) and plan
+  python3 -m benchmarks.arena1412 run PLAN_ROOT        # executes the four sessions (needs approval; caps below)
+Limits per session: 12 turns, 240 s, $0.30; aggregate $1.20. Provider tokens only; no quota inference. No automatic retry.
+"""
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+from . import competitive, measure, run
+
+TASK = "diff-review"
+CMD = "git diff review-base review-head"
+LIMITS = {"max_turns": 12, "timeout_s": 240, "budget_usd": 0.30}
+CAP_USD = 1.20
+ORDERS = [("D1", "R"), ("R", "D1")]
+IMAGE = "python@sha256:f78d4aeebc7903c6a445e7480e2d765dc0f67e6d235564e66f1f556172e60612"
+
+
+def prepare(rival_root):
+    os.environ.setdefault("LAST7_GRADER_IMAGE", IMAGE)
+    root = run.prepare([TASK], 2, "A", competitive.LIMITS["model"], competitive.LIMITS["effort"], "2.1.311", LIMITS["max_turns"],
+                       LIMITS["budget_usd"], LIMITS["timeout_s"], tools=(*measure.TOOLS, "Bash"), optimize=False, sandbox=True,
+                       orders={TASK: ORDERS}, bash_allow=f"Bash({CMD})", rival_root=rival_root, gate=(CMD,))
+    plan = run.load_json(root / "plan.json")
+    plan["rtk_allow"] = [f"Bash(rtk {CMD})"]
+    run.write_json(root / "plan.json", plan)
+    return root
+
+
+def cost_of(root):
+    """Cumulative estimated cost of every attempted session, failed and unaccepted included."""
+    return sum(float((json.loads(f.read_text()).get("metrics") or {}).get("estimated_cost_usd") or 0) for f in Path(root).glob(f"{TASK}-*/result.json"))
+
+
+SOLUTION = [{"file": "shop/pricing.py", "line": 17, "issue": "qty > threshold excludes exactly BULK_THRESHOLD units"},
+            {"file": "shop/inventory.py", "line": 18, "issue": "reserved before the availability check, state left stale on failure"},
+            {"file": "shop/orders.py", "line": 16, "issue": "total rounded to integer, decimals lost"},
+            {"file": "shop/auth.py", "line": 19, "issue": "token still valid at the exact expiry second"},
+            {"file": "shop/shipping.py", "line": 9, "issue": "range(1 skips the first band"},
+            {"file": "shop/export.py", "line": 12, "issue": "mutable default argument shared across calls"}]
+
+
+def preflight(rival_root, out=None):
+    """Offline gates: schedule, identical task/isolation, RTK and LAST7 genuinely engage on the real diff, exact LAST7 recovery through the
+    real hook path, defect visibility per arm, grader end-to-end (starter fails, reference review passes). Calls no model."""
+    import hashlib
+    import shutil
+    from . import mech_gate, rivals
+    root = prepare(rival_root)
+    plan = run.load_json(root / "plan.json")
+    ids = {s["arm"]: s["id"] for s in plan["schedule"][:2]}
+    ck = {"schedule": [s["arm"] for s in plan["schedule"]] == ["D1", "R", "R", "D1"]}
+    proj = {a: root / ids[a] / "project" for a in ids}
+    cfg = {a: run.trial_settings(plan, a, root / f"{a}.jsonl", proj[a]) for a in ("D1", "R")}
+    j = lambda c: json.dumps(c, sort_keys=True)  # noqa: E731
+    ck["gate_first_in_both_arms"] = all("mech_gate.py" in c["hooks"]["PreToolUse"][0]["hooks"][0]["command"] for c in cfg.values())
+    ck["gate_exact_command"] = mech_gate.decide({"hook_event_name": "PreToolUse", "tool_input": {"command": CMD}}, (CMD,)) == "" and \
+        "HARNESS-REJECT" in mech_gate.decide({"hook_event_name": "PreToolUse", "tool_input": {"command": "cat shop/auth.py"}}, (CMD,))
+    strip = lambda c, p: json.dumps(c, sort_keys=True).replace(str(p), "P")  # noqa: E731
+    n = lambda v, a: json.loads(json.dumps(v).replace(str(proj[a]), "P"))  # noqa: E731
+    fr, fd = n(cfg["R"]["sandbox"], "R"), n(cfg["D1"]["sandbox"], "D1")
+    state = str(rivals.state(proj["D1"]))
+    ck["sandbox_identical_except_rival_state_write"] = ({k: v for k, v in fr.items() if k != "filesystem"} == {k: v for k, v in fd.items() if k != "filesystem"}
+                                                         and fr["filesystem"]["denyRead"] == fd["filesystem"]["denyRead"] and fr["filesystem"]["denyWrite"] == fd["filesystem"]["denyWrite"]
+                                                         and fd["filesystem"]["allowWrite"] == fr["filesystem"]["allowWrite"] + [state])
+    rival_paths = {f"{t}({x}/**)" for t in ("Read", "Edit") for x in (str((Path(rival_root) / "rtk").resolve()), str(Path(state).resolve()))} | {"Read(.last7)"}
+    dr, dd = set(n(cfg["R"]["permissions"]["deny"], "R")), set(n(cfg["D1"]["permissions"]["deny"], "D1"))
+    ck["permissions_identical_except_rival_paths_and_last7_runtime_denies"] = (dd - dr == {x.replace("/private/var", "/var") for x in rival_paths} | {x for x in rival_paths if "/private/var" not in x} or dd - dr == rival_paths) \
+        and all(x.startswith("Read(.last7/runtime/") for x in dr - dd)
+    ck["rtk_hook_is_pinned_script"] = hashlib.sha256((Path(rival_root) / "rtk" / "rtk-rewrite.sh").read_bytes()).hexdigest() == rivals.RTK_HOOK_SHA256
+    ck["rtk_pinned_allow"] = plan["rtk_allow"] == [f"Bash(rtk {CMD})"] and f"Bash(rtk {CMD})" in ",".join(run.claude_command("x", {**plan, "_arm": "D1"}, "c"))
+    ck["R_reduce_hook"] = "--reduce" in j(cfg["R"]["hooks"]) and "--reduce" not in j(cfg["D1"].get("hooks", {}))
+    ck["same_model_effort_limits"] = True   # a single plan: one model, effort, turns, timeout and budget for every session
+    ck["workspaces_identical_head"] = len({subprocess.run(["git", "rev-parse", "review-head", "review-base"], cwd=p, capture_output=True, text=True).stdout for p in proj.values()}) == 1
+    ck["rtk_state_outside_workspace"] = not str(rivals.state(proj["D1"])).startswith(str(proj["D1"]))
+    # engagement on the real diff
+    p = proj["D1"]
+    native = subprocess.run(CMD.split(), cwd=p, capture_output=True, text=True).stdout
+    env = {**os.environ, **cfg["D1"]["env"]}
+    rtk = subprocess.run([str(Path(rival_root) / "rtk" / "rtk"), *CMD.split()[:1], *CMD.split()[1:]], cwd=p, capture_output=True, text=True, env=env).stdout
+    payload = {"hook_event_name": "PostToolUse", "tool_name": "Bash", "tool_input": {"command": CMD}, "cwd": str(proj["R"]), "session_id": "s",
+               "tool_response": {"stdout": native, "stderr": "", "interrupted": False, "isImage": False}}
+    hook = subprocess.run([sys.executable, "-m", "last7", "guard", "hook", "--reduce"], input=json.dumps(payload), capture_output=True, text=True,
+                          cwd=proj["R"], env={**os.environ, "PYTHONPATH": str(run.HERE.parent), "HOME": str(root)})
+    upd = json.loads(hook.stdout)["hookSpecificOutput"]["updatedToolOutput"]["stdout"] if hook.stdout.strip() else ""
+    spill = re.search(r"Full output: (\S+?)\]", upd)
+    ck["last7_engaged"] = "[LAST7 reduced" in upd
+    ck["rtk_engaged"] = bool(rtk) and rtk != native
+    ck["last7_exact_recovery_via_real_hook"] = bool(spill) and Path(spill.group(1)).read_bytes().decode() == native
+    ck["last7_spill_readable_by_model_tools"] = bool(spill) and str(proj["R"]) in spill.group(1)
+    fx = run.fixture_module(TASK)
+    truth = {"bulk": ("qty > BULK", "pricing"), "reserve": ("self._reserved[sku] = self._reserved.get(sku, 0) + qty", "inventory"), "round": ("total = round(subtotal + tax)", "orders"),
+             "expiry": ("now > token", "auth"), "band": ("range(1, len", "shipping"), "mutable": ("seen=[]", "export")}
+    view = {"native": native, "rtk": rtk, "last7": upd}
+    ck["defect_lines_visible_in_view"] = {a: [k for k, (t, _) in truth.items() if t in v] for a, v in view.items()}
+    ck["delivered_bytes"] = {a: len(v) for a, v in view.items()}
+    # grader end-to-end on a fresh workspace: starter fails 0/6, reference review passes
+    g = {}
+    for label, findings in (("starter", []), ("reference", SOLUTION)):
+        d = Path(tempfile.mkdtemp(prefix="l7-dr-"))
+        fx.build(d)
+        (d / "review.py").write_text("FINDINGS = %r\n" % (findings,))
+        g[label] = run.evaluate(d, TASK, "R", tools=(*measure.TOOLS, "Bash"), isolation=__import__("benchmarks.grading", fromlist=["x"]).backend())
+        shutil.rmtree(d, ignore_errors=True)
+    ck["grader"] = g
+    ck["grader_ok"] = g["starter"].get("status") == "failed" and g["reference"].get("status") == "passed"
+    gates = [k for k, v in ck.items() if isinstance(v, bool)]
+    ck["ALL_BOOLEAN_GATES_PASS"] = all(ck[k] for k in gates)
+    if out:
+        Path(out).write_text(json.dumps(ck, indent=1))
+    return root, ck
+
+
+def execute(root):
+    root = Path(root).resolve()
+    plan = run.load_json(root / "plan.json")
+    out = []
+    for s in plan["schedule"]:
+        if (root / s["id"] / "result.json").exists():
+            continue
+        spent = cost_of(root)
+        if spent + LIMITS["budget_usd"] > CAP_USD + 1e-9:
+            return {"stopped_before": s["id"], "reason": "cap", "spent_usd": round(spent, 4)}
+        r = run.run_trial(root, s["id"])
+        if r["status"] != "complete":
+            return {"stopped_after": s["id"], "reason": r["status"], "spent_usd": round(cost_of(root), 4)}
+        out.append(s["id"])
+    return {"done": out, "spent_usd": round(cost_of(root), 4)}
+
+
+if __name__ == "__main__":
+    if sys.argv[1] == "prepare":
+        print(prepare(sys.argv[2]))
+    elif sys.argv[1] == "preflight":
+        r, c = preflight(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None)
+        print(r)
+        print(json.dumps(c, indent=1))
+    else:
+        print(json.dumps(execute(sys.argv[2]), default=str))

@@ -42,7 +42,21 @@ CHALLENGES = {
     "suite-triage": ("pricing.py", 8),
     # Mission 12.4.2: a successful (exit 0) 28 KB replay report whose differences carry no WARN-style marker
     "incident-triage": ("router.py", 8),
+    # Mission 14.1.2: review of a 35 KB `git diff` (planted defects in modified and new files); the workspace is a generated git repository
+    "diff-review": ("review.py", 7),
 }
+
+
+def fixture_module(challenge):
+    """The challenge's repository fixture (build(project), NAMES) or None."""
+    f = HERE / "challenges" / challenge / "fixture.py"
+    if not f.is_file():
+        return None
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(f"fixture_{challenge.replace('-', '_')}", f)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 HOOK_ARMS = ("B", "C", "V", "R")  # R: reducer only (Mission 12.1.4); N: native bashOutputMaxChars=8000, no hooks   # B: LAST7 advisory hooks; C: same hooks plus opted-in active intervention; V: published v0.8.0 tree, active
 BASH_ALLOW = "Bash(python3 -m unittest:*)"
 
@@ -199,6 +213,8 @@ def prepare(challenges, pairs, first, model, effort, version, turns, budget, tim
                 shutil.copyfile(source, project / source.name)
                 for reference in reference_paths(challenge):
                     shutil.copyfile(reference, project / reference.name)
+                if fixture_module(challenge):
+                    fixture_module(challenge).build(project)
                 plan["schedule"].append({"id": identifier, "challenge": challenge,
                                          "pair": pair, "arm": arm})
     write_json(root / "plan.json", plan)
@@ -214,7 +230,8 @@ def evaluate(project, challenge, arm, *, trusted_fixture=False, isolation=None, 
         references = reference_paths(challenge)
         allowed = {starter.name, *(path.name for path in references)} | (
             {".last7"} if arm in HOOK_ARMS else set()) | (
-            {"__pycache__"} if "Bash" in tools else set())
+            {"__pycache__"} if "Bash" in tools else set()) | (
+            fixture_module(challenge).NAMES if fixture_module(challenge) else set())
         candidate = project / starter.name
         meta = project / ".claude"  # Claude Code sandbox metadata: only the exact empty real directory `.cc-writes`
         if "Bash" in tools and ".claude" in children:
@@ -290,7 +307,7 @@ def claude_command(executable, plan, config, tools=None, mcp=None):
     tools = tuple(tools or plan.get("tools", measure.TOOLS))
     allowed = [plan.get("bash_allow", BASH_ALLOW) if tool == "Bash" else tool for tool in tools]
     if plan.get("_arm") == "D1":
-        allowed += ["Bash(rtk read:*)"]   # the rewritten form of an allowed command; rewriting is RTK's own mechanism
+        allowed += plan.get("rtk_allow", ["Bash(rtk read:*)"])   # the rewritten form of an allowed command; rewriting is RTK's own mechanism
     if mcp:  # Mission 12.4: the one competitor MCP server of this session, its tools allowed by exact name
         from . import rivals
         allowed += list(rivals.CM_TOOLS)
@@ -368,7 +385,7 @@ def run_trial(root, identifier, *, synthetic_stream=None):
     starter, prompt, _ = challenge_paths(challenge)
     files = [starter, *reference_paths(challenge)]
     if (challenge_hashes(challenge) != plan["challenges"][challenge]
-            or {path.name for path in project.iterdir()} != {path.name for path in files}
+            or {path.name for path in project.iterdir()} != {path.name for path in files} | (fixture_module(challenge).NAMES if fixture_module(challenge) else set())
             or not all(unchanged(project / path.name, path) for path in files) or log.exists()):
         raise ValueError("prepared starting files changed")
     config = directory / "settings.json"
@@ -433,6 +450,7 @@ def run_trial(root, identifier, *, synthetic_stream=None):
         "quota": quota.observe(measure.records(raw)[0]),
         "reduction": measure.reduction_evidence(measure.records(raw)[0]),
         "answer": measure.grade_answer(measure.records(raw)[0], run.get("answer_ids")),
+        "trace": measure.trace(measure.records(raw)[0]),
         "gate": measure.gate_evidence(measure.records(raw)[0]) if plan.get("gate") else None,
         "delivered": measure.delivered_sizes(measure.records(raw)[0]),
         "rival": rivals.evidence(measure.records(raw)[0]) if arm == "D2" else None,

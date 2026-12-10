@@ -71,9 +71,12 @@ def rtk_settings(cfg, plan, project):
     cfg["hooks"] = {"PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command", "command": cmd, "timeout": 10}]}]}
     cfg["env"] = env
     cfg["permissions"]["deny"] = sorted({*cfg["permissions"]["deny"], *(f"{t}({p}/**)" for p in (base, s) for t in ("Read", "Edit"))})
+    for d in ("tee", "audit", "cache"):
+        (s / d).mkdir(parents=True, exist_ok=True)
     fs = cfg.setdefault("sandbox", {}).setdefault("filesystem", {})
-    fs["denyRead"] = [*fs.get("denyRead", []), str(base), str(s)]
-    fs["allowWrite"] = [*fs.get("allowWrite", []), str(s)]   # its own state only (the rewritten command runs in the Bash sandbox)
+    # the rewritten command runs inside the Bash sandbox and must execute the binary and write its own state: no OS-level read deny here
+    # (Mission 14.1.2); the file tools stay denied by the permission rules above and only the pinned command is admitted by the gate
+    fs["allowWrite"] = [*fs.get("allowWrite", []), str(s)]
     return cfg
 
 

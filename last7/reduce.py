@@ -180,6 +180,8 @@ def _git_diff(ls):
         return False
     out = []
     for head, body, keep, _chg, new in secs:
+        if not new:   # the unchanged line next to a change often carries its meaning (a reordered check, a moved guard)
+            keep.update(y for x in list(keep) for y in (x - 1, x + 1) if 0 <= y < len(body) and body[y][:1] == " ")
         out += head + [body[x] for x in sorted(keep)]
         n = len(body) - len(keep)
         if n:
