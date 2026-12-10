@@ -44,6 +44,8 @@ CHALLENGES = {
     "incident-triage": ("router.py", 8),
     # Mission 14.1.2: review of a 35 KB `git diff` (planted defects in modified and new files); the workspace is a generated git repository
     "diff-review": ("review.py", 7),
+    # Mission 14.1.3: second independent RTK-supported review workload (prepared offline for replication; not yet run live)
+    "diff-review-b": ("review.py", 6),
 }
 
 
