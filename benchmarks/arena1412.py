@@ -275,22 +275,22 @@ def session_report(root, sid, arm, r, trusted):
             "cost_usd": m.get("estimated_cost_usd"), "wall_seconds": round(m.get("wall_seconds") or 0, 1), "tokens": {k: m.get(k) for k in ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")},
             "total_tokens": sum(m.get(k) or 0 for k in ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")), "uncached_tokens": uncached,
             "delivered_diff_bytes": sizes, "tool_calls": t.get("tool_calls"), "bash_calls": t.get("bash_calls"), "reads_after_diff": t.get("reads_after_diff"),
-            "harness_rejects": t.get("harness_rejects"), "errors": t.get("errors"), "gateway_lines": t.get("gateway_lines"),
+            "harness_rejects": t.get("harness_rejects"), "errors": t.get("errors"), "calls": t.get("calls"), "gateway_lines": t.get("gateway_lines"),
             "hook_diag_codes": [l.split(" ", 1)[1] for l in (project / ".last7" / "runtime" / "gateway.diag").read_text().splitlines()] if (project / ".last7" / "runtime" / "gateway.diag").is_file() else None}
 
 
-def compete(rival_root, out):
+def compete(rival_root, out, orders=None, cap=None):
     """Preflight gates, then the counterbalanced D1-G-G-D1 sessions with per-session validation; stops on invalid evidence, failure or the cap."""
     _, ck = preflight(rival_root)
     if not ck["ALL_BOOLEAN_GATES_PASS"]:
         Path(out).write_text(json.dumps({"stopped": "preflight", "preflight": ck}, indent=1, default=str))
         return {"stopped": "preflight"}
     trusted = trusted_native_sha()
-    root = prepare(rival_root)
+    root = prepare(rival_root, orders)
     plan = run.load_json(root / "plan.json")
     reports = []
     for sd in plan["schedule"]:
-        if cost_of(root) + LIMITS["budget_usd"] > CAP_USD + 1e-9:
+        if cost_of(root) + LIMITS["budget_usd"] > (cap or CAP_USD) + 1e-9:
             reports.append({"stopped_before": sd["id"], "reason": "cap"})
             break
         r = run.run_trial(root, sd["id"])
@@ -311,7 +311,7 @@ if __name__ == "__main__":
     if sys.argv[1] == "prepare":
         print(prepare(sys.argv[2]))
     elif sys.argv[1] == "compete":
-        print(json.dumps(compete(sys.argv[2], sys.argv[3]), default=str))
+        print(json.dumps(compete(sys.argv[2], sys.argv[3], [("D1", "G")] if len(sys.argv) > 4 and sys.argv[4] == "pair" else None, 0.60 if len(sys.argv) > 4 and sys.argv[4] == "pair" else None), default=str))
     elif sys.argv[1] == "canary":
         e = canary(sys.argv[2])
         Path(sys.argv[3]).write_text(json.dumps(e, indent=1, default=str).replace(str(Path.home()), "~"))
