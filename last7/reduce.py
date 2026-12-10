@@ -129,6 +129,7 @@ def _fold_tests(ls):
 
 
 _DIFFHDR = re.compile(r"diff --git ")
+_HUNK = re.compile(r"@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@")
 _COMMIT = re.compile(r"commit [0-9a-f]{40}\b")
 _STATLINE = re.compile(r"^ .+\| +(?:\d+|Bin\b)")
 DIFF_FILE_BUDGET, NEWFILE_HEAD, LOG_STAT_KEEP = 12, 6, 6
@@ -160,6 +161,23 @@ def _git_diff(ls):
         h = next((i for i, l in enumerate(sec) if l.startswith("@@")), len(sec))
         new = any(l.startswith(("new file mode", "deleted file mode")) for l in sec[:h])   # a whole file added or removed: bulk content
         body = sec[h:]
+        nums, o, n = [], 0, 0   # line number of every body line: new-file number for ' ' and '+', old-file number for '-'
+        for l in body:
+            m = _HUNK.match(l)
+            if m:
+                o, n = int(m[1]), int(m[2])
+                nums.append(0)
+            elif l[:1] == "-":
+                nums.append(o)
+                o += 1
+            elif l[:1] == "+":
+                nums.append(n)
+                n += 1
+            elif l[:1] == " ":
+                nums.append(n)
+                o, n = o + 1, n + 1
+            else:
+                nums.append(0)
         mand = [x for x, l in enumerate(body) if l.startswith(("@@", "\\")) or (not new and (l[:1] == "-" or _SIG.match(l)))]
         chg = [x for x, l in enumerate(body) if l[:1] in "+-" and x not in mand]
         if new:
@@ -173,9 +191,9 @@ def _git_diff(ls):
                 if seen[sh] <= SHAPE_REPEATS:
                     cand.append(x)
             cand = [x for x in cand if _SIG.match(body[x])] + [x for x in cand if not _SIG.match(body[x])]   # signatures are taken first
-            secs.append((sec[:h], body, set(mand), cand, new, a + h, end))
+            secs.append((sec[:h], body, set(mand), cand, new, a + h, end, nums))
         else:
-            secs.append((sec[:h], body, set(mand), chg, new, a + h, end))
+            secs.append((sec[:h], body, set(mand), chg, new, a + h, end, nums))
     budget = DIFF_BUDGET - sum(len(sc[1][x]) + 1 for sc in secs for x in sc[2])
     want = sorted((sum(len(secs[k][1][x]) + 1 for x in secs[k][3]), k) for k in range(len(secs)) if secs[k][3])
     for pass_new in (False, True):   # modified files first, then new files, each smallest first
@@ -198,16 +216,17 @@ def _git_diff(ls):
         if not pass_new and cut > 0.5 * sum(len(sc[3]) for sc in secs if not sc[4]) and sum(len(l) + 1 for l in ls) <= HOST_LIMIT:
             return False
     out = []
-    for head, body, keep, _chg, new, b0, end in secs:
+    for head, body, keep, _chg, new, b0, end, nums in secs:
         if not new:   # the unchanged line next to a change often carries its meaning (a reordered check, a moved guard)
             keep.update(y for x in list(keep) for y in (x - 1, x + 1) if 0 <= y < len(body) and body[y][:1] == " ")
-        out += head + [body[x] for x in sorted(keep)]
+        out += head + [("%s%d: %s" % (body[x][0], nums[x], body[x][1:])) if nums[x] and body[x][:1] in "+- " else body[x] for x in sorted(keep)]
         n = len(body) - len(keep)
         if n:
             out.append("[... %d lines omitted in this file (context, blank or comment-only, repeated shape, over budget); the file is lines %d-%d of the full output ...]"
                        % (n, b0 - len(head) + 1, end))
     if sum(1 for l in out if _DIFFHDR.match(l)) != len(starts):
         return None
+    out.insert(0, "[LAST7: kept lines are prefixed with their line number: new-file for '+' and ' ', old-file for '-'; omitted lines are counted in each omission note]")
     return out
 
 

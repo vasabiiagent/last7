@@ -346,4 +346,6 @@ def trace(events):
             "rtk_marker": any("no-compact" in t or "more changes truncated" in t or "rtk git diff" in t for t in diffs),
             "host_persisted_marker": any("persisted-output" in t.lower() or "output too large" in t.lower() or "saved to" in t.lower() for t in diffs),
             "tool_calls": len(uses), "bash_calls": sum(b.get("name") == "Bash" for b in uses), "reads_after_diff": sum(b.get("name") == "Read" for b in uses[first + 1:]),
-            "reads_total": sum(b.get("name") == "Read" for b in uses), "harness_rejects": other, "errors": errors}
+            "reads_total": sum(b.get("name") == "Read" for b in uses), "harness_rejects": other, "errors": errors,
+            "calls": [[b.get("name"), (str((b.get("input") or {}).get("command") or (b.get("input") or {}).get("pattern") or os.path.basename(str((b.get("input") or {}).get("file_path") or (b.get("input") or {}).get("path") or "")))[:120])]
+                      for b in uses][:30]}   # harness-owned synthetic workloads only: names and clipped patterns, never file content

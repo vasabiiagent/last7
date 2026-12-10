@@ -205,7 +205,7 @@ class Execution(Env):
         self.assertEqual(view.count("[LAST7 reduced"), 1)
         for i in range(15):
             self.assertIn(f"diff --git a/f{i}.py b/f{i}.py", view)
-            self.assertIn(f"-old{i}", view)
+            self.assertRegex(view, rf"-\d+: old{i}\b")
         spill = Path(view.rsplit("Full output: ", 1)[1].strip().rstrip("]"))
         self.assertEqual(spill.read_bytes(), DIFF.encode())
         self.assertEqual(oct(spill.stat().st_mode & 0o777), "0o600")

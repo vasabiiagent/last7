@@ -1,0 +1,192 @@
+[
+ {
+  "workload": "diff-review",
+  "native_bytes": 35623,
+  "delivered_bytes": {
+   "native": 35623,
+   "rtk": 8519,
+   "gateway_fa04762": 8121,
+   "gateway_improved": 8815
+  },
+  "local_reduce_seconds": {
+   "rtk_process": 0.0379,
+   "gateway_fa04762": 0.0041,
+   "gateway_improved": 0.0033
+  },
+  "decision_readiness": {
+   "rtk": {
+    "bulk": {
+     "visible": true,
+     "line_number_explicit": false
+    },
+    "reserve": {
+     "visible": true,
+     "line_number_explicit": false
+    },
+    "round": {
+     "visible": true,
+     "line_number_explicit": false
+    },
+    "expiry": {
+     "visible": true,
+     "line_number_explicit": false
+    },
+    "band": {
+     "visible": true,
+     "line_number_explicit": false
+    },
+    "mutable": {
+     "visible": true,
+     "line_number_explicit": false
+    },
+    "_lookups_estimate": 6
+   },
+   "gateway_fa04762": {
+    "bulk": {
+     "visible": true,
+     "line_number_explicit": false
+    },
+    "reserve": {
+     "visible": true,
+     "line_number_explicit": false
+    },
+    "round": {
+     "visible": true,
+     "line_number_explicit": false
+    },
+    "expiry": {
+     "visible": true,
+     "line_number_explicit": false
+    },
+    "band": {
+     "visible": true,
+     "line_number_explicit": false
+    },
+    "mutable": {
+     "visible": true,
+     "line_number_explicit": false
+    },
+    "_lookups_estimate": 6
+   },
+   "gateway_improved": {
+    "bulk": {
+     "visible": true,
+     "line_number_explicit": true
+    },
+    "reserve": {
+     "visible": true,
+     "line_number_explicit": true
+    },
+    "round": {
+     "visible": true,
+     "line_number_explicit": true
+    },
+    "expiry": {
+     "visible": true,
+     "line_number_explicit": true
+    },
+    "band": {
+     "visible": true,
+     "line_number_explicit": true
+    },
+    "mutable": {
+     "visible": true,
+     "line_number_explicit": true
+    },
+    "_lookups_estimate": 0
+   }
+  },
+  "wrapper_exit": 0,
+  "wrapper_view_bytes": 9012,
+  "exact_recovery_sha256": true
+ },
+ {
+  "workload": "diff-review-b",
+  "native_bytes": 54381,
+  "delivered_bytes": {
+   "native": 54381,
+   "rtk": 5223,
+   "gateway_fa04762": 4781,
+   "gateway_improved": 5280
+  },
+  "local_reduce_seconds": {
+   "rtk_process": 0.016,
+   "gateway_fa04762": 0.006,
+   "gateway_improved": 0.0063
+  },
+  "decision_readiness": {
+   "rtk": {
+    "withdraw": {
+     "visible": true,
+     "line_number_explicit": false
+    },
+    "order": {
+     "visible": true,
+     "line_number_explicit": false
+    },
+    "tier": {
+     "visible": true,
+     "line_number_explicit": false
+    },
+    "rate": {
+     "visible": true,
+     "line_number_explicit": false
+    },
+    "slice": {
+     "visible": true,
+     "line_number_explicit": false
+    },
+    "_lookups_estimate": 5
+   },
+   "gateway_fa04762": {
+    "withdraw": {
+     "visible": true,
+     "line_number_explicit": false
+    },
+    "order": {
+     "visible": true,
+     "line_number_explicit": false
+    },
+    "tier": {
+     "visible": true,
+     "line_number_explicit": false
+    },
+    "rate": {
+     "visible": true,
+     "line_number_explicit": false
+    },
+    "slice": {
+     "visible": true,
+     "line_number_explicit": false
+    },
+    "_lookups_estimate": 5
+   },
+   "gateway_improved": {
+    "withdraw": {
+     "visible": true,
+     "line_number_explicit": true
+    },
+    "order": {
+     "visible": true,
+     "line_number_explicit": true
+    },
+    "tier": {
+     "visible": true,
+     "line_number_explicit": true
+    },
+    "rate": {
+     "visible": true,
+     "line_number_explicit": true
+    },
+    "slice": {
+     "visible": true,
+     "line_number_explicit": true
+    },
+    "_lookups_estimate": 0
+   }
+  },
+  "wrapper_exit": 0,
+  "wrapper_view_bytes": 5479,
+  "exact_recovery_sha256": true
+ }
+]

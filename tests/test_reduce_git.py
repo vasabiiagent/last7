@@ -1,5 +1,7 @@
 """Mission 14.1: format-aware git diff / git log and pytest -v folding. Synthetic data only."""
+import re
 import unittest
+from pathlib import Path
 
 from last7 import reduce
 
@@ -36,12 +38,12 @@ class Git(unittest.TestCase):
         v = reduce.reduce(t, REF, 0)
         self.assertIsNotNone(v)
         self.assertLess(len(v), len(t) / 2)
-        self.assertIn("+func Handle(ctx Context) error {", v)
+        self.assertRegex(v, r"\+\d+: func Handle\(ctx Context\) error \{")
         self.assertEqual(v.count("rename from old.png"), 2)
         self.assertEqual(v.count("Binary files"), 2)
         for f in range(8):
-            self.assertIn(f"-removed_{f}_marker", v)
-            self.assertIn(f"+added line 2 of file {f}", v)
+            self.assertRegex(v, rf"-\d+: removed_{f}_marker")
+            self.assertRegex(v, rf"\+\d+: added line 2 of file {f}\b")
         self.assertIn("diff --git a/big.go b/big.go", v)
         self.assertIn(REF, v)
 
@@ -54,7 +56,7 @@ class Git(unittest.TestCase):
         v = reduce.reduce(t, REF, 0)
         self.assertIsNotNone(v)
         for line in code:
-            self.assertIn(line, v)
+            self.assertRegex(v, r"\+\d+: " + re.escape(line[1:]))
         self.assertLessEqual(v.count('{"id"'), reduce.SHAPE_REPEATS)
         self.assertRegex(v, r"the file is lines \d+-\d+ of the full output")
 
@@ -65,7 +67,34 @@ class Git(unittest.TestCase):
         self.assertIsNotNone(v)
         for f in range(40):
             self.assertIn(f"diff --git a/src/m{f}.py b/src/m{f}.py", v)
-            self.assertIn(f"-removed_{f}_marker", v)
+            self.assertRegex(v, rf"-\d+: removed_{f}_marker")
+
+    def test_line_numbers_on_kept_lines_match_the_real_files(self):
+        """Independent check against git: every numbered line of the view sits at that number in the head (+, context) or base (-) file."""
+        import subprocess
+        import tempfile
+        from importlib import util
+        fx_path = Path(__file__).resolve().parent.parent / "benchmarks" / "challenges"
+        for name in ("diff-review", "diff-review-b"):
+            spec = util.spec_from_file_location("fx_" + name.replace("-", "_"), fx_path / name / "fixture.py")
+            fx = util.module_from_spec(spec)
+            spec.loader.exec_module(fx)
+            d = tempfile.mkdtemp()
+            fx.build(d)
+            diff = subprocess.run(["git", "diff", "review-base", "review-head"], cwd=d, capture_output=True, text=True).stdout
+            view = reduce.reduce(diff, REF, 0)
+            self.assertIsNotNone(view, name)
+            cur, checked = None, 0
+            for l in view.split("\n"):
+                if l.startswith("diff --git"):
+                    cur = l.split(" b/")[1]
+                m = re.match(r"([+ -])(\d+): (.*)$", l)
+                if cur and m:
+                    rev = "review-base" if m[1] == "-" else "review-head"
+                    lines = subprocess.run(["git", "show", f"{rev}:{cur}"], cwd=d, capture_output=True, text=True).stdout.split("\n")
+                    self.assertEqual(lines[int(m[2]) - 1], m[3], (name, cur, l))
+                    checked += 1
+            self.assertGreater(checked, 20)
 
     def test_hook_spill_recovers_the_original_exactly(self):
         import tempfile
