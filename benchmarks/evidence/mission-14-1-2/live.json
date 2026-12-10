@@ -1,0 +1,235 @@
+{
+ "note": "Mission 14.1.2 live: 2 of 4 authorized sessions run, then stopped on invalid evidence (R: host native persisted-output preempted the LAST7 PostToolUse reducer; protocol_mismatch). Provider-reported tokens/cost only; no quota inference. Sessions are single observations (n=1 per arm).",
+ "native_diff_bytes": 35623,
+ "offline_views_bytes": {
+  "rtk": 8519,
+  "last7": 5433
+ },
+ "sessions": {
+  "01-D1": {
+   "status": "complete",
+   "acceptance": {
+    "status": "passed",
+    "run": 7,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+   },
+   "gate": {
+    "harness_rejections": 2
+   },
+   "trace": {
+    "diff_result_bytes": [],
+    "last7_marker": false,
+    "rtk_marker": false,
+    "tool_calls": 6,
+    "bash_calls": 3,
+    "reads_after_diff": 1,
+    "reads_total": 1,
+    "harness_rejects": 2
+   },
+   "reduction": {
+    "tool_result_bytes": 9275,
+    "reduced_results": 0,
+    "native_spills": 0,
+    "recovery_reads": 0,
+    "hook_starts": {
+     "PreToolUse:PreToolUse:Bash": 6
+    }
+   },
+   "delivered": [
+    {
+     "tool": "Bash",
+     "cmd": "git diff review-base review-head; cat review.py",
+     "bytes": 112,
+     "error": true
+    },
+    {
+     "tool": "Bash",
+     "cmd": "git diff review-base review-head",
+     "bytes": 8596,
+     "error": false
+    },
+    {
+     "tool": "Read",
+     "cmd": "",
+     "bytes": 167,
+     "error": false
+    },
+    {
+     "tool": "Bash",
+     "cmd": "grep -c '\"DE\"' data/tax_rates.json",
+     "bytes": 112,
+     "error": true
+    },
+    {
+     "tool": "Grep",
+     "cmd": "",
+     "bytes": 62,
+     "error": false
+    },
+    {
+     "tool": "Write",
+     "cmd": "",
+     "bytes": 226,
+     "error": false
+    }
+   ],
+   "provider_setup_confirmed": true,
+   "guard_setup_confirmed": true,
+   "provider_checks": {
+    "stream_integrity": true,
+    "model": true,
+    "effort": true,
+    "session": true,
+    "workspace": true,
+    "version": true,
+    "permission_mode": true,
+    "tools": true,
+    "mcp": true,
+    "plugins": true
+   },
+   "metrics": {
+    "input_tokens": 12,
+    "output_tokens": 2262,
+    "cache_read_input_tokens": 78697,
+    "cache_creation_input_tokens": 11389,
+    "estimated_cost_usd": 0.0760697,
+    "tool_calls": 6,
+    "repeated_operations": 0,
+    "failed_operations": 2,
+    "guard_calls": 0,
+    "guard_seconds": 0,
+    "guard_advisories": 0,
+    "guard_context_bytes": 0,
+    "wall_seconds": 22.29364483396057
+   }
+  },
+  "01-R": {
+   "status": "protocol_mismatch",
+   "acceptance": {
+    "status": "passed",
+    "run": 7,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+   },
+   "gate": {
+    "harness_rejections": 2
+   },
+   "trace": {
+    "diff_result_bytes": [
+     2301,
+     518,
+     7823
+    ],
+    "last7_marker": false,
+    "rtk_marker": false,
+    "tool_calls": 9,
+    "bash_calls": 3,
+    "reads_after_diff": 2,
+    "reads_total": 2,
+    "harness_rejects": 2
+   },
+   "reduction": {
+    "tool_result_bytes": 11842,
+    "reduced_results": 0,
+    "native_spills": 1,
+    "recovery_reads": 4,
+    "hook_starts": {
+     "SessionStart:SessionStart:startup": 1,
+     "PreToolUse:PreToolUse:Bash": 3,
+     "PostToolUse:PostToolUse:Bash": 1,
+     "PostToolUse:PostToolUse:Read": 2,
+     "PostToolUse:PostToolUse:Grep": 3,
+     "PostToolUse:PostToolUse:Write": 1
+    }
+   },
+   "delivered": [
+    {
+     "tool": "Bash",
+     "cmd": "git diff review-base review-head; cat review.py",
+     "bytes": 112,
+     "error": true
+    },
+    {
+     "tool": "Bash",
+     "cmd": "git diff review-base review-head",
+     "bytes": 2301,
+     "error": false
+    },
+    {
+     "tool": "Read",
+     "cmd": "",
+     "bytes": 167,
+     "error": false
+    },
+    {
+     "tool": "Bash",
+     "cmd": "git diff --stat review-base review-head",
+     "bytes": 112,
+     "error": true
+    },
+    {
+     "tool": "Grep",
+     "cmd": "",
+     "bytes": 518,
+     "error": false
+    },
+    {
+     "tool": "Read",
+     "cmd": "",
+     "bytes": 7823,
+     "error": false
+    },
+    {
+     "tool": "Grep",
+     "cmd": "",
+     "bytes": 246,
+     "error": false
+    },
+    {
+     "tool": "Grep",
+     "cmd": "",
+     "bytes": 338,
+     "error": false
+    },
+    {
+     "tool": "Write",
+     "cmd": "",
+     "bytes": 225,
+     "error": false
+    }
+   ],
+   "provider_setup_confirmed": false,
+   "guard_setup_confirmed": true,
+   "provider_checks": {
+    "stream_integrity": true,
+    "model": true,
+    "effort": true,
+    "session": true,
+    "workspace": false,
+    "version": true,
+    "permission_mode": true,
+    "tools": true,
+    "mcp": true,
+    "plugins": true
+   },
+   "metrics": {
+    "input_tokens": 18,
+    "output_tokens": 2954,
+    "cache_read_input_tokens": 124557,
+    "cache_creation_input_tokens": 12920,
+    "estimated_cost_usd": 0.0937117,
+    "tool_calls": 9,
+    "repeated_operations": 0,
+    "failed_operations": 2,
+    "guard_calls": 8,
+    "guard_seconds": 0.26104704185854644,
+    "guard_advisories": 0,
+    "guard_context_bytes": 0,
+    "wall_seconds": 31.00005091703497
+   }
+  }
+ }
+}
