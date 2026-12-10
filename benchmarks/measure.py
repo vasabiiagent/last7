@@ -82,7 +82,7 @@ def init_meta(init):
             "claude_code_version": init.get("claude_code_version")}
 
 
-def provider_metrics(raw, plan, project, expected_tools=TOOLS):
+def provider_metrics(raw, plan, project, expected_tools=TOOLS, expect_mcp=None):
     model, effort, version = (plan[key] for key in ("model", "effort", "claude_code_version"))
     events, malformed = records(raw)
     terminals = [event for event in events if event.get("type") == "result"]
@@ -123,7 +123,9 @@ def provider_metrics(raw, plan, project, expected_tools=TOOLS):
         "permission_mode": init.get("permissionMode") == "acceptEdits",
         "tools": isinstance(tools, list) and all(isinstance(tool, str) for tool in tools)
         and len(tools) == len(expected_tools) and set(tools) == set(expected_tools),
-        "mcp": init.get("mcp_servers") == [] and not init.get("mcp_server_errors"),
+        "mcp": (init.get("mcp_servers") == [] if expect_mcp is None else
+                [(x.get("name"), x.get("status")) for x in init.get("mcp_servers") or [] if isinstance(x, dict)] == [(expect_mcp, "connected")])
+        and not init.get("mcp_server_errors"),
         "plugins": inventory is not None,
     }
 

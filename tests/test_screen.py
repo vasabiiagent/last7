@@ -9,8 +9,7 @@ from benchmarks import screen
 class Screen(unittest.TestCase):
     def test_design_balance(self):
         b = screen.balance()
-        self.assertTrue(b["each_arm_in_4_distinct_positions"] and b["each_row_all_arms_once"])
-        self.assertEqual(b["repeated_predecessor_pairs"], 1)
+        self.assertTrue(all(b.values()))
 
     def test_budget_cap_counts_failed_attempts_and_reserves_worst_case(self):
         root = Path(tempfile.mkdtemp())

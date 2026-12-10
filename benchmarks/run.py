@@ -16,7 +16,7 @@ import tempfile
 import time
 from datetime import datetime, timezone
 
-from . import grading, measure, quota, report
+from . import grading, measure, quota, report, rivals
 
 HERE = Path(__file__).resolve().parent
 CHALLENGES = {
@@ -122,7 +122,7 @@ def settings(arm, log, *, optimize=False):
 
 def trial_settings(plan, arm, log, project):
     """Arm settings; Mission 11.1 plans add the identical OS sandbox + file-tool deny rules to every arm."""
-    if arm in ("D1", "D2"):
+    if arm == "D1" or (arm == "D2" and not plan.get("rival_root")):
         raise ValueError(f"arm {arm}: competitor adapter not prepared or approved")
     cfg = settings(arm, log, optimize=plan.get("optimize", False) and arm in HOOK_ARMS)
     if arm == "V":  # published tree: same wrapper and flags, executed from the extracted v0.8.0 checkout
@@ -145,11 +145,14 @@ def trial_settings(plan, arm, log, project):
         fs["denyRead"] = [*fs["denyRead"], *(str(Path(project) / ".last7" / "runtime" / n) for n in ("events", "state", "salt"))]
         cfg["sandbox"] = iso["sandbox"]
         cfg["permissions"]["deny"] = sorted({*cfg["permissions"]["deny"], *iso["permissions"]["deny"]})
+    if arm == "D2":
+        from . import rivals
+        rivals.settings(cfg, plan, project)
     return cfg
 
 
 def prepare(challenges, pairs, first, model, effort, version, turns, budget, timeout,
-            *, synthetic=False, second="B", tools=measure.TOOLS, optimize=None, sandbox=False, orders=None, v080_root=None, bash_allow=BASH_ALLOW):
+            *, synthetic=False, second="B", tools=measure.TOOLS, optimize=None, sandbox=False, orders=None, v080_root=None, bash_allow=BASH_ALLOW, rival_root=None):
     """`orders` ({challenge: [arm tuple per group]}) replaces the two-arm pair schedule (Mission 11.3 multi-arm plans)."""
     if orders is None and not (2 <= pairs <= 100 and pairs % 2 == 0):
         raise ValueError("use an even number of pairs per challenge for balanced order")
@@ -161,6 +164,7 @@ def prepare(challenges, pairs, first, model, effort, version, turns, budget, tim
         "sandbox": bool(sandbox),
         "bash_allow": bash_allow,
         "v080_root": str(v080_root) if v080_root else None,
+        "rival_root": str(rival_root) if rival_root else None,
         "mode": "synthetic" if synthetic else "live",
         "model": model,
         "effort": effort,
@@ -275,12 +279,15 @@ def preflight(plan, cwd, env):
     return executable
 
 
-def claude_command(executable, plan, config, tools=None):
+def claude_command(executable, plan, config, tools=None, mcp=None):
     tools = tuple(tools or plan.get("tools", measure.TOOLS))
-    allowed = [plan.get("bash_allow", BASH_ALLOW) if tool == "Bash" else tool for tool in tools]  # Bash is limited to the unit-test runner
+    allowed = [plan.get("bash_allow", BASH_ALLOW) if tool == "Bash" else tool for tool in tools]
+    if mcp:  # Mission 12.4: the one competitor MCP server of this session, its tools allowed by exact name
+        from . import rivals
+        allowed += list(rivals.CM_TOOLS)  # Bash is limited to the unit-test runner
     return [
         executable, "--print", "--restricted", "--no-session-persistence", "--no-chrome",
-        "--disable-slash-commands", "--strict-mcp-config", "--mcp-config", '{"mcpServers":{}}',
+        "--disable-slash-commands", "--strict-mcp-config", "--mcp-config", mcp or '{"mcpServers":{}}',
         "--settings", str(config), "--tools", ",".join(tools),
         "--allowedTools", ",".join(allowed), "--permission-mode", "acceptEdits",
         "--permission-prompts", "none", "--model", plan["model"], "--effort", plan["effort"],
@@ -388,13 +395,17 @@ def run_trial(root, identifier, *, synthetic_stream=None):
         except (ValueError, OSError, subprocess.TimeoutExpired):
             write_json(result_path, {"status": "preflight_failed", "started_utc": started})
             raise
-        command = claude_command(executable, plan, config)
+        rival = arm == "D2"
+        mcp = rivals.mcp_config(plan, project) if rival else None
+        command = claude_command(executable, plan, config, mcp=mcp)
         raw, exit_code, status, elapsed = collect(
             command, project, env, plan["timeout_seconds"],
             input_bytes=claude_input(prompt.read_text(encoding="utf-8")),
         )
 
-    metrics, provider_checks, inventory, session_ok = measure.provider_metrics(raw, plan, project, tuple(plan.get("tools", measure.TOOLS)))
+    rival = arm == "D2"
+    expected = (*plan.get("tools", measure.TOOLS), *(rivals.CM_TOOLS if rival else ()))
+    metrics, provider_checks, inventory, session_ok = measure.provider_metrics(raw, plan, project, tuple(expected), expect_mcp=rivals.SERVER if rival else None)
     setup_ok = all(provider_checks.values())
     guard, guard_ok = measure.guard_metrics(log, "B" if arm in HOOK_ARMS else "A")
     if arm in ("A", "N") and any(event.get("type") == "system" and
@@ -412,6 +423,7 @@ def run_trial(root, identifier, *, synthetic_stream=None):
         "init_meta": measure.init_meta(init),
         "quota": quota.observe(measure.records(raw)[0]),
         "reduction": measure.reduction_evidence(measure.records(raw)[0]),
+        "rival": rivals.evidence(measure.records(raw)[0]) if arm == "D2" else None,
         "integrity": measure.reduction_integrity(measure.records(raw)[0], log, project) if arm == "R" else None,
         "status": status, "started_utc": started, "exit_code": exit_code,
         "provider_setup_confirmed": setup_ok, "guard_setup_confirmed": guard_ok,
