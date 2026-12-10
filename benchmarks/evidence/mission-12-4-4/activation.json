@@ -1,0 +1,262 @@
+{
+ "mission": "12.4.4",
+ "kind": "controlled mechanism checks (not economic proof)",
+ "sessions": [
+  {
+   "arm": "A",
+   "status": "complete",
+   "provider_checks_all_true": true,
+   "answer": {
+    "correct": true,
+    "expected": 11,
+    "given": 11,
+    "missing": 0,
+    "extra": 0
+   },
+   "harness_rejections": 0,
+   "delivered": [
+    {
+     "tool": "Bash",
+     "cmd": "python3 replay.py",
+     "bytes": 27819,
+     "error": false
+    }
+   ],
+   "reduction_counters": {
+    "tool_result_bytes": 27819,
+    "reduced_results": 0,
+    "native_spills": 0,
+    "recovery_reads": 0
+   },
+   "rival": null,
+   "tokens": {
+    "input_tokens": 4,
+    "output_tokens": 295,
+    "cache_read_input_tokens": 17158,
+    "cache_creation_input_tokens": 19097
+   },
+   "cost_usd": 0.0811,
+   "tool_calls": 1,
+   "wall_s": 5.9,
+   "integrity": null
+  },
+  {
+   "arm": "N",
+   "status": "complete",
+   "provider_checks_all_true": true,
+   "answer": {
+    "correct": true,
+    "expected": 11,
+    "given": 11,
+    "missing": 0,
+    "extra": 0
+   },
+   "harness_rejections": 1,
+   "delivered": [
+    {
+     "tool": "Bash",
+     "cmd": "python3 replay.py",
+     "bytes": 2218,
+     "error": false
+    },
+    {
+     "tool": "Bash",
+     "cmd": "grep '^DIFF' /Users/fxteam/.claude/projects/-private-var-fol",
+     "bytes": 97,
+     "error": true
+    },
+    {
+     "tool": "Grep",
+     "cmd": "",
+     "bytes": 1644,
+     "error": false
+    }
+   ],
+   "reduction_counters": {
+    "tool_result_bytes": 3959,
+    "reduced_results": 0,
+    "native_spills": 1,
+    "recovery_reads": 2
+   },
+   "rival": null,
+   "tokens": {
+    "input_tokens": 8,
+    "output_tokens": 669,
+    "cache_read_input_tokens": 42147,
+    "cache_creation_input_tokens": 6811
+   },
+   "cost_usd": 0.0382,
+   "tool_calls": 3,
+   "wall_s": 10.3,
+   "integrity": null
+  },
+  {
+   "arm": "R",
+   "status": "complete",
+   "provider_checks_all_true": true,
+   "answer": {
+    "correct": true,
+    "expected": 11,
+    "given": 11,
+    "missing": 0,
+    "extra": 0
+   },
+   "harness_rejections": 1,
+   "delivered": [
+    {
+     "tool": "Bash",
+     "cmd": "python3 replay.py",
+     "bytes": 1785,
+     "error": false
+    },
+    {
+     "tool": "Bash",
+     "cmd": "grep '^DIFF' .last7/runtime/spill/eae93e18788568ce2f16178a.t",
+     "bytes": 97,
+     "error": true
+    },
+    {
+     "tool": "Grep",
+     "cmd": "",
+     "bytes": 1644,
+     "error": false
+    }
+   ],
+   "reduction_counters": {
+    "tool_result_bytes": 3526,
+    "reduced_results": 1,
+    "native_spills": 0,
+    "recovery_reads": 2
+   },
+   "rival": null,
+   "tokens": {
+    "input_tokens": 8,
+    "output_tokens": 564,
+    "cache_read_input_tokens": 41803,
+    "cache_creation_input_tokens": 6541
+   },
+   "cost_usd": 0.036,
+   "tool_calls": 3,
+   "wall_s": 11.9,
+   "integrity": {
+    "hook_outputs_seen": 1,
+    "hook_reductions": 1,
+    "stream_reduced_results": 1,
+    "results": [
+     {
+      "orig_sha256": "eae93e18788568ce",
+      "orig_bytes": 27819,
+      "orig_lines": 190,
+      "spill_exists": true,
+      "spill_sha256": "eae93e18788568ce",
+      "spill_bytes": 27819,
+      "spill_lines": 190,
+      "recovered_identical": true,
+      "model_facing_contains_expected_view": true,
+      "view_sha256": "4a56ed20ffd41257",
+      "view_bytes": 1785,
+      "stream_result_bytes": 1785,
+      "warn_original": 0,
+      "warn_model_facing": 0,
+      "summary_model_facing": true
+     }
+    ],
+    "unmatched_stream_results": 0
+   }
+  },
+  {
+   "arm": "D2",
+   "status": "provider_failure",
+   "provider_checks_all_true": true,
+   "answer": {
+    "correct": false,
+    "expected": 11,
+    "given": 0,
+    "missing": 11,
+    "extra": 0
+   },
+   "harness_rejections": 1,
+   "delivered": [
+    {
+     "tool": "Bash",
+     "cmd": "python3 replay.py | grep '^DIFF' | grep 'expect=eu-audit'",
+     "bytes": 97,
+     "error": true
+    },
+    {
+     "tool": "Bash",
+     "cmd": "python3 replay.py",
+     "bytes": 512,
+     "error": false
+    },
+    {
+     "tool": "mcp__plugin_context-mode_context-mode__ctx_search",
+     "cmd": "",
+     "bytes": 1148,
+     "error": false
+    },
+    {
+     "tool": "mcp__plugin_context-mode_context-mode__ctx_search",
+     "cmd": "",
+     "bytes": 1154,
+     "error": false
+    },
+    {
+     "tool": "mcp__plugin_context-mode_context-mode__ctx_search",
+     "cmd": "",
+     "bytes": 638,
+     "error": false
+    },
+    {
+     "tool": "mcp__plugin_context-mode_context-mode__ctx_search",
+     "cmd": "",
+     "bytes": 2294,
+     "error": false
+    }
+   ],
+   "reduction_counters": {
+    "tool_result_bytes": 6042,
+    "reduced_results": 0,
+    "native_spills": 0,
+    "recovery_reads": 0
+   },
+   "rival": {
+    "cut_results": 0,
+    "competitor_tool_calls": 4
+   },
+   "tokens": {
+    "input_tokens": 12,
+    "output_tokens": 820,
+    "cache_read_input_tokens": 86587,
+    "cache_creation_input_tokens": 8055
+   },
+   "cost_usd": 0.0491,
+   "tool_calls": 6,
+   "wall_s": 13.4,
+   "integrity": null
+  }
+ ],
+ "spent_usd": 0.2043,
+ "cap_usd": 0.6,
+ "task": "python3 replay.py once; reply with the tenant ids of DIFF lines with expect=eu-audit (11 ids, ground truth computed independently from the frozen starter)",
+ "original_output_bytes": 27819,
+ "offline_gate_validation": "tests/test_gate.py: exact command allowed; pipes, redirects, ;, &&, ||, &, subshells, backticks, input redirection, trailing/leading space, extra args, other commands and empty command all rejected; gate is first PreToolUse hook in every arm, identical text; A/N carry only the gate",
+ "classification": {
+  "A": "control: full output delivered (27,819 B of 27,819), correct (11/11)",
+  "N": "ENGAGED: native spill 1; delivered 2,218 B (92% less); correct 11/11 after 2 recovery reads",
+  "R": "ENGAGED: reduced 1; delivered 1,785 B (93.6% less); spill SHA-256, bytes and lines equal the original; correct 11/11 after 2 recovery reads",
+  "D2": "ENGAGED, TASK NOT COMPLETED: the hook delivered 512 B (98.2% less) and indexed 27,819 B / 191 chunks in its state db; the model made 4 ctx_search calls (5,234 B returned) and ran out of its 6 turns with no final answer (provider_failure, answer 0/11)"
+ },
+ "notes": [
+  "in N and R the model first tried a Bash grep of the saved output: the harness gate rejected it (1 rejection each) and it recovered with the Grep tool; the same restriction applied to every arm",
+  "D2's cut_results counter is a text heuristic and reads 0 although the state db proves the indexing; use the state db and delivered bytes",
+  "D2 also first tried a piped command, rejected by the gate"
+ ],
+ "limitations": [
+  "one session per arm, one task, controlled mechanism test: no economic or ranking claim",
+  "D2's failure is bounded by the 6-turn limit of this probe; with 12 turns it might have answered",
+  "the Bash gate does not restrict Read/Grep, which recovery paths used",
+  "RTK not run in this gate (12.4.3: active, no size reduction)",
+  "quota unmeasured"
+ ]
+}
