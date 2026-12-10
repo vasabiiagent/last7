@@ -64,8 +64,13 @@ def sandbox_simulation(project, plan, cfg, wrapped):
     """LOCAL SIMULATION (macOS sandbox-exec approximating the host sandbox: same read denies, writes only to the project/tmp, runtime read-only).
     It is not evidence that the host accepts, permits or sandboxes the wrapper."""
     import hashlib
+    project = Path(project).resolve()   # seatbelt matches real paths only (/var -> /private/var)
+    __import__("shutil").rmtree(project / ".last7" / "runtime" / "spill", ignore_errors=True)   # an earlier unsandboxed run must not pre-create the spill
     sb = cfg["sandbox"]["filesystem"]
     q = lambda paths: " ".join(f'(subpath "{p}")' for p in paths)  # noqa: E731
+    # the host merges Edit(...) deny rules into the sandbox's denyWrite (documented in the host's own settings schema); mirror that here
+    edit = [d[5:-1].removesuffix("/**") for d in cfg["permissions"]["deny"] if d.startswith("Edit(")]
+    sb = {**sb, "denyWrite": [*sb["denyWrite"], *(e if e.startswith("/") else f"{project}/{e}" for e in edit)]}
     prof = (f'(version 1)(allow default)(deny network*)(deny file-read* {q(sb["denyRead"])})(deny file-write*)'
             f'(allow file-write* (subpath "{project}") (subpath "/private/tmp") (subpath "/private/var/folders") (subpath "/dev"))'
             f'(deny file-write* {q([*sb["denyWrite"], plan["gateway_runtime"]])})\n')
@@ -118,8 +123,10 @@ def preflight(rival_root, out=None):
                                                          and fd["filesystem"]["allowWrite"] == fr["filesystem"]["allowWrite"] + [state])
     rival_paths = {f"{t}({x}/**)" for t in ("Read", "Edit") for x in (str((Path(rival_root) / "rtk").resolve()), str(Path(state).resolve()))} | {"Read(.last7)"}
     dr, dd = set(n(cfg["G"]["permissions"]["deny"], "G")), set(n(cfg["D1"]["permissions"]["deny"], "D1"))
-    ck["permissions_identical_except_rival_paths_and_last7_runtime_denies"] = (dd - dr == {x.replace("/private/var", "/var") for x in rival_paths} | {x for x in rival_paths if "/private/var" not in x} or dd - dr == rival_paths) \
-        and all(x.startswith("Read(.last7/runtime/") or x == f"Edit({plan['gateway_runtime']}/**)" for x in dr - dd)
+    rv = {x.replace("/private/var", "/var") for x in rival_paths}
+    d1_only = {"Edit(.last7)", "Edit(P/.last7/**)"}   # D1 has no spill to protect: all of .last7 is denied; G denies only its internal runtime parts
+    ck["permissions_identical_except_rival_paths_and_last7_runtime_denies"] = (dd - dr <= rival_paths | rv | d1_only and rival_paths <= dd - dr | rival_paths
+                                                                               and all(x.startswith(("Read(.last7/runtime/", "Edit(P/.last7/runtime/")) or x == f"Edit({plan['gateway_runtime']}/**)" for x in dr - dd))
     ck["rtk_hook_is_pinned_script"] = hashlib.sha256((Path(rival_root) / "rtk" / "rtk-rewrite.sh").read_bytes()).hexdigest() == rivals.RTK_HOOK_SHA256
     ck["rtk_pinned_allow"] = plan["rtk_allow"] == [f"Bash(rtk {CMD})"] and f"Bash(rtk {CMD})" in ",".join(run.claude_command("x", {**plan, "_arm": "D1"}, "c"))
     ck["G_reduce_and_gateway_hooks"] = "--reduce --gateway" in j(cfg["G"]["hooks"]).replace('", "', " ") or ("--reduce" in j(cfg["G"]["hooks"]) and "--gateway" in j(cfg["G"]["hooks"]))

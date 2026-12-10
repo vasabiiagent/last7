@@ -167,6 +167,9 @@ def trial_settings(plan, arm, log, project):
                 iso["permissions"]["deny"] = [*iso["permissions"]["deny"], f"Edit({plan['gateway_runtime']}/**)"]
         cfg["sandbox"] = iso["sandbox"]
         cfg["permissions"]["deny"] = sorted({*cfg["permissions"]["deny"], *iso["permissions"]["deny"]})
+        if arm == "G":   # the host merges Edit(...) deny rules into the sandbox's denyWrite: denying all of .last7 would block the wrapper's spill write
+            keep = [d for d in cfg["permissions"]["deny"] if d not in ("Edit(.last7)", f"Edit({project}/.last7/**)")]
+            cfg["permissions"]["deny"] = sorted({*keep, *(f"Edit({project}/.last7/runtime/{n})" for n in ("events/**", "state/**", "salt", "gateway.json"))})
     if arm in ("D1", "D2"):
         from . import rivals
         (rivals.rtk_settings if arm == "D1" else rivals.settings)(cfg, plan, project)

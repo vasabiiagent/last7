@@ -1,0 +1,86 @@
+{
+ "schedule": true,
+ "gate_first_in_both_arms": true,
+ "gate_exact_command": true,
+ "sandbox_identical_except_rival_state_write": true,
+ "permissions_identical_except_rival_paths_and_last7_runtime_denies": true,
+ "rtk_hook_is_pinned_script": true,
+ "rtk_pinned_allow": true,
+ "G_reduce_and_gateway_hooks": true,
+ "D1_no_last7_hooks": true,
+ "same_model_effort_limits": true,
+ "workspaces_identical_head": true,
+ "rtk_state_outside_workspace": true,
+ "gateway_stands_down_without_visible_authorization": true,
+ "gateway_rewrite_through_real_hook_chain": true,
+ "rewritten_command_equals_the_pinned_allow_rule": true,
+ "last7_engaged": true,
+ "rtk_engaged": true,
+ "gateway_processes_the_35k_output_before_host_persistence": true,
+ "last7_exact_recovery_via_real_wrapper": true,
+ "last7_spill_inside_project_runtime_spill": true,
+ "SIM_wrapper_imports_and_launches_from_runtime": true,
+ "SIM_original_executed_exactly_once": true,
+ "SIM_gateway_marker_and_reduced_below_host_limit": false,
+ "SIM_spill_inside_sandbox_exact": false,
+ "SIM_runtime_read_only_to_the_candidate": true,
+ "SIM_unrecognized_command_refused_nothing_ran": true,
+ "SIM_repo_source_unreadable_so_runtime_is_what_is_used": true,
+ "SIM_stderr_of_wrapper": "",
+ "defect_lines_visible_in_view": {
+  "native": [
+   "bulk",
+   "reserve",
+   "round",
+   "expiry",
+   "band",
+   "mutable"
+  ],
+  "rtk": [
+   "bulk",
+   "reserve",
+   "round",
+   "expiry",
+   "band",
+   "mutable"
+  ],
+  "last7": [
+   "bulk",
+   "reserve",
+   "round",
+   "expiry",
+   "band",
+   "mutable"
+  ]
+ },
+ "delivered_bytes": {
+  "native": 35623,
+  "rtk": 8519,
+  "last7": 8227
+ },
+ "grader": {
+  "starter": {
+   "status": "failed",
+   "run": 7,
+   "failed": 6,
+   "errors": 0,
+   "skipped": 0
+  },
+  "reference": {
+   "status": "passed",
+   "run": 7,
+   "failed": 0,
+   "errors": 0,
+   "skipped": 0
+  }
+ },
+ "grader_ok": true,
+ "runtime_identity": {
+  "dest": "/private/tmp/l7-runtime/a2",
+  "version": "0.8.1",
+  "source_commit": "1855ed2d3ca6e2f52ae0b2cb9a28760e7b3458aa",
+  "files": 35,
+  "manifest_sha256": "34e3541fdef68646cc8da337e138acbb6e3ac6c5103d43c8100c796198ae2b3f"
+ },
+ "ALL_BOOLEAN_GATES_PASS": false
+}
