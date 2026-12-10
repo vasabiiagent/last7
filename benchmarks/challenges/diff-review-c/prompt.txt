@@ -1,0 +1,3 @@
+A pull request is ready for review: `git diff review-base review-head` shows the whole change (the working tree is the head version). Review it for correctness defects that would misbehave at runtime, and record each one in review.py as an entry of FINDINGS: {"file": "ledger/x.py", "line": <line number in the head version of the file>, "issue": "<what is wrong>"}. List only real defects, not style. Edit review.py only; the repository is read-only for you. Standard library only.
+
+Domain contract (authoritative, applies to the whole change): in fixtures/rates.json, `rates[X]` is the number of units of currency X that equal 1 unit of the base currency (USD). Converting an amount from currency S to currency D therefore yields amount / rates[S] * rates[D].

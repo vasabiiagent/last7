@@ -46,6 +46,8 @@ CHALLENGES = {
     "diff-review": ("review.py", 7),
     # Mission 14.1.3: second independent RTK-supported review workload (prepared offline for replication; not yet run live)
     "diff-review-b": ("review.py", 6),
+    # Mission 14.1.5.1: diff-review-b with an explicit domain contract for the conversion rates (same fixture and grader, frozen byte-identical)
+    "diff-review-c": ("review.py", 6),
 }
 
 

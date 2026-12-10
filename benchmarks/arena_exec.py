@@ -32,6 +32,9 @@ TRUTH = {  # workload -> {defect: (file, head line, source text)}  (independent 
 }
 
 
+TRUTH["diff-review-c"] = TRUTH["diff-review-b"]   # identical fixture and grader
+
+
 def previous_reducer(tmp):
     pkg = tmp / "last7p"
     pkg.mkdir()

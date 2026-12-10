@@ -183,7 +183,7 @@ def preflight(rival_root, out=None):
     fx = run.fixture_module(TASK)
     # grader end-to-end on a fresh workspace: starter fails 0/6, reference review passes
     g = {}
-    for label, findings in (("starter", []), ("reference", SOLUTION_B if TASK.endswith("-b") else SOLUTION_A)):
+    for label, findings in (("starter", []), ("reference", SOLUTION_A if TASK == "diff-review" else SOLUTION_B)):
         d = Path(tempfile.mkdtemp(prefix="l7-dr-"))
         fx.build(d)
         (d / "review.py").write_text("FINDINGS = %r\n" % (findings,))
