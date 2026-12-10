@@ -23,7 +23,7 @@ ORDERS = [("D1", "G"), ("G", "D1")]
 IMAGE = "python@sha256:f78d4aeebc7903c6a445e7480e2d765dc0f67e6d235564e66f1f556172e60612"
 
 
-RUNTIME = os.environ.get("LAST7_GATEWAY_RUNTIME_DIR", "/private/tmp/l7-runtime/a3")
+RUNTIME = os.environ.get("LAST7_GATEWAY_RUNTIME_DIR", "/private/tmp/l7-runtime/a4")
 
 
 def prepare(rival_root, orders=None):
