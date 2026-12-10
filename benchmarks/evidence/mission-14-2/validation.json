@@ -5,15 +5,16 @@
    1.0,
    2.0,
    4.0,
-   9.0
+   9.0,
+   10.0
   ],
-  "readings": 19
+  "readings": 20
  },
  "backtest_5h": {
-  "forecasts": 136,
+  "forecasts": 153,
   "unmeasurable": 1,
   "quantization_only_covered": 20,
-  "envelope_covered": 93,
+  "envelope_covered": 107,
   "missed_envelope": [
    {
     "from": 2,
@@ -76,37 +77,37 @@
     "actual": 40.0
    }
   ],
-  "quantization_only_coverage": 0.147,
-  "envelope_coverage": 0.684,
-  "envelope_median_width_pts": 7.7
+  "quantization_only_coverage": 0.131,
+  "envelope_coverage": 0.699,
+  "envelope_median_width_pts": 8.0
  },
  "held_out_calibration_5h": {
-  "split_index": 9,
+  "split_index": 10,
   "train": {
    "1.0": {
-    "forecasts": 21,
-    "coverage": 0.381,
-    "median_width_pts": 3.7
+    "forecasts": 28,
+    "coverage": 0.429,
+    "median_width_pts": 4.7
    },
    "1.25": {
-    "forecasts": 21,
-    "coverage": 0.476,
-    "median_width_pts": 4.1
+    "forecasts": 28,
+    "coverage": 0.5,
+    "median_width_pts": 5.3
    },
    "1.5": {
-    "forecasts": 21,
-    "coverage": 0.571,
-    "median_width_pts": 4.6
+    "forecasts": 28,
+    "coverage": 0.607,
+    "median_width_pts": 6.0
    },
    "2.0": {
-    "forecasts": 21,
-    "coverage": 0.905,
-    "median_width_pts": 5.4
+    "forecasts": 28,
+    "coverage": 0.893,
+    "median_width_pts": 7.3
    },
    "3.0": {
-    "forecasts": 21,
+    "forecasts": 28,
     "coverage": 1.0,
-    "median_width_pts": 7.1
+    "median_width_pts": 10.0
    }
   },
   "chosen_k_on_train": 2.0,
@@ -114,27 +115,27 @@
    "1.0": {
     "forecasts": 45,
     "coverage": 1.0,
-    "median_width_pts": 4.7
+    "median_width_pts": 5.1
    },
    "1.25": {
     "forecasts": 45,
     "coverage": 1.0,
-    "median_width_pts": 5.4
+    "median_width_pts": 5.9
    },
    "1.5": {
     "forecasts": 45,
     "coverage": 1.0,
-    "median_width_pts": 6.1
+    "median_width_pts": 6.7
    },
    "2.0": {
     "forecasts": 45,
     "coverage": 1.0,
-    "median_width_pts": 7.5
+    "median_width_pts": 8.2
    },
    "3.0": {
     "forecasts": 45,
     "coverage": 1.0,
-    "median_width_pts": 10.2
+    "median_width_pts": 11.4
    }
   },
   "note": "one window, 19 readings: the held-out half has few forecasts that are strongly dependent on each other; treat as indicative only"
@@ -146,28 +147,28 @@
   "scale": "statusline used_percentage is whole percent 0-100 (4 stored readings); stream utilization looks like the same quantity as a fraction (weekly 94% before the weekly reset, 0.44 after it): consistent, not independently proven"
  },
  "observed_window": {
-  "hours": 2.26,
-  "sessions_after_first": 18,
-  "bench_cost_usd": 1.227,
-  "five_hour_delta_pts": 31.0,
-  "weekly_delta_pts": 4.0,
-  "five_hour_pts_per_session_upper_bound": 1.722,
-  "weekly_pts_per_session_upper_bound": 0.222,
-  "five_hour_pts_per_usd_upper_bound": 25.26,
-  "weekly_pts_per_usd_upper_bound": 3.26,
+  "hours": 2.54,
+  "sessions_after_first": 19,
+  "bench_cost_usd": 1.283,
+  "five_hour_delta_pts": 41.0,
+  "weekly_delta_pts": 5.0,
+  "five_hour_pts_per_session_upper_bound": 2.158,
+  "weekly_pts_per_session_upper_bound": 0.263,
+  "five_hour_pts_per_usd_upper_bound": 31.95,
+  "weekly_pts_per_usd_upper_bound": 3.9,
   "confound": "the account also served the operator's interactive session during these minutes: LAST7 cannot attribute the points to the benchmark sessions"
  },
  "experiment_sizing_5h": {
   "effect_30pct": {
-   "sessions_per_arm_per_block_at_upper_bound": 6,
+   "sessions_per_arm_per_block_at_upper_bound": 5,
    "blocks_for_two_independent_replicates": 2,
-   "total_sessions": 24
+   "total_sessions": 20
   },
   "effect_10pct": {
-   "sessions_per_arm_per_block_at_upper_bound": 18,
+   "sessions_per_arm_per_block_at_upper_bound": 14,
    "blocks_for_two_independent_replicates": 2,
-   "total_sessions": 72
+   "total_sessions": 56
   }
  },
- "verdict": "UNMEASURABLE at reasonable usage: with 1-point quantization, an unattributable account-wide signal and p <= 1.72 pts/session, a 10% effect needs >= 18 sessions per arm per block and the true p is lower (so more). A 30% effect needs >= 6. Neither is run."
+ "verdict": "UNMEASURABLE at reasonable usage: with 1-point quantization, an unattributable account-wide signal and p <= 2.16 pts/session, a 10% effect needs >= 14 sessions per arm per block and the true p is lower (so more). A 30% effect needs >= 5. Neither is run."
 }

@@ -1,0 +1,83 @@
+{
+ "task": "diff-review-c",
+ "order": [
+  "G"
+ ],
+ "trusted_native_sha256": "aafd19fde15d599238c11706a3600bc79c12dfe5f3fbe35798f6b1f699e23920",
+ "native_bytes": 54381,
+ "sessions": [
+  {
+   "id": "diff-review-c-01-G",
+   "arm": "G",
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "not_host_persisted": true,
+    "gateway_marker_with_trusted_sha": true,
+    "no_fail_open_diagnostic": true,
+    "spill_equals_trusted_sha": true,
+    "delivered_below_host_limit": true
+   },
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.055837599999999994,
+   "wall_seconds": 16.5,
+   "tokens": {
+    "input_tokens": 12,
+    "output_tokens": 1568,
+    "cache_read_input_tokens": 72896,
+    "cache_creation_input_tokens": 8211
+   },
+   "total_tokens": 82687,
+   "uncached_tokens": 9791,
+   "delivered_diff_bytes": [
+    5498
+   ],
+   "tool_calls": 6,
+   "bash_calls": 3,
+   "reads_after_diff": 1,
+   "harness_rejects": 2,
+   "errors": [
+    "PreToolUse:Bash hook error: HARNESS-REJECT: only the exact command `git diff review-base review-head` is allowed",
+    "PreToolUse:Bash hook error: HARNESS-REJECT: only the exact command `git diff review-base review-head` is allowed"
+   ],
+   "calls": [
+    [
+     "Bash",
+     "git diff review-base review-head; cat review.py"
+    ],
+    [
+     "Bash",
+     "git diff review-base review-head"
+    ],
+    [
+     "Read",
+     "review.py"
+    ],
+    [
+     "Bash",
+     "grep -rnE \"opened|short\\(|move_all\" --include=*.py . | head"
+    ],
+    [
+     "Grep",
+     "opened|short\\(|move_all"
+    ],
+    [
+     "Write",
+     "review.py"
+    ]
+   ],
+   "gateway_lines": [
+    "[LAST7 gateway: original 54381 bytes, sha256 aafd19fde15d599238c11706a3600bc79c12dfe5f3fbe35798f6b1f699e23920]"
+   ],
+   "hook_diag_codes": [
+    "not_recognized",
+    "rewritten",
+    "not_recognized"
+   ]
+  }
+ ],
+ "total_spend_usd": 0.0558,
+ "note": "Provider tokens and estimated API-equivalent cost only; no subscription-quota inference. n=2 per arm at most; controlled comparison only."
+}
