@@ -5,6 +5,7 @@ wrapper inside its own sandbox and permission system. The wrapper re-validates t
 forwards signals, keeps the exit status, spills the exact stdout to the owner-only spill store and prints a reduced view. Anything else is
 left unchanged: unsupported syntax, uncertain permissions, other rewriting hooks, kill switch, background or unsandboxed requests.
 """
+import hashlib
 import json
 import os
 import re
@@ -63,10 +64,29 @@ def parse(command):
     return None
 
 
-def launcher():
-    f = Path(__file__).resolve().parent.parent
-    pre = "" if "-packages" in str(f) else f"env PYTHONPATH={shlex.quote(str(f))} "
-    return f"{pre}{shlex.quote(sys.executable)} -m last7 guard exec --"
+def runtime(root):
+    """The dedicated read-only runtime named by .last7/runtime/gateway.json, verified against its manifest (every file hash, exact file set).
+    None when no runtime is configured (installed or development package); raises when one is configured but fails verification."""
+    try:
+        cfg = json.loads((store.runtime_dir(root) / "gateway.json").read_text())
+    except FileNotFoundError:
+        return None
+    path = Path(cfg["runtime"]).resolve()
+    manifest = json.loads((path / "MANIFEST.json").read_text())
+    pkg = path / "last7"
+    if {p.name for p in pkg.iterdir() if p.name != "__pycache__"} != set(manifest["files"]):
+        raise ValueError("runtime file set differs from its manifest")
+    for name, h in manifest["files"].items():
+        if hashlib.sha256((pkg / name).read_bytes()).hexdigest() != h:
+            raise ValueError("runtime file differs from its manifest")
+    return path
+
+
+def launcher(root=None):
+    rt = runtime(root) if root else None
+    f = rt or Path(__file__).resolve().parent.parent
+    pre = "" if not rt and "-packages" in str(f) else f"env PYTHONPATH={shlex.quote(str(f))} "
+    return f"{pre}{shlex.quote(sys.executable)} -B -m last7 guard exec --"
 
 
 def _bash_rules(data, key):
@@ -193,7 +213,7 @@ def _foreign_pre_hook(root):
 
 
 def disabled(root):
-    return bool(os.environ.get(KILL_ENV) or os.environ.get(ACTIVE_ENV) or store.runtime_dir(root, KILL_FILE).exists())
+    return bool(os.environ.get(KILL_ENV) or os.environ.get(ACTIVE_ENV) or (store.runtime_dir(root) / KILL_FILE).exists())
 
 
 def rewrite(payload, root):
@@ -206,7 +226,7 @@ def rewrite(payload, root):
             return None
         if not parse(ti["command"]) or _foreign_pre_hook(root) or reduce._foreign_rewriter_possible(root):
             return None
-        wrapped = f"{launcher()} {ti['command']}"
+        wrapped = f"{launcher(root)} {ti['command']}"
         rules = _collect(root)   # both the ORIGINAL and the REWRITTEN command must be visibly authorized and visibly not denied
         if rules is None or not _authorized(rules, ti["command"]) or not _authorized(rules, wrapped):
             return None
@@ -285,7 +305,7 @@ def run(tokens, out=None, err=None, cwd=None):
 def _view(root, raw, rc):
     """Reduced stdout bytes, or None to deliver the exact original."""
     try:
-        if store.runtime_dir(root, KILL_FILE).exists() or os.environ.get(KILL_ENV):
+        if (store.runtime_dir(root) / KILL_FILE).exists() or os.environ.get(KILL_ENV):
             return None
         text = raw.decode("utf-8", "surrogateescape")
         if len(text) < reduce.MIN_CHARS or sum(c < " " and c not in "\n\r\t\x1b" for c in text[:2000]) > 20 or reduce._structured(text):

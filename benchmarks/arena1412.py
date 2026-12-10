@@ -23,6 +23,9 @@ ORDERS = [("D1", "G"), ("G", "D1")]
 IMAGE = "python@sha256:f78d4aeebc7903c6a445e7480e2d765dc0f67e6d235564e66f1f556172e60612"
 
 
+RUNTIME = os.environ.get("LAST7_GATEWAY_RUNTIME_DIR", "/private/tmp/l7-runtime/a1")
+
+
 def prepare(rival_root, orders=None):
     os.environ.setdefault("LAST7_GRADER_IMAGE", IMAGE)
     root = run.prepare([TASK], 2, "A", competitive.LIMITS["model"], competitive.LIMITS["effort"], "2.1.311", LIMITS["max_turns"],
@@ -31,7 +34,15 @@ def prepare(rival_root, orders=None):
     plan = run.load_json(root / "plan.json")
     plan["rtk_allow"] = [f"Bash(rtk {CMD})"]
     from last7 import gateway
-    plan["gateway_allow"] = [f"Bash({gateway.launcher()} {CMD})"]   # the host must authorize the rewritten form itself; nothing is auto-approved
+    from . import gateway_runtime
+    plan["gateway_runtime"] = gateway_runtime.verify(RUNTIME)["dest"]   # identity: manifest == files == current source; read-only tree
+    for sd in plan["schedule"]:
+        if sd["arm"] == "G":
+            rt = root / sd["id"] / "project" / ".last7" / "runtime"
+            rt.mkdir(parents=True, mode=0o700)
+            (rt / "gateway.json").write_text(json.dumps({"runtime": plan["gateway_runtime"]}))
+            (rt / "gateway.json").chmod(0o600)
+            plan["gateway_allow"] = [f"Bash({gateway.launcher(root / sd['id'] / 'project')} {CMD})"]   # the host must authorize the rewritten form itself
     run.write_json(root / "plan.json", plan)
     return root
 
@@ -47,6 +58,38 @@ SOLUTION = [{"file": "shop/pricing.py", "line": 17, "issue": "qty > threshold ex
             {"file": "shop/auth.py", "line": 19, "issue": "token still valid at the exact expiry second"},
             {"file": "shop/shipping.py", "line": 9, "issue": "range(1 skips the first band"},
             {"file": "shop/export.py", "line": 12, "issue": "mutable default argument shared across calls"}]
+
+
+def sandbox_simulation(project, plan, cfg, wrapped):
+    """LOCAL SIMULATION (macOS sandbox-exec approximating the host sandbox: same read denies, writes only to the project/tmp, runtime read-only).
+    It is not evidence that the host accepts, permits or sandboxes the wrapper."""
+    import hashlib
+    sb = cfg["sandbox"]["filesystem"]
+    q = lambda paths: " ".join(f'(subpath "{p}")' for p in paths)  # noqa: E731
+    prof = (f'(version 1)(allow default)(deny network*)(deny file-read* {q(sb["denyRead"])})(deny file-write*)'
+            f'(allow file-write* (subpath "{project}") (subpath "/private/tmp") (subpath "/private/var/folders") (subpath "/dev"))'
+            f'(deny file-write* {q([*sb["denyWrite"], plan["gateway_runtime"]])})\n')
+    d = Path(tempfile.mkdtemp(prefix="l7-sim-"))
+    (d / "p.sb").write_text(prof)
+    shim, count = d / "bin", d / "count"
+    shim.mkdir()
+    (shim / "git").write_text(f'#!/bin/sh\necho x >> "{count}"\nexec /usr/bin/git "$@"\n')
+    (shim / "git").chmod(0o755)
+    env = {**os.environ, "PATH": f"{shim}:{os.environ['PATH']}", "HOME": str(d)}
+    run_ = lambda c: subprocess.run(["sandbox-exec", "-f", str(d / "p.sb"), "sh", "-c", c], cwd=project, capture_output=True, env=env)  # noqa: E731
+    native = subprocess.run(CMD.split(), cwd=project, capture_output=True).stdout
+    r = run_(wrapped)
+    spill = re.search(rb"\[LAST7 reduced[^\n]*Full output: (\S+?)\]\s*\Z", r.stdout)
+    calls = count.read_text().count("\n") if count.exists() else 0
+    bad = run_(wrapped.replace(f" -- {CMD}", " -- cat shop/auth.py"))
+    out = {"SIM_wrapper_imports_and_launches_from_runtime": r.returncode == 0 and b"No module named" not in r.stderr,
+           "SIM_original_executed_exactly_once": calls == 1, "SIM_gateway_marker_and_reduced_below_host_limit": bool(spill) and len(r.stdout) < 12000,
+           "SIM_spill_inside_sandbox_exact": bool(spill) and hashlib.sha256(Path(spill.group(1).decode()).read_bytes()).hexdigest() == hashlib.sha256(native).hexdigest(),
+           "SIM_runtime_read_only_to_the_candidate": run_(f"touch {plan['gateway_runtime']}/x").returncode != 0,
+           "SIM_unrecognized_command_refused_nothing_ran": bad.returncode == 2 and not bad.stdout and (count.read_text().count("\n") if count.exists() else 0) == calls,
+           "SIM_repo_source_unreadable_so_runtime_is_what_is_used": run_("cat /Users/fxteam/last7/last7/gateway.py").returncode != 0}
+    out["SIM_stderr_of_wrapper"] = r.stderr.decode()[:200]
+    return out
 
 
 def preflight(rival_root, out=None):
@@ -109,6 +152,7 @@ def preflight(rival_root, out=None):
     ck["gateway_processes_the_35k_output_before_host_persistence"] = len(native) > 30000 and ck["last7_engaged"] and len(upd) < 10000
     ck["last7_exact_recovery_via_real_wrapper"] = bool(spill) and Path(spill.group(1)).read_bytes().decode() == native
     ck["last7_spill_inside_project_runtime_spill"] = bool(spill) and f"{proj['G']}/.last7/runtime/spill/" in spill.group(1)
+    ck.update(sandbox_simulation(proj["G"], plan, cfg["G"], wrapped))
     truth = {"bulk": ("qty > BULK", "pricing"), "reserve": ("self._reserved[sku] = self._reserved.get(sku, 0) + qty", "inventory"), "round": ("total = round(subtotal + tax)", "orders"),
              "expiry": ("now > token", "auth"), "band": ("range(1, len", "shipping"), "mutable": ("seen=[]", "export")}
     view = {"native": native, "rtk": rtk, "last7_gateway": upd}
@@ -130,6 +174,7 @@ def preflight(rival_root, out=None):
         shutil.rmtree(d, ignore_errors=True)
     ck["grader"] = g
     ck["grader_ok"] = g["starter"].get("status") == "failed" and g["reference"].get("status") == "passed"
+    ck["runtime_identity"] = __import__("benchmarks.gateway_runtime", fromlist=["x"]).verify(RUNTIME)
     gates = [k for k, v in ck.items() if isinstance(v, bool)]
     ck["ALL_BOOLEAN_GATES_PASS"] = all(ck[k] for k in gates)
     if out:

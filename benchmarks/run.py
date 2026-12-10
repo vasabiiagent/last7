@@ -162,6 +162,9 @@ def trial_settings(plan, arm, log, project):
         if arm == "G":   # the sandboxed wrapper must write the exact original into .last7/runtime/spill: deny the other runtime parts, not all of .last7
             wd = iso["sandbox"]["filesystem"]["denyWrite"]
             iso["sandbox"]["filesystem"]["denyWrite"] = [x for x in wd if not x.endswith("/.last7")] + [f"{project}/.last7/runtime/{n}" for n in ("events", "state", "salt")]
+            if plan.get("gateway_runtime"):   # the dedicated runtime is read-only to the candidate (OS sandbox and file tools)
+                iso["sandbox"]["filesystem"]["denyWrite"] += [plan["gateway_runtime"]]
+                iso["permissions"]["deny"] = [*iso["permissions"]["deny"], f"Edit({plan['gateway_runtime']}/**)"]
         cfg["sandbox"] = iso["sandbox"]
         cfg["permissions"]["deny"] = sorted({*cfg["permissions"]["deny"], *iso["permissions"]["deny"]})
     if arm in ("D1", "D2"):

@@ -143,6 +143,23 @@ class Rewrite(Env):
         f.write_text(json.dumps({"permissions": {"deny": ["Read(.last7)"]}}))
         self.assertIsNotNone(gateway.rewrite(self.pl(), self.proj))                                    # unrelated rules do not block
 
+    def test_configured_runtime_is_verified_before_every_rewrite(self):
+        import shutil
+        rt = self.d / "rt"
+        shutil.copytree(ROOT / "last7", rt / "last7", ignore=shutil.ignore_patterns("__pycache__"))
+        import hashlib
+        (rt / "MANIFEST.json").write_text(json.dumps({"files": {f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in (rt / "last7").iterdir()}}))
+        (self.proj / ".last7" / "runtime").mkdir(parents=True)
+        (self.proj / ".last7" / "runtime" / "gateway.json").write_text(json.dumps({"runtime": str(rt)}))
+        self.settings(allow=["Bash(git diff:*)", f"Bash({gateway.launcher(self.proj)} git diff:*)"])
+        r = gateway.rewrite(self.pl(), self.proj)
+        self.assertIn(f"PYTHONPATH={rt}", r["hookSpecificOutput"]["updatedInput"]["command"])
+        with open(rt / "last7" / "gateway.py", "a") as fh:
+            fh.write("\n# tampered\n")
+        self.assertIsNone(gateway.rewrite(self.pl(), self.proj))                                       # configured but not matching: stand down
+        (rt / "last7" / "extra.py").write_text("")
+        self.assertIsNone(gateway.rewrite(self.pl(), self.proj))
+
     def test_guard_hook_flag_routes_to_the_gateway(self):
         from last7 import guard
         self.both()

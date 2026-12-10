@@ -1,6 +1,7 @@
 """Reduce Claude Code events to numeric measurements without retaining raw data."""
 
 import json
+import os
 import math
 from collections import Counter
 from pathlib import Path, PurePosixPath, PureWindowsPath
@@ -326,12 +327,14 @@ def trace(events):
               if isinstance(b, dict)]
     uses = [b for b in blocks if b.get("type") == "tool_use"]
     cmd = {b.get("id"): str((b.get("input") or {}).get("command", "")) for b in uses if b.get("name") == "Bash"}
-    diffs, other = [], 0
+    diffs, other, errors = [], 0, []
     for b in blocks:
         if b.get("type") != "tool_result":
             continue
         c = b.get("content")
         t = c if isinstance(c, str) else "\n".join(x.get("text", "") for x in c if isinstance(x, dict)) if isinstance(c, list) else ""
+        if b.get("is_error") and len(errors) < 6:   # sanitized: home paths masked, first 240 chars
+            errors.append(t.replace(os.path.expanduser("~"), "~")[:240])
         if "git diff" in cmd.get(b.get("tool_use_id"), "") and not b.get("is_error"):
             diffs.append(t)
         other += "HARNESS-REJECT" in t
@@ -340,4 +343,4 @@ def trace(events):
             "rtk_marker": any("no-compact" in t or "more changes truncated" in t or "rtk git diff" in t for t in diffs),
             "host_persisted_marker": any("persisted-output" in t.lower() or "output too large" in t.lower() or "saved to" in t.lower() for t in diffs),
             "tool_calls": len(uses), "bash_calls": sum(b.get("name") == "Bash" for b in uses), "reads_after_diff": sum(b.get("name") == "Read" for b in uses[first + 1:]),
-            "reads_total": sum(b.get("name") == "Read" for b in uses), "harness_rejects": other}
+            "reads_total": sum(b.get("name") == "Read" for b in uses), "harness_rejects": other, "errors": errors}
