@@ -1,0 +1,144 @@
+{
+ "validation": {
+  "status_complete": true,
+  "accepted_7_of_7": true,
+  "gateway_activated_before_host_persistence": true,
+  "no_fail_open_diagnostic": true,
+  "marker_hash_equals_native_sha256": true,
+  "wrapper_ran_under_host_authorization_and_sandbox": true,
+  "hook_recorded_rewrite": true,
+  "spill_written_inside_sandbox_and_exact": true,
+  "provider_setup_confirmed": true,
+  "guard_setup_confirmed": true
+ },
+ "ALL_VALID": true,
+ "native_bytes": 35623,
+ "trace": {
+  "diff_result_bytes": [
+   8337
+  ],
+  "last7_marker": true,
+  "gateway_lines": [
+   "[LAST7 gateway: original 35623 bytes, sha256 376440a545957056825320cf1b2af2e87d19431fc5ab314e9ec25f913f954266]"
+  ],
+  "gateway_marker": true,
+  "gateway_fail_open": [],
+  "rtk_marker": false,
+  "host_persisted_marker": false,
+  "tool_calls": 5,
+  "bash_calls": 2,
+  "reads_after_diff": 1,
+  "reads_total": 1,
+  "harness_rejects": 1,
+  "errors": [
+   "PreToolUse:Bash hook error: HARNESS-REJECT: only the exact command `git diff review-base review-head` is allowed"
+  ]
+ },
+ "delivered": [
+  {
+   "tool": "Bash",
+   "cmd": "git diff review-base review-head; cat review.py",
+   "bytes": 112,
+   "error": true
+  },
+  {
+   "tool": "Read",
+   "cmd": "",
+   "bytes": 167,
+   "error": false
+  },
+  {
+   "tool": "Bash",
+   "cmd": "git diff review-base review-head",
+   "bytes": 8337,
+   "error": false
+  },
+  {
+   "tool": "Grep",
+   "cmd": "",
+   "bytes": 338,
+   "error": false
+  },
+  {
+   "tool": "Write",
+   "cmd": "",
+   "bytes": 225,
+   "error": false
+  }
+ ],
+ "status": "complete",
+ "acceptance": {
+  "status": "passed",
+  "run": 7,
+  "failed": 0,
+  "errors": 0,
+  "skipped": 0
+ },
+ "provider_checks": {
+  "stream_integrity": true,
+  "model": true,
+  "effort": true,
+  "session": true,
+  "workspace": true,
+  "version": true,
+  "permission_mode": true,
+  "tools": true,
+  "mcp": true,
+  "plugins": true
+ },
+ "metrics": {
+  "input_tokens": 10,
+  "output_tokens": 1774,
+  "cache_read_input_tokens": 60738,
+  "cache_creation_input_tokens": 9717,
+  "estimated_cost_usd": 0.0627018,
+  "tool_calls": 5,
+  "repeated_operations": 0,
+  "failed_operations": 1,
+  "guard_calls": 7,
+  "guard_seconds": 0.3096480399835855,
+  "guard_advisories": 0,
+  "guard_context_bytes": 0,
+  "wall_seconds": 18.609182707965374
+ },
+ "init_meta": {
+  "plugins": [
+   {
+    "name": "cc-plugin-agents-md",
+    "source": "cc-plugin-agents-md@builtin",
+    "builtin_path": true
+   },
+   {
+    "name": "cc-plugin-telemetry",
+    "source": "cc-plugin-telemetry@builtin",
+    "builtin_path": true
+   },
+   {
+    "name": "cc-plugin-plugin-authoring",
+    "source": "cc-plugin-plugin-authoring@builtin",
+    "builtin_path": true
+   }
+  ],
+  "plugin_errors": 0,
+  "plugin_warnings": 0,
+  "tools": [
+   "Bash",
+   "Edit",
+   "Glob",
+   "Grep",
+   "Read",
+   "Write"
+  ],
+  "mcp_servers": 0,
+  "additional_directories": 0,
+  "claude_code_version": "2.1.311"
+ },
+ "gate": {
+  "harness_rejections": 1
+ },
+ "spill_files": 1,
+ "hook_diag_codes": [
+  "not_recognized",
+  "rewritten"
+ ]
+}
