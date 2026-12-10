@@ -244,9 +244,74 @@ def canary(rival_root):
     return ev
 
 
+def trusted_native_sha():
+    """sha256 of the review diff computed from a fresh, harness-owned build of the fixture (independent of every candidate workspace and optimizer)."""
+    import hashlib
+    d = Path(tempfile.mkdtemp(prefix="l7-trusted-"))
+    run.fixture_module(TASK).build(d)
+    out = subprocess.run(CMD.split(), cwd=d, capture_output=True).stdout
+    return hashlib.sha256(out).hexdigest(), len(out)
+
+
+def session_report(root, sid, arm, r, trusted):
+    """Per-session validity (optimizer-specific) and measurements from the stored result and the workspace; nothing is inferred across sessions."""
+    import hashlib
+    project = root / sid / "project"
+    t = r.get("trace") or {}
+    sha, nbytes = trusted
+    sizes = t.get("diff_result_bytes") or []
+    spills = sorted((project / ".last7" / "runtime" / "spill").glob("*.txt")) if (project / ".last7" / "runtime" / "spill").is_dir() else []
+    v = {"complete_and_confirmed": r["status"] == "complete" and bool(r.get("provider_setup_confirmed")) and bool(r.get("guard_setup_confirmed")),
+         "diff_delivered": bool(sizes), "not_host_persisted": not t.get("host_persisted_marker")}
+    if arm == "G":
+        v.update({"gateway_marker_with_trusted_sha": any(sha in g for g in t.get("gateway_lines") or []), "no_fail_open_diagnostic": not t.get("gateway_fail_open"),
+                  "spill_equals_trusted_sha": len(spills) == 1 and hashlib.sha256(spills[0].read_bytes()).hexdigest() == sha,
+                  "delivered_below_host_limit": bool(sizes) and sizes[0] < 12000})
+    else:
+        v.update({"rtk_engaged_not_gateway_not_native": bool(sizes) and sizes[0] < 0.5 * nbytes and not t.get("gateway_marker") and not t.get("last7_marker")})
+    m = r["metrics"]
+    uncached = (m.get("input_tokens") or 0) + (m.get("cache_creation_input_tokens") or 0) + (m.get("output_tokens") or 0)
+    return {"id": sid, "arm": arm, "valid_evidence": all(v.values()), "validity": v, "status": r["status"], "accepted": r["acceptance"].get("status") == "passed" and r["acceptance"].get("run") == 7,
+            "cost_usd": m.get("estimated_cost_usd"), "wall_seconds": round(m.get("wall_seconds") or 0, 1), "tokens": {k: m.get(k) for k in ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")},
+            "total_tokens": sum(m.get(k) or 0 for k in ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")), "uncached_tokens": uncached,
+            "delivered_diff_bytes": sizes, "tool_calls": t.get("tool_calls"), "bash_calls": t.get("bash_calls"), "reads_after_diff": t.get("reads_after_diff"),
+            "harness_rejects": t.get("harness_rejects"), "errors": t.get("errors"), "gateway_lines": t.get("gateway_lines"),
+            "hook_diag_codes": [l.split(" ", 1)[1] for l in (project / ".last7" / "runtime" / "gateway.diag").read_text().splitlines()] if (project / ".last7" / "runtime" / "gateway.diag").is_file() else None}
+
+
+def compete(rival_root, out):
+    """Preflight gates, then the counterbalanced D1-G-G-D1 sessions with per-session validation; stops on invalid evidence, failure or the cap."""
+    _, ck = preflight(rival_root)
+    if not ck["ALL_BOOLEAN_GATES_PASS"]:
+        Path(out).write_text(json.dumps({"stopped": "preflight", "preflight": ck}, indent=1, default=str))
+        return {"stopped": "preflight"}
+    trusted = trusted_native_sha()
+    root = prepare(rival_root)
+    plan = run.load_json(root / "plan.json")
+    reports = []
+    for sd in plan["schedule"]:
+        if cost_of(root) + LIMITS["budget_usd"] > CAP_USD + 1e-9:
+            reports.append({"stopped_before": sd["id"], "reason": "cap"})
+            break
+        r = run.run_trial(root, sd["id"])
+        rep = session_report(root, sd["id"], sd["arm"], r, trusted)
+        reports.append(rep)
+        if not rep["valid_evidence"]:
+            reports.append({"stopped_after": sd["id"], "reason": "invalid_evidence"})
+            break
+    spent = cost_of(root)
+    ev = {"order": [s["arm"] for s in plan["schedule"]], "trusted_native_sha256": trusted[0], "native_bytes": trusted[1], "sessions": reports, "total_spend_usd": round(spent, 4),
+          "note": "Provider tokens and estimated API-equivalent cost only; no subscription-quota inference. n=2 per arm at most; controlled comparison only."}
+    Path(out).write_text(json.dumps(ev, indent=1, default=str).replace(str(Path.home()), "~"))
+    return {"sessions": [(x.get("arm"), x.get("valid_evidence"), x.get("accepted"), x.get("cost_usd")) for x in reports if "arm" in x], "spent": round(spent, 4),
+            "stopped": [x for x in reports if "reason" in x]}
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "prepare":
         print(prepare(sys.argv[2]))
+    elif sys.argv[1] == "compete":
+        print(json.dumps(compete(sys.argv[2], sys.argv[3]), default=str))
     elif sys.argv[1] == "canary":
         e = canary(sys.argv[2])
         Path(sys.argv[3]).write_text(json.dumps(e, indent=1, default=str).replace(str(Path.home()), "~"))
