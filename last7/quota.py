@@ -131,6 +131,23 @@ def report(samples: list, events: list, now: Optional[float] = None) -> dict:
     return out
 
 
+def budget(rep: dict, pts_per_task: Optional[float]) -> dict:
+    """How much of each window is left and, only if the USER supplies a per-task cost in points, how many such tasks fit. LAST7 has no
+    measured per-task quota cost (UNMEASURABLE), so it never supplies one."""
+    out = {}
+    for key, name in KEYS.items():
+        v = rep["windows"][key]["view"]
+        if "remaining_pct" not in v or v["state"] != "fresh":
+            out[key] = {"verdict": "UNKNOWN", "reason": f"window reading is {v['state']}"}
+            continue
+        lo, hi = v["remaining_pct"]
+        o = {"verdict": "OK", "remaining_pct": [lo, hi], "resets_in_h": None if v["seconds_to_reset"] is None else round(v["seconds_to_reset"] / 3600, 2)}
+        o["tasks_that_fit"] = None if not pts_per_task or pts_per_task <= 0 else [int(lo // pts_per_task), int(hi // pts_per_task)]
+        o["note"] = "per-task quota cost is user-supplied" if pts_per_task else "per-task quota cost is UNMEASURED; pass --pts-per-task from your own observations"
+        out[key] = o
+    return out
+
+
 def render(rep: dict) -> str:
     lines = []
     for key, name in KEYS.items():
@@ -235,12 +252,13 @@ def export(root: Path) -> dict:
 def run(argv: list) -> int:
     import argparse
     p = argparse.ArgumentParser(prog="last7 quota", description="5-hour and weekly quota awareness, rate and forecast (local; UNKNOWN when unmeasured). "
-                                "Actions: (none) show | validate | outcome success|failure | evidence [--export FILE]")
-    p.add_argument("action", nargs="?", default="show", choices=("show", "validate", "outcome", "evidence"))
+                                "Actions: (none) show | validate | budget [--pts-per-task N] | outcome success|failure | evidence [--export FILE]")
+    p.add_argument("action", nargs="?", default="show", choices=("show", "validate", "outcome", "evidence", "budget"))
     p.add_argument("value", nargs="?")
     p.add_argument("--path", default=".")
     p.add_argument("--json", action="store_true")
     p.add_argument("--export")
+    p.add_argument("--pts-per-task", type=float)
     a = p.parse_args(argv)
     root = Path(a.path).expanduser()
     if not root.is_dir():
@@ -272,5 +290,8 @@ def run(argv: list) -> int:
             print(json.dumps(ev, indent=1))
         return 0
     rep = report(samples, events)
+    if a.action == "budget":
+        print(json.dumps(budget(rep, a.pts_per_task), indent=1))
+        return 0
     print(json.dumps(rep, indent=1) if a.json else render(rep))
     return 0

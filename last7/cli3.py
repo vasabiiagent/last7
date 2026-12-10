@@ -31,6 +31,9 @@ def build(cmd: str) -> argparse.ArgumentParser:
         p.add_argument("--reduce", action="store_true",
                        help="EXPERIMENTAL: shrink large successful Bash output shown to the model; the full output "
                             "is kept in an owner-only, size-capped, expiring .last7/runtime/spill file")
+        p.add_argument("--profile", choices=("standard", "adaptive", "survival"), help="opt-in operating profile. standard: only the flags you give. adaptive: --reduce and --gateway. "
+                       "survival: adaptive plus --inject-context and a progress checkpoint at 85%% measured usage (unless --checkpoint-at is given). "
+                       "Profiles only choose existing opt-in LAST7 hooks: they never change your model, effort, permissions or task")
         p.add_argument("--gateway", action="store_true",
                        help="EXPERIMENTAL: pre-execution gateway; recognized read-only `git diff`/`git log` and `pytest` commands run through "
                             "`last7 guard exec` so large output is reduced before the host persists it (needs an allow rule for the wrapper)")
@@ -169,6 +172,12 @@ def _guard(a, root: Path) -> int:
         print("error: specify the provider: `last7 guard install --claude`", file=sys.stderr)
         return 2
     try:
+        if a.profile in ("adaptive", "survival"):
+            a.reduce = a.gateway = True
+        if a.profile == "survival":
+            a.inject_context = True
+            if a.checkpoint_at is None:
+                a.checkpoint_at = 85.0
         plan = guard.plan_install(root, a.shared, a.replace_statusline, a.checkpoint_at, a.inject_context,
                                   optimize=a.optimize, reduce=a.reduce, gateway=a.gateway)
     except ValueError as exc:

@@ -32,7 +32,15 @@ def observe(events):
             d = wins.get(w) if isinstance(wins, dict) else None
             if isinstance(d, dict):
                 out[w] = {"utilization": _num(d.get("utilization")), "resets_at": _num(d.get("resetsAt"))}
-    return {"source": "stream rate_limit_event", "events": n, "unit_note": "utilization as reported (observed 0.23..0.32; scale unverified)", **out}
+    # every event's raw readings in stream order (raw floats, no rounding), so a session can show a before/after pair when the host emitted two
+    seq = []
+    for e in events:
+        if isinstance(e, dict) and e.get("type") == "rate_limit_event" and isinstance(e.get("rate_limit_info"), dict):
+            w = e["rate_limit_info"].get("unifiedWindows")
+            seq.append({k: ({"utilization": _num(w[k].get("utilization")), "resets_at": _num(w[k].get("resetsAt")), "status": w[k].get("status") if isinstance(w[k].get("status"), str) else None}
+                            if isinstance(w, dict) and isinstance(w.get(k), dict) else None) for k in WINDOWS})
+    return {"source": "stream rate_limit_event", "events": n, "sequence": seq[:20],
+            "unit_note": "host schema: utilization is the fraction of the window used (usually 0-1), resetsAt epoch seconds; emitted when rate limit info changes", **out}
 
 
 def statusline_record(payload, now=None):

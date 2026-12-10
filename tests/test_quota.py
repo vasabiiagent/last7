@@ -165,6 +165,38 @@ class Evidence(unittest.TestCase):
         self.assertNotIn("sha256", json.dumps(g))
 
 
+class Profiles(unittest.TestCase):
+    def install(self, *flags):
+        import subprocess
+        import sys
+        d = Path(tempfile.mkdtemp())
+        r = subprocess.run([sys.executable, "-B", "-m", "last7", "guard", "install", "--claude", "--path", str(d), "--yes", *flags], capture_output=True, text=True,
+                           env={**__import__("os").environ, "PYTHONPATH": str(Path(__file__).resolve().parent.parent), "HOME": str(d)})
+        self.assertEqual(r.returncode, 0, r.stderr)
+        cfg = json.loads((d / ".claude" / "settings.local.json").read_text())
+        hooks = {h["command"].split("guard ")[1] for g in cfg["hooks"].values() for x in g for h in x["hooks"]}
+        return hooks, cfg["statusLine"]["command"].split("guard ")[1], cfg
+
+    def test_profiles_only_select_existing_opt_in_hooks(self):
+        self.assertEqual(self.install("--profile", "standard")[:2], ({"hook"}, "statusline"))
+        self.assertEqual(self.install("--profile", "adaptive")[:2], ({"hook --reduce --gateway"}, "statusline"))
+        hooks, status, cfg = self.install("--profile", "survival")
+        self.assertEqual((hooks, status), ({"hook --inject-context --reduce --gateway"}, "statusline --checkpoint-at 85"))
+        self.assertEqual(self.install("--profile", "survival", "--checkpoint-at", "70")[1], "statusline --checkpoint-at 70")
+        for k in ("model", "effortLevel", "permissions", "env"):
+            self.assertNotIn(k, cfg)                                 # never touches model, effort or permissions
+
+
+class Budget(unittest.TestCase):
+    def test_budget_never_invents_a_per_task_cost(self):
+        rep = quota.report([s(NOW - 60, five=40)], [], NOW)
+        b = quota.budget(rep, None)["five_hour"]
+        self.assertIsNone(b["tasks_that_fit"])
+        self.assertIn("UNMEASURED", b["note"])
+        self.assertEqual(quota.budget(rep, 5)["five_hour"]["tasks_that_fit"], [11, 12])     # remaining 59-61 pts
+        self.assertEqual(quota.budget(rep, 5)["seven_day"]["verdict"], "UNKNOWN")
+
+
 class Cli(unittest.TestCase):
     def test_cli_reads_stored_statusline_samples(self):
         import io

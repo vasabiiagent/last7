@@ -1,0 +1,120 @@
+{
+ "protocol": {
+  "version": 1,
+  "question": "Do LAST7 ADAPTIVE (reduce + gateway) sessions consume fewer 5-hour and weekly quota points per ACCEPTED task than native Claude Code on the same workload?",
+  "arms": {
+   "A": "native Claude Code, same harness gate and sandbox, no LAST7 hooks",
+   "G": "ADAPTIVE: --reduce --gateway (latest runtime), same gate and sandbox"
+  },
+  "workload": "diff-review-c (35-54 KB git diff review), independent grader, 6/6 acceptance",
+  "controls": {
+   "model_effort": "identical, fixed by the harness",
+   "cache": "alternating ABBA block order, first session of each block is a warm-up counted in consumption but its readings define the block start",
+   "account_concurrency": "all other Claude clients and devices closed; a 30-minute idle drift check before the first block must show 0.0 pt change in both windows or the experiment does not start",
+   "measurement_freshness": "readings come from the stream rate_limit_event of the last session of a block (<= 60 s old); stale or missing = block discarded",
+   "window_resets": "a block whose window resets_at differs between its readings is discarded and reported",
+   "orchestration": "no subagents or parallel sessions",
+   "task_quality": "failed attempts stay in the numerator; the per-accepted-task ratio divides by accepted tasks only"
+  },
+  "primary_metric": "(quota points consumed in a block) / (accepted tasks in the block), per window, A vs G, ratio of block means with a bootstrap interval over blocks",
+  "weekly": "reported UNMEASURABLE unless every counted block spans >= 3 weekly points",
+  "stopping": "fixed sample size from this file; no peeking at treatment outcomes; stop early only on invalid evidence or security failure",
+  "claims_allowed": "observed quota points per accepted task under these conditions; never token-to-quota conversion, never universal savings"
+ },
+ "sizing_model": {
+  "step_pts": 1.0,
+  "min_steps": 3,
+  "session_cv_assumed": 0.5,
+  "alpha": 0.05,
+  "power": 0.8,
+  "cost_per_session_usd": 0.06
+ },
+ "planning_table": {
+  "five_hour_p0.5_effect30": {
+   "sessions_per_arm_block": 25,
+   "blocks_per_arm": 2,
+   "total_sessions": 100,
+   "expected_cost_usd": 6.0,
+   "quota_points_consumed_both_arms": 50.0
+  },
+  "five_hour_p0.5_effect50": {
+   "sessions_per_arm_block": 12,
+   "blocks_per_arm": 2,
+   "total_sessions": 48,
+   "expected_cost_usd": 2.88,
+   "quota_points_consumed_both_arms": 24.0
+  },
+  "five_hour_p1.0_effect30": {
+   "sessions_per_arm_block": 23,
+   "blocks_per_arm": 2,
+   "total_sessions": 92,
+   "expected_cost_usd": 5.52,
+   "quota_points_consumed_both_arms": 92.0
+  },
+  "five_hour_p1.0_effect50": {
+   "sessions_per_arm_block": 6,
+   "blocks_per_arm": 3,
+   "total_sessions": 36,
+   "expected_cost_usd": 2.16,
+   "quota_points_consumed_both_arms": 36.0
+  },
+  "five_hour_p1.72_effect30": {
+   "sessions_per_arm_block": 9,
+   "blocks_per_arm": 5,
+   "total_sessions": 90,
+   "expected_cost_usd": 5.4,
+   "quota_points_consumed_both_arms": 154.8
+  },
+  "five_hour_p1.72_effect50": {
+   "sessions_per_arm_block": 6,
+   "blocks_per_arm": 3,
+   "total_sessions": 36,
+   "expected_cost_usd": 2.16,
+   "quota_points_consumed_both_arms": 61.9
+  },
+  "seven_day_p0.05_effect30": {
+   "sessions_per_arm_block": 88,
+   "blocks_per_arm": 2,
+   "total_sessions": 352,
+   "expected_cost_usd": 21.12,
+   "quota_points_consumed_both_arms": 17.6
+  },
+  "seven_day_p0.05_effect50": {
+   "sessions_per_arm_block": 120,
+   "blocks_per_arm": 2,
+   "total_sessions": 480,
+   "expected_cost_usd": 28.8,
+   "quota_points_consumed_both_arms": 24.0
+  },
+  "seven_day_p0.1_effect30": {
+   "sessions_per_arm_block": 51,
+   "blocks_per_arm": 2,
+   "total_sessions": 204,
+   "expected_cost_usd": 12.24,
+   "quota_points_consumed_both_arms": 20.4
+  },
+  "seven_day_p0.1_effect50": {
+   "sessions_per_arm_block": 60,
+   "blocks_per_arm": 2,
+   "total_sessions": 240,
+   "expected_cost_usd": 14.4,
+   "quota_points_consumed_both_arms": 24.0
+  },
+  "seven_day_p0.22_effect30": {
+   "sessions_per_arm_block": 32,
+   "blocks_per_arm": 2,
+   "total_sessions": 128,
+   "expected_cost_usd": 7.68,
+   "quota_points_consumed_both_arms": 28.2
+  },
+  "seven_day_p0.22_effect50": {
+   "sessions_per_arm_block": 28,
+   "blocks_per_arm": 2,
+   "total_sessions": 112,
+   "expected_cost_usd": 6.72,
+   "quota_points_consumed_both_arms": 24.6
+  }
+ },
+ "reading": "p is UNKNOWN: the observed upper bounds (5h <= 1.72, weekly <= 0.22 pts/session) are account-wide and confounded. Rows are conditional on that planning value. The weekly rows need hundreds of sessions: weekly savings are UNMEASURABLE at reasonable usage.",
+ "protocol_sha256": "e1055e6f2dfc466a6efb2bde23ff1beb432c25052bd49a97fcac11857ee3e6c2"
+}
