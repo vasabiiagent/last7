@@ -77,6 +77,28 @@ class Structured(unittest.TestCase):
             with mock.patch.object(reduce, "_structured_view", side_effect=RuntimeError):
                 self.assertIsNone(reduce.post({"tool_name": "Bash", "tool_response": {"stdout": t, "stderr": "", "interrupted": False}}, root))
 
+    def test_column_factoring_is_lossless_and_decodes(self):
+        from collections import Counter
+        from benchmarks import structured_eval as ev
+        ls = [f"{'BAD ' if i % 11 == 0 else 'good'} 2026-01-02T10:{i % 60:02d}:00Z id-{i:04d} host=h{i % 4} dur={i * 7 % 900} note=n{i % 3}" for i in range(300)]
+        t = "\n".join(ls) + "\nsummary: done\n"
+        v = reduce.reduce(t, REF, 0)
+        self.assertIn("each value of these columns starts with", v)
+        self.assertIn("same in every row: _1=BAD", v)
+        rows = ev.expand(v)
+        bad = [l for l in ls if l.startswith("BAD")]
+        self.assertEqual(len(rows), len(bad))
+        for l, r in zip(bad, rows):
+            self.assertEqual(Counter(ev.vals(l)), Counter(r))
+
+    def test_no_factoring_when_a_value_equals_the_prefix_or_few_rows(self):
+        ls = ["good a=1 b=%d" % i for i in range(300)]
+        ls[3] = "BAD a=1 b=7"
+        ls[9] = "BAD a=1 b=70"
+        v = reduce.reduce("\n".join(ls) + "\nend\n", REF, 0)
+        self.assertNotIn("starts with", v)          # two shown rows: no hoisting at all
+        self.assertTrue(all(x.split()[0].isdigit() for x in v.split("\n") if x[:1].isdigit()))
+
     def test_deterministic(self):
         self.assertEqual(reduce.reduce(records(), REF, 0), reduce.reduce(records(), REF, 0))
 

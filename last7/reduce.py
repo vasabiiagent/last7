@@ -2,6 +2,7 @@
 
 A bounded preview, never lossless compression: the caller must keep the full text recoverable.
 """
+import os
 import re
 from collections import Counter
 
@@ -49,18 +50,35 @@ def _table(ls):
     others = [i for i, l in enumerate(ls) if i not in recs and l.strip()]
     if len(others) > 40:
         return None
-    shown = [recs[i] for i in sorted(keep)]
-    const = {c: shown[0][1][c][1] for c in range(len(keys)) if all(r[1][c][1] == shown[0][1][c][1] for r in shown)} if shown else {}
-    cols = [f"_{j + 1}" for j in range(modal[0][0][0])] + [k for c, k in enumerate(keys) if c not in const]
-    out, head = [], False
+    nlead = modal[0][0][0]
+    names = [f"_{j + 1}" for j in range(nlead)] + list(keys)
+    cells = {i: [*recs[i][0], *(v for _, v in recs[i][1])] for i in keep}
+    rows_ = list(cells.values())
+    const, pref = {}, {}
+    if len(rows_) >= 3:   # lossless column factoring: values identical in every shown row, and common prefixes of the rest
+        const = {c: rows_[0][c] for c in range(len(names)) if all(r[c] == rows_[0][c] for r in rows_)}
+        for c in range(len(names)):
+            p_ = os.path.commonprefix([r[c] for r in rows_]) if c not in const else ""
+            if len(p_) >= 2 and all(len(r[c]) > len(p_) for r in rows_) and len(p_) * len(rows_) > len(p_) + len(names[c]) + 4:
+                pref[c] = p_
+    cols = [names[c] for c in range(len(names)) if c not in const]
+    head_ = "[table: n %s" % " ".join(cols)
+    if const:
+        head_ += "; same in every row: " + " ".join(f"{names[c]}={v}" for c, v in const.items())
+    if pref:
+        head_ += "; each value of these columns starts with: " + " ".join(f"{names[c]}={v}" for c, v in pref.items())
+    out, head, table_rows = [], False, []
     for i in sorted(keep | set(others)):
         if i in recs:
             if not head:
-                out.append("[table: n %s%s]" % (" ".join(cols), "; same in every row: " + " ".join(f"{keys[c]}={v}" for c, v in const.items()) if const else ""))
+                out.append(head_ + "]")
                 head = True
-            out.append(" ".join([str(i + 1), *recs[i][0], *(v for c, (_, v) in enumerate(recs[i][1]) if c not in const)]))
+            out.append(" ".join([str(i + 1), *(cells[i][c][len(pref.get(c, "")):] for c in range(len(names)) if c not in const)]))
+            table_rows.append(out[-1])
         else:
             out.append(ls[i])
+    if any(len(r.split()) != len(cols) + 1 for r in table_rows):
+        return None   # fail open: a row that does not decode one-to-one with the header
     out.insert(0, _FOLD_NOTE % (len(recs) - len(keep), top, "rows") + " Shown rows are listed by line number n.")
     return out
 

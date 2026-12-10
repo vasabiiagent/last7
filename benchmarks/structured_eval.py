@@ -61,20 +61,29 @@ def vals(line):
     return [t.split("=", 1)[-1] for t in re.sub(r"=\s+(?=\S)", "=", line).split()]
 
 
+def expand(view):
+    """Decode table rows of a reduced view back to full token lists (hoisted constants and prefixes restored); independent of the reducer."""
+    cols, const, pref, out = None, {}, {}, []
+    for l in view.split("\n"):
+        if l.startswith("[table: "):
+            parts = l[8:-1].split("; ")
+            cols = parts[0].split()[1:]
+            for p in parts[1:]:
+                kv = dict(x.split("=", 1) for x in p.split(": ", 1)[1].split())
+                if p.startswith("same in every row"):
+                    const = kv
+                elif p.startswith("each value of these columns starts with"):
+                    pref = kv
+            continue
+        t = l.split()
+        if cols and t and t[0].isdigit() and len(t) == len(cols) + 1:
+            out.append([pref.get(c, "") + v for c, v in zip(cols, t[1:])] + list(const.values()))
+    return out
+
+
 def preserved(req, view):
-    vls = [vals(l) for l in view.split("\n")]
-    miss = []
-    for r in req:
-        want = vals(r)
-        ok = False
-        for v in vls:
-            it = iter(v)
-            if all(w in it for w in want):
-                ok = True
-                break
-        if not ok:
-            miss.append(r)
-    return miss
+    cand = [Counter(vals(l)) for l in view.split("\n")] + [Counter(r) for r in expand(view)]
+    return [r for r in req if not any(not (Counter(vals(r)) - c) for c in cand)]
 
 
 def native_opt(t):
@@ -104,13 +113,26 @@ def latency(text, runs=30):
     return round(statistics.median(ts), 2), round(sorted(ts)[int(0.95 * runs) - 1], 2)
 
 
+def previous_views(texts, commit="a85b0d5"):
+    """Views of the previous reducer version (git archive of `commit`), computed in a separate interpreter."""
+    d = Path(tempfile.mkdtemp(prefix="l7-prev-"))
+    subprocess.run(f"git -C {HERE.parent} archive {commit} last7 | tar -x -C {d}", shell=True, check=True)
+    (d / "in.json").write_text(json.dumps(texts))
+    code = ("import json,sys;sys.path.insert(0,'.');from last7 import reduce;t=json.load(open('in.json'));"
+            f"json.dump([reduce.reduce(x,{REF!r},reduce.MIN_CHARS-1) for x in t],open('out.json','w'))")
+    subprocess.run([sys.executable, "-c", code], cwd=d, check=True)
+    return json.loads((d / "out.json").read_text())
+
+
 def evaluate(plugin=None):
     rows = {}
-    for name, (t, eligible) in corpus().items():
+    items = corpus()
+    prev = dict(zip(items, previous_views([t for t, _ in items.values()])))
+    for name, (t, eligible) in items.items():
         req = required(t)
         old = reduce.reduce(t, REF, reduce.MIN_CHARS - 1, structured=False)
         new = reduce.reduce(t, REF, reduce.MIN_CHARS - 1)
-        views = {"native_default": t, "native_optimized_8000": native_opt(t), "last7_generic": old or t, "last7_structured": new or t, "context_mode_hook": d2(t, plugin)}
+        views = {"native_default": t, "native_optimized_8000": native_opt(t), "last7_generic": old or t, "last7_13_1": prev[name] or t, "last7_13_2": new or t, "context_mode_hook": d2(t, plugin)}
         row = {"orig_bytes": len(t), "eligible_for_hook": eligible, "required_lines": len(req), "methods": {}}
         for m, v in views.items():
             if v is None:

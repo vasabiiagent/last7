@@ -1,0 +1,468 @@
+{
+ "rows": {
+  "audit-report (12.1.4)": {
+   "orig_bytes": 18911,
+   "eligible_for_hook": true,
+   "required_lines": 8,
+   "methods": {
+    "native_default": {
+     "bytes": 18911,
+     "reduction_pct": 0.0,
+     "required_preserved": "8/8",
+     "needs_recovery": false,
+     "bytes_with_targeted_recovery": 18911,
+     "bytes_with_full_readback": 18911,
+     "extra_turns_if_recovery": 0
+    },
+    "native_optimized_8000": {
+     "bytes": 2250,
+     "reduction_pct": 88.1,
+     "required_preserved": "0/8",
+     "needs_recovery": true,
+     "bytes_with_targeted_recovery": 3668,
+     "bytes_with_full_readback": 21161,
+     "extra_turns_if_recovery": 1
+    },
+    "last7_generic": {
+     "bytes": 2344,
+     "reduction_pct": 87.6,
+     "required_preserved": "8/8",
+     "needs_recovery": false,
+     "bytes_with_targeted_recovery": 2344,
+     "bytes_with_full_readback": 2344,
+     "extra_turns_if_recovery": 0
+    },
+    "last7_13_1": {
+     "bytes": 770,
+     "reduction_pct": 95.9,
+     "required_preserved": "8/8",
+     "needs_recovery": false,
+     "bytes_with_targeted_recovery": 770,
+     "bytes_with_full_readback": 770,
+     "extra_turns_if_recovery": 0
+    },
+    "last7_13_2": {
+     "bytes": 770,
+     "reduction_pct": 95.9,
+     "required_preserved": "8/8",
+     "needs_recovery": false,
+     "bytes_with_targeted_recovery": 770,
+     "bytes_with_full_readback": 770,
+     "extra_turns_if_recovery": 0
+    },
+    "context_mode_hook": {
+     "bytes": 340,
+     "reduction_pct": 98.2,
+     "required_preserved": "0/8",
+     "needs_recovery": true,
+     "bytes_with_targeted_recovery": 1758,
+     "bytes_with_full_readback": 19251,
+     "extra_turns_if_recovery": 1
+    }
+   },
+   "structured_changed_view": true,
+   "local_latency_ms_median_p95": [
+    3.62,
+    3.68
+   ]
+  },
+  "replay-report (12.4.2)": {
+   "orig_bytes": 27820,
+   "eligible_for_hook": true,
+   "required_lines": 50,
+   "methods": {
+    "native_default": {
+     "bytes": 27820,
+     "reduction_pct": 0.0,
+     "required_preserved": "50/50",
+     "needs_recovery": false,
+     "bytes_with_targeted_recovery": 27820,
+     "bytes_with_full_readback": 27820,
+     "extra_turns_if_recovery": 0
+    },
+    "native_optimized_8000": {
+     "bytes": 2250,
+     "reduction_pct": 91.9,
+     "required_preserved": "2/50",
+     "needs_recovery": true,
+     "bytes_with_targeted_recovery": 9756,
+     "bytes_with_full_readback": 30070,
+     "extra_turns_if_recovery": 1
+    },
+    "last7_generic": {
+     "bytes": 1677,
+     "reduction_pct": 94.0,
+     "required_preserved": "3/50",
+     "needs_recovery": true,
+     "bytes_with_targeted_recovery": 9139,
+     "bytes_with_full_readback": 29497,
+     "extra_turns_if_recovery": 1
+    },
+    "last7_13_1": {
+     "bytes": 4569,
+     "reduction_pct": 83.6,
+     "required_preserved": "50/50",
+     "needs_recovery": false,
+     "bytes_with_targeted_recovery": 4569,
+     "bytes_with_full_readback": 4569,
+     "extra_turns_if_recovery": 0
+    },
+    "last7_13_2": {
+     "bytes": 3543,
+     "reduction_pct": 87.3,
+     "required_preserved": "50/50",
+     "needs_recovery": false,
+     "bytes_with_targeted_recovery": 3543,
+     "bytes_with_full_readback": 3543,
+     "extra_turns_if_recovery": 0
+    },
+    "context_mode_hook": {
+     "bytes": 340,
+     "reduction_pct": 98.8,
+     "required_preserved": "0/50",
+     "needs_recovery": true,
+     "bytes_with_targeted_recovery": 8138,
+     "bytes_with_full_readback": 28160,
+     "extra_turns_if_recovery": 1
+    }
+   },
+   "structured_changed_view": true,
+   "local_latency_ms_median_p95": [
+    4.13,
+    4.16
+   ]
+  },
+  "suite-pass-report (12.3)": {
+   "orig_bytes": 26802,
+   "eligible_for_hook": true,
+   "required_lines": 1,
+   "methods": {
+    "native_default": {
+     "bytes": 26802,
+     "reduction_pct": 0.0,
+     "required_preserved": "1/1",
+     "needs_recovery": false,
+     "bytes_with_targeted_recovery": 26802,
+     "bytes_with_full_readback": 26802,
+     "extra_turns_if_recovery": 0
+    },
+    "native_optimized_8000": {
+     "bytes": 2250,
+     "reduction_pct": 91.6,
+     "required_preserved": "0/1",
+     "needs_recovery": true,
+     "bytes_with_targeted_recovery": 2853,
+     "bytes_with_full_readback": 29052,
+     "extra_turns_if_recovery": 1
+    },
+    "last7_generic": {
+     "bytes": 1694,
+     "reduction_pct": 93.7,
+     "required_preserved": "1/1",
+     "needs_recovery": false,
+     "bytes_with_targeted_recovery": 1694,
+     "bytes_with_full_readback": 1694,
+     "extra_turns_if_recovery": 0
+    },
+    "last7_13_1": {
+     "bytes": 281,
+     "reduction_pct": 99.0,
+     "required_preserved": "1/1",
+     "needs_recovery": false,
+     "bytes_with_targeted_recovery": 281,
+     "bytes_with_full_readback": 281,
+     "extra_turns_if_recovery": 0
+    },
+    "last7_13_2": {
+     "bytes": 281,
+     "reduction_pct": 99.0,
+     "required_preserved": "1/1",
+     "needs_recovery": false,
+     "bytes_with_targeted_recovery": 281,
+     "bytes_with_full_readback": 281,
+     "extra_turns_if_recovery": 0
+    },
+    "context_mode_hook": {
+     "bytes": 367,
+     "reduction_pct": 98.6,
+     "required_preserved": "1/1",
+     "needs_recovery": false,
+     "bytes_with_targeted_recovery": 367,
+     "bytes_with_full_readback": 367,
+     "extra_turns_if_recovery": 0
+    }
+   },
+   "structured_changed_view": true,
+   "local_latency_ms_median_p95": [
+    3.87,
+    4.01
+   ]
+  },
+  "suite-fail-report (12.3, exit 1: never hooked)": {
+   "orig_bytes": 42304,
+   "eligible_for_hook": false,
+   "required_lines": 30,
+   "methods": {
+    "native_default": {
+     "bytes": 42304,
+     "reduction_pct": 0.0,
+     "required_preserved": "30/30",
+     "needs_recovery": false,
+     "bytes_with_targeted_recovery": 42304,
+     "bytes_with_full_readback": 42304,
+     "extra_turns_if_recovery": 0
+    },
+    "native_optimized_8000": {
+     "bytes": 2250,
+     "reduction_pct": 94.7,
+     "required_preserved": "14/30",
+     "needs_recovery": true,
+     "bytes_with_targeted_recovery": 4400,
+     "bytes_with_full_readback": 44554,
+     "extra_turns_if_recovery": 1
+    },
+    "last7_generic": {
+     "bytes": 12421,
+     "reduction_pct": 70.6,
+     "required_preserved": "30/30",
+     "needs_recovery": false,
+     "bytes_with_targeted_recovery": 12421,
+     "bytes_with_full_readback": 12421,
+     "extra_turns_if_recovery": 0
+    },
+    "last7_13_1": {
+     "bytes": 12421,
+     "reduction_pct": 70.6,
+     "required_preserved": "30/30",
+     "needs_recovery": false,
+     "bytes_with_targeted_recovery": 12421,
+     "bytes_with_full_readback": 12421,
+     "extra_turns_if_recovery": 0
+    },
+    "last7_13_2": {
+     "bytes": 12421,
+     "reduction_pct": 70.6,
+     "required_preserved": "30/30",
+     "needs_recovery": false,
+     "bytes_with_targeted_recovery": 12421,
+     "bytes_with_full_readback": 12421,
+     "extra_turns_if_recovery": 0
+    },
+    "context_mode_hook": {
+     "bytes": 361,
+     "reduction_pct": 99.1,
+     "required_preserved": "1/30",
+     "needs_recovery": true,
+     "bytes_with_targeted_recovery": 3498,
+     "bytes_with_full_readback": 42665,
+     "extra_turns_if_recovery": 1
+    }
+   },
+   "structured_changed_view": false,
+   "local_latency_ms_median_p95": [
+    8.74,
+    8.86
+   ]
+  },
+  "git-log (unsupported prose)": {
+   "orig_bytes": 37940,
+   "eligible_for_hook": true,
+   "required_lines": 1,
+   "methods": {
+    "native_default": {
+     "bytes": 37940,
+     "reduction_pct": 0.0,
+     "required_preserved": "1/1",
+     "needs_recovery": false,
+     "bytes_with_targeted_recovery": 37940,
+     "bytes_with_full_readback": 37940,
+     "extra_turns_if_recovery": 0
+    },
+    "native_optimized_8000": {
+     "bytes": 2250,
+     "reduction_pct": 94.1,
+     "required_preserved": "1/1",
+     "needs_recovery": false,
+     "bytes_with_targeted_recovery": 2250,
+     "bytes_with_full_readback": 2250,
+     "extra_turns_if_recovery": 0
+    },
+    "last7_generic": {
+     "bytes": 6495,
+     "reduction_pct": 82.9,
+     "required_preserved": "1/1",
+     "needs_recovery": false,
+     "bytes_with_targeted_recovery": 6495,
+     "bytes_with_full_readback": 6495,
+     "extra_turns_if_recovery": 0
+    },
+    "last7_13_1": {
+     "bytes": 6495,
+     "reduction_pct": 82.9,
+     "required_preserved": "1/1",
+     "needs_recovery": false,
+     "bytes_with_targeted_recovery": 6495,
+     "bytes_with_full_readback": 6495,
+     "extra_turns_if_recovery": 0
+    },
+    "last7_13_2": {
+     "bytes": 6495,
+     "reduction_pct": 82.9,
+     "required_preserved": "1/1",
+     "needs_recovery": false,
+     "bytes_with_targeted_recovery": 6495,
+     "bytes_with_full_readback": 6495,
+     "extra_turns_if_recovery": 0
+    },
+    "context_mode_hook": {
+     "bytes": 364,
+     "reduction_pct": 99.0,
+     "required_preserved": "0/1",
+     "needs_recovery": true,
+     "bytes_with_targeted_recovery": 1026,
+     "bytes_with_full_readback": 38304,
+     "extra_turns_if_recovery": 1
+    }
+   },
+   "structured_changed_view": false,
+   "local_latency_ms_median_p95": [
+    5.67,
+    6.05
+   ]
+  },
+  "uniform-records (no exceptional class)": {
+   "orig_bytes": 9936,
+   "eligible_for_hook": true,
+   "required_lines": 1,
+   "methods": {
+    "native_default": {
+     "bytes": 9936,
+     "reduction_pct": 0.0,
+     "required_preserved": "1/1",
+     "needs_recovery": false,
+     "bytes_with_targeted_recovery": 9936,
+     "bytes_with_full_readback": 9936,
+     "extra_turns_if_recovery": 0
+    },
+    "native_optimized_8000": {
+     "bytes": 2250,
+     "reduction_pct": 77.4,
+     "required_preserved": "0/1",
+     "needs_recovery": true,
+     "bytes_with_targeted_recovery": 2868,
+     "bytes_with_full_readback": 12186,
+     "extra_turns_if_recovery": 1
+    },
+    "last7_generic": {
+     "bytes": 1754,
+     "reduction_pct": 82.3,
+     "required_preserved": "1/1",
+     "needs_recovery": false,
+     "bytes_with_targeted_recovery": 1754,
+     "bytes_with_full_readback": 1754,
+     "extra_turns_if_recovery": 0
+    },
+    "last7_13_1": {
+     "bytes": 1754,
+     "reduction_pct": 82.3,
+     "required_preserved": "1/1",
+     "needs_recovery": false,
+     "bytes_with_targeted_recovery": 1754,
+     "bytes_with_full_readback": 1754,
+     "extra_turns_if_recovery": 0
+    },
+    "last7_13_2": {
+     "bytes": 1754,
+     "reduction_pct": 82.3,
+     "required_preserved": "1/1",
+     "needs_recovery": false,
+     "bytes_with_targeted_recovery": 1754,
+     "bytes_with_full_readback": 1754,
+     "extra_turns_if_recovery": 0
+    },
+    "context_mode_hook": {
+     "bytes": 366,
+     "reduction_pct": 96.3,
+     "required_preserved": "0/1",
+     "needs_recovery": true,
+     "bytes_with_targeted_recovery": 984,
+     "bytes_with_full_readback": 10302,
+     "extra_turns_if_recovery": 1
+    }
+   },
+   "structured_changed_view": false,
+   "local_latency_ms_median_p95": [
+    2.44,
+    2.46
+   ]
+  }
+ },
+ "exact_recovery": {
+  "reduced": 6,
+  "byte_exact": 6
+ },
+ "note": "estimates only (bytes/4); no provider-measured savings; native_default equals the original while output <= Claude Code's 30000-char limit",
+ "full_hook_latency_ms_process_start_included": {
+  "replay-report (12.4.2)": {
+   "median_ms": 41.1,
+   "p95_ms": 44.7,
+   "runs": 25
+  },
+  "audit-report (12.1.4)": {
+   "median_ms": 39.7,
+   "p95_ms": 42.6,
+   "runs": 25
+  },
+  "suite-pass-report (12.3)": {
+   "median_ms": 39.7,
+   "p95_ms": 44.6,
+   "runs": 25
+  }
+ },
+ "mission": "13.2",
+ "verdict": "PARTIAL (one evidence-supported improvement; live effect unproven)",
+ "change": "structured table view: lossless column factoring (columns identical in every shown row are hoisted; a common prefix of at least 2 chars per column is removed when every value is strictly longer than the prefix and the header cost is repaid; needs >=3 shown rows) plus a fail-open row/header consistency check",
+ "improvement": {
+  "replay-report": {
+   "original": 27820,
+   "generic_last7": 1677,
+   "previous_13_1": 4569,
+   "new_13_2": 3543,
+   "vs_13_1_pct": -22.5,
+   "total_bytes_including_recovery": "3,543 (no recovery) vs generic 9,139 incl. targeted recovery plus an extra turn",
+   "required_preserved": "50/50 (decoded by an independent decoder)"
+  },
+  "audit-report": "770 -> 770 (no change)",
+  "suite-pass-report": "281 -> 281 (no change)",
+  "others": "unchanged (identical to the existing reducer)"
+ },
+ "rejected_ideas": [
+  "record-range recovery hints in the footer: shown rows already carry original line numbers and the folded set is their complement; extra bytes for no demonstrated need",
+  "numeric-outlier retention: no workload evidence",
+  "hooking failing runs: unsupported by evidence about updatedToolOutput on failures",
+  "timestamp delta-encoding/id inference: lossy or workload-specific"
+ ],
+ "tests": {
+  "new_tests": "tests/test_reduce_structured.py now 10 (lossless factoring decode, no factoring for few rows or prefix-equal values)",
+  "final_regression": "tests/ all OK; benchmarks.test_harness 17 OK"
+ },
+ "live_proof_prepared": {
+  "arms_order": "N R R N",
+  "task": "incident-triage (full task, independent Docker acceptance)",
+  "limits": "8 turns, 180 s, $0.20 per session",
+  "cap_usd": 0.8,
+  "gate": [
+   "python3 replay.py",
+   "cat events.log"
+  ],
+  "offline_checks": "10/10 (same model/effort/permissions/sandbox, gate identical and first, N only native 8000 limit, R reducer hook without native limit)",
+  "runner": "benchmarks/proof.py (prepare/execute/report; enforces the cap including failed attempts)",
+  "status": "NOT RUN - awaiting approval"
+ },
+ "limitations": [
+  "offline; no provider-measured savings",
+  "the model's reading of the factored table (prefix header, hoisted constants) is untested live",
+  "only the replay-type report changed; the 12.4.4 retrieval time/token overhead of the generic reducer is not shown to be removed until the live proof",
+  "token estimates are bytes/4"
+ ]
+}
