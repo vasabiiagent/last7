@@ -1,0 +1,33 @@
+{
+ "mission": "12.1.6",
+ "kind": "offline integrity gate (no AI session)",
+ "live_sessions_run": 0,
+ "eight_unexpected_lines": {
+  "finding": "not corruption: the first Bash result contained the report plus the 8 newline-terminated lines of ledger.py",
+  "evidence": [
+   "spill 19,181 B = 18,911 B (audit.py output, reproduced offline) + 270 B",
+   "270 B is exactly the size of the starter ledger.py (starter and solution are both 270 B)",
+   "hook event log: Bash outputs of 19,471 / 3,565 / 135 observed bytes; the spill is the single hash-named file of the first call",
+   "the spill tail is the buggy ledger.py source"
+  ],
+  "mechanism_hypothesis": "the model ran a compound command (report then a read-only file print); Claude Code auto-allows read-only commands, so the allow-list did not stop it. Consistent with the arithmetic, not directly observed (raw stream was not persisted)",
+  "consequence": "the allowed-command list is not an isolation boundary; internal LAST7 state was reachable by sandboxed read-only Bash"
+ },
+ "isolation_enforced": "sandbox filesystem.denyRead now lists .last7/runtime/{events,state,salt} for every arm (OS level, covers Bash cat/grep); Read tool deny rules narrowed likewise; spill directory remains readable; Edit(.last7) denied. Offline-checked in plan config; effect on a live Bash read is not yet observed",
+ "integrity_verifier": "wrapper logs sha256/bytes/lines of the original stdout (no content); verifier recomputes spill sha256/bytes/lines, checks recovered==original, extracts the notice path from the stream's tool_result, regenerates the expected view from the spill and requires it inside the stream text, and counts WARN lines/summary in the model-facing text",
+ "offline_verified": {
+  "R_reducer_hook_no_limit": true,
+  "R_only_permission_difference_is_spill_readable": true,
+  "os_sandbox_hides_last7_state_not_spill": true,
+  "e2e_wrapper_emits_updatedToolOutput_same_schema": true,
+  "e2e_warnings_and_summary_visible_after_reduction": true,
+  "e2e_exact_recovery": true,
+  "e2e_wrapper_logs_original_hash_equal_to_spill": true,
+  "e2e_integrity_verifier": true,
+  "e2e_reduction_pct": 87.2
+ },
+ "plugin_compat": "builtin cc-plugin-agents-md/telemetry/plugin-authoring present in init; the canary showed the reducer firing (reduced_results=1) alongside them; every run now records hook_started counts by event and name; fail-open covered by tests (unwritable spill, internal exception, conflicting or malformed settings)",
+ "screening_plan_root": "/private/var/folders/cr/sr8bmvvs3mgf70vl7qggq4mh0000gn/T/last7-efficiency-16xqm32h",
+ "canary_plan_root": "/private/var/folders/cr/sr8bmvvs3mgf70vl7qggq4mh0000gn/T/last7-efficiency-ysmtpzku",
+ "next_live_step": "one bounded canary R session (12 turns, 240 s, $0.40) to capture the model-facing hash evidence; screening not executed"
+}

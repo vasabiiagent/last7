@@ -137,6 +137,8 @@ def trial_settings(plan, arm, log, project):
             v = plan["v080_root"]
             iso["sandbox"]["filesystem"]["denyRead"] = [*iso["sandbox"]["filesystem"]["denyRead"], v]
             iso["permissions"]["deny"] = [*iso["permissions"]["deny"], f"Read({v}/**)", f"Edit({v}/**)"]
+        fs = iso["sandbox"]["filesystem"]  # OS-level: even sandboxed `cat`/`grep` cannot read LAST7 internals (spill stays readable)
+        fs["denyRead"] = [*fs["denyRead"], *(str(Path(project) / ".last7" / "runtime" / n) for n in ("events", "state", "salt"))]
         cfg["sandbox"] = iso["sandbox"]
         cfg["permissions"]["deny"] = sorted({*cfg["permissions"]["deny"], *iso["permissions"]["deny"]})
     return cfg
@@ -406,6 +408,7 @@ def run_trial(root, identifier, *, synthetic_stream=None):
         "init_meta": measure.init_meta(init),
         "quota": quota.observe(measure.records(raw)[0]),
         "reduction": measure.reduction_evidence(measure.records(raw)[0]),
+        "integrity": measure.reduction_integrity(measure.records(raw)[0], log, project) if arm == "R" else None,
         "status": status, "started_utc": started, "exit_code": exit_code,
         "provider_setup_confirmed": setup_ok, "guard_setup_confirmed": guard_ok,
         "provider_checks": provider_checks, "provider_builtin_plugins": inventory,

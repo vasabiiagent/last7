@@ -110,7 +110,7 @@ class LiveProofPrep(unittest.TestCase):
             {"type": "tool_result", "tool_use_id": "1", "content": "[LAST7 reduced successful output: 1 of 9]"},
             {"type": "tool_result", "tool_use_id": "2", "content": "Output too large (20KB). Full output saved to: /t/tool-results/a"}]}}]
         self.assertEqual(measure.reduction_evidence(ev), {"tool_result_bytes": sum(len(c["content"]) for c in ev[0]["message"]["content"][1:]), "reduced_results": 1,
-                                                          "native_spills": 1, "recovery_reads": 1})
+                                                          "native_spills": 1, "recovery_reads": 1, "hook_starts": {}})
 
     def test_arm_settings(self):
         from benchmarks import run
@@ -122,3 +122,29 @@ class LiveProofPrep(unittest.TestCase):
         self.assertIn("Edit(.last7)", r["permissions"]["deny"])
         self.assertFalse({"Read(.last7)", "Read(.last7/**)", "Read(.last7/runtime/**)"} & set(r["permissions"]["deny"]))  # only the spill is readable
         self.assertIn("--reduce", json.dumps(r["hooks"]["PostToolUse"]))
+
+
+class FailOpen(Reducer):
+    def test_unwritable_spill_and_internal_error_fail_open(self):
+        raw = _payload(self.root, NOISE)
+        with mock.patch.object(store, "_make", side_effect=OSError("denied")):
+            self.assertIsNone(self.run_hook(raw))
+        with mock.patch.object(reduce, "reduce", side_effect=RuntimeError("boom")):
+            self.assertEqual(guard.handle_hook(raw, reduce=True), "")
+        self.assertIsNotNone(self.run_hook(raw))  # and works again once the fault is gone
+
+    def test_integrity_verifier_detects_tampering(self):
+        from benchmarks import measure
+        res = self.run_hook(_payload(self.root, NOISE))
+        view = res["stdout"]
+        spill = Path(view.rsplit("Full output: ", 1)[1].rstrip("]"))
+        import hashlib
+        data = spill.read_bytes()
+        log = self.root / "h.jsonl"
+        log.write_text(json.dumps({"orig": {"sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data),
+                                            "lines": data.count(b"\n"), "reduced_bytes": len(view)}}) + "\n")
+        ev = [{"message": {"content": [{"type": "tool_result", "content": view}]}}]
+        good = measure.reduction_integrity(ev, log, self.root)["results"][0]
+        self.assertTrue(good["recovered_identical"] and good["model_facing_contains_expected_view"])
+        spill.write_bytes(data + b"x")
+        self.assertFalse(measure.reduction_integrity(ev, log, self.root)["results"][0]["recovered_identical"])

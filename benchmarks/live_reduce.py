@@ -44,6 +44,7 @@ def prepare(out):
     for a in base:  # per-project sandbox paths differ only by workspace name; compare shape
         base[a]["sandbox"]["filesystem"]["allowWrite"] = ["W"]
         base[a]["sandbox"]["filesystem"]["denyWrite"] = []
+        base[a]["sandbox"]["filesystem"]["denyRead"] = [d for d in base[a]["sandbox"]["filesystem"]["denyRead"] if "/project/" not in d]
         base[a]["permissions"]["deny"] = sorted(d for d in base[a]["permissions"]["deny"] if "/project" not in d)
     checks = {
         "arms_A_N_R": {s["arm"] for s in sched} == {"A", "N", "R"},
@@ -58,6 +59,9 @@ def prepare(out):
         "R_reducer_hook_no_limit": "bashOutputMaxChars" not in cfg["R"] and "--reduce" in pj(cfg["R"]["hooks"]["PostToolUse"]),
         "R_only_permission_difference_is_spill_readable": base["A"]["permissions"]["deny"] != base["R"]["permissions"]["deny"]
             and "Read(.last7)" not in base["R"]["permissions"]["deny"] and "Read(.last7/runtime/events/**)" in base["R"]["permissions"]["deny"],
+        "os_sandbox_hides_last7_state_not_spill": all(
+            any(d.endswith(f"/project/.last7/runtime/{n}") for d in c["sandbox"]["filesystem"]["denyRead"]) for n in ("events", "state", "salt")
+            for c in cfg.values()) and not any("spill" in d for c in cfg.values() for d in c["sandbox"]["filesystem"]["denyRead"]),
         "canary_is_single_R_session": [s["arm"] for s in plans["canary"][1]["schedule"]] == ["R"],
     }
     # end-to-end offline integration through the real wrapper with the frozen workload's own verbose output
@@ -79,6 +83,17 @@ def prepare(out):
     checks["e2e_wrapper_emits_updatedToolOutput_same_schema"] = o["hookEventName"] == "PostToolUse" and set(o["updatedToolOutput"]) == {"stdout", "stderr", "interrupted", "isImage"}
     checks["e2e_warnings_and_summary_visible_after_reduction"] = new.count("WARN ") == text.count("WARN ") == 7 and "audit complete: 170 accounts, 7 warnings" in new
     checks["e2e_exact_recovery"] = ref.read_text() == text
+    rows = [json.loads(l) for l in log.read_text().splitlines()]
+    import hashlib
+    checks["e2e_wrapper_logs_original_hash_equal_to_spill"] = any(
+        r.get("orig", {}).get("sha256") == hashlib.sha256(ref.read_bytes()).hexdigest() and r["orig"]["bytes"] == len(text.encode())
+        and r["orig"]["lines"] == text.count("\n") and "reduced_bytes" in r["orig"] for r in rows)
+    ev_stream = [{"message": {"content": [{"type": "tool_result", "tool_use_id": "t1", "content": [{"type": "text", "text": new}]}]}}]
+    integ = measure.reduction_integrity(ev_stream, log, proj)
+    checks["e2e_integrity_verifier"] = (integ["results"] and integ["results"][0]["recovered_identical"]
+                                        and integ["results"][0]["model_facing_contains_expected_view"]
+                                        and integ["results"][0]["warn_model_facing"] == integ["results"][0]["warn_original"] == 7
+                                        and integ["unmatched_stream_results"] == 0)
     checks["e2e_reduction_pct"] = round(100 * (1 - len(new) / len(text)), 1)
     ev = {"schema": 1, "mission": "12.1.4", "kind": "offline preparation (no AI session)", "live_sessions_run": 0,
           "workload": TASK, "workload_stdout_bytes": len(text), "limits": LIMITS, "checks": checks,

@@ -209,8 +209,11 @@ def guard_metrics(path, arm):
 
 def reduction_evidence(events):
     """Counts only (no content): tool-result bytes, reduced or natively spilled results, reads that fetch a saved output."""
-    uses, out = {}, {"tool_result_bytes": 0, "reduced_results": 0, "native_spills": 0, "recovery_reads": 0}
+    uses, out = {}, {"tool_result_bytes": 0, "reduced_results": 0, "native_spills": 0, "recovery_reads": 0, "hook_starts": {}}
     for e in events:
+        if e.get("type") == "system" and e.get("subtype") == "hook_started":
+            k = f"{e.get('hook_event')}:{str(e.get('hook_name'))[:40]}"
+            out["hook_starts"][k] = out["hook_starts"].get(k, 0) + 1
         msg = e.get("message") if isinstance(e.get("message"), dict) else {}
         content = msg.get("content")
         for b in content if isinstance(content, list) else []:
@@ -226,4 +229,47 @@ def reduction_evidence(events):
                 out["tool_result_bytes"] += len(t.encode("utf-8", "replace"))
                 out["reduced_results"] += "[LAST7 reduced successful output" in t
                 out["native_spills"] += "Output too large" in t
+    return out
+
+
+def reduction_integrity(events, log_path, project):
+    """Hashes and counts only. Ties together: the original output the hook received (wrapper log), the spill file,
+    and the reduced text the model's stream actually contains. Critical lines are counted by the workload's own markers."""
+    import hashlib
+    from pathlib import Path
+    from last7 import reduce
+    rows = [json.loads(l)["orig"] for l in Path(log_path).read_text().splitlines() if l.strip().startswith("{") and '"orig"' in l] \
+        if Path(log_path).is_file() else []
+    spill = Path(project) / ".last7" / "runtime" / "spill"
+    stream = []
+    for e in events:
+        msg = e.get("message") if isinstance(e.get("message"), dict) else {}
+        for b in msg.get("content") if isinstance(msg.get("content"), list) else []:
+            if isinstance(b, dict) and b.get("type") == "tool_result":
+                c = b.get("content")
+                t = c if isinstance(c, str) else "\n".join(x.get("text", "") for x in c if isinstance(x, dict)) if isinstance(c, list) else ""
+                if "[LAST7 reduced successful output" in t:
+                    stream.append(t)
+    out = {"hook_outputs_seen": len(rows), "hook_reductions": sum("reduced_bytes" in r for r in rows), "stream_reduced_results": len(stream), "results": []}
+    for r in (r for r in rows if "reduced_bytes" in r):
+        f = spill / (r["sha256"][:24] + ".txt")
+        item = {"orig_sha256": r["sha256"][:16], "orig_bytes": r["bytes"], "orig_lines": r["lines"], "spill_exists": f.is_file()}
+        if f.is_file():
+            data = f.read_bytes()
+            item.update(spill_sha256=hashlib.sha256(data).hexdigest()[:16], spill_bytes=len(data), spill_lines=data.count(b"\n"),
+                        recovered_identical=hashlib.sha256(data).hexdigest() == r["sha256"] and len(data) == r["bytes"] and data.count(b"\n") == r["lines"])
+            def _view(t):  # the reference path in the notice is the harness-visible spelling of the spill path
+                ref = t.rsplit("Full output: ", 1)[-1].split("]", 1)[0]
+                return reduce.reduce(data.decode("utf-8", "surrogateescape"), ref, 0) if ref.endswith(f.name) else None
+            seen = next((t for t in stream if _view(t) and _view(t) in t), None)
+            expected = _view(seen) if seen else ""
+            item["model_facing_contains_expected_view"] = seen is not None
+            if seen is not None:
+                full = data.decode("utf-8", "surrogateescape")
+                item.update(view_sha256=hashlib.sha256(expected.encode()).hexdigest()[:16], view_bytes=len(expected.encode()),
+                            stream_result_bytes=len(seen.encode()),
+                            warn_original=full.count("WARN "), warn_model_facing=seen.count("WARN "),
+                            summary_model_facing=full.rstrip().split("\n")[-1] in seen or "audit complete:" in seen)
+        out["results"].append(item)
+    out["unmatched_stream_results"] = max(0, len(stream) - sum(bool(i.get("model_facing_contains_expected_view")) for i in out["results"]))
     return out

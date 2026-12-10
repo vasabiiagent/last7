@@ -1,5 +1,6 @@
 """Invoke the unchanged LAST7 hook and forward its stdout verbatim."""
 
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -45,10 +46,16 @@ def main():
     if session_start and isinstance(payload.get("session_id"), str):
         guard_event = any(event.get("ev") == "reset" for event in
                           store.session_events(Path.cwd(), payload["session_id"]))
-    store.append_line(Path(sys.argv[1]), json.dumps({
-        "seconds": elapsed, "session_start": session_start, "guard_event": guard_event,
-        "exit_code": result.returncode, "context_bytes": len(context.encode("utf-8")),
-    }) + "\n")
+    row = {"seconds": elapsed, "session_start": session_start, "guard_event": guard_event,
+           "exit_code": result.returncode, "context_bytes": len(context.encode("utf-8"))}
+    resp = payload.get("tool_response")
+    if payload.get("hook_event_name") == "PostToolUse" and isinstance(resp, dict) and isinstance(resp.get("stdout"), str):
+        data = resp["stdout"].encode("utf-8", "surrogateescape")  # integrity evidence only: hash and counts, never content
+        row["orig"] = {"sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data), "lines": data.count(b"\n")}
+        new = (json.loads(output).get("hookSpecificOutput", {}).get("updatedToolOutput") or {}).get("stdout") if output else None
+        if isinstance(new, str):
+            row["orig"]["reduced_bytes"] = len(new.encode("utf-8"))
+    store.append_line(Path(sys.argv[1]), json.dumps(row) + "\n")
     sys.stdout.buffer.write(output)
 
 
