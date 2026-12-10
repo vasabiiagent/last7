@@ -393,7 +393,7 @@ def run_trial(root, identifier, *, synthetic_stream=None):
     starter, prompt, _ = challenge_paths(challenge)
     files = [starter, *reference_paths(challenge)]
     if (challenge_hashes(challenge) != plan["challenges"][challenge]
-            or {path.name for path in project.iterdir()} != {path.name for path in files} | (fixture_module(challenge).NAMES if fixture_module(challenge) else set())
+            or {path.name for path in project.iterdir()} != {path.name for path in files} | (fixture_module(challenge).NAMES if fixture_module(challenge) else set()) | ({".last7"} if arm == "G" else set())
             or not all(unchanged(project / path.name, path) for path in files) or log.exists()):
         raise ValueError("prepared starting files changed")
     config = directory / "settings.json"
