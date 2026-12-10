@@ -1,0 +1,549 @@
+[
+ {
+  "workload": "git-review-35k (frozen 14.1.2 workload)",
+  "command": "git diff review-base review-head",
+  "exit_native": 0,
+  "exit_gateway": 0,
+  "exit_rtk": 0,
+  "native_bytes": 35623,
+  "gateway_rewrote": true,
+  "gateway_reduced": true,
+  "bytes": {
+   "native": 35623,
+   "rtk": 8519,
+   "previous_last7": null,
+   "gateway_last7": 5405
+  },
+  "previous_last7_note": "unreachable: host persists the output first (preview 2301 B observed at 35.6 KB)",
+  "wall_seconds": {
+   "native": 0.01,
+   "rtk": 0.021,
+   "gateway": 0.056
+  },
+  "gateway_exact_recovery": true,
+  "stderr_identical": true,
+  "preservation": {
+   "rtk": {
+    "files": [
+     10,
+     10
+    ],
+    "changed": [
+     1037,
+     1426
+    ],
+    "changed_in_modified_files": [
+     33,
+     33
+    ],
+    "hunks": [
+     12,
+     12
+    ]
+   },
+   "gateway_last7": {
+    "files": [
+     10,
+     10
+    ],
+    "changed": [
+     59,
+     1426
+    ],
+    "changed_in_modified_files": [
+     33,
+     33
+    ],
+    "hunks": [
+     12,
+     12
+    ]
+   }
+  },
+  "defect_lines_visible": {
+   "native": [
+    "bulk",
+    "reserve",
+    "round",
+    "expiry",
+    "band",
+    "mutable"
+   ],
+   "rtk": [
+    "bulk",
+    "reserve",
+    "round",
+    "expiry",
+    "band",
+    "mutable"
+   ],
+   "gateway_last7": [
+    "bulk",
+    "reserve",
+    "round",
+    "expiry",
+    "mutable"
+   ]
+  }
+ },
+ {
+  "workload": "git-diff-178k",
+  "command": "git diff a757988~12 a757988",
+  "exit_native": 0,
+  "exit_gateway": 0,
+  "exit_rtk": 0,
+  "native_bytes": 178095,
+  "gateway_rewrote": true,
+  "gateway_reduced": true,
+  "bytes": {
+   "native": 178095,
+   "rtk": 36161,
+   "previous_last7": null,
+   "gateway_last7": 40889
+  },
+  "previous_last7_note": "unreachable: host persists the output first (preview 2301 B observed at 35.6 KB)",
+  "wall_seconds": {
+   "native": 0.012,
+   "rtk": 0.021,
+   "gateway": 0.069
+  },
+  "gateway_exact_recovery": true,
+  "stderr_identical": true,
+  "preservation": {
+   "rtk": {
+    "files": [
+     30,
+     30
+    ],
+    "changed": [
+     1083,
+     3791
+    ],
+    "changed_in_modified_files": [
+     14,
+     289
+    ],
+    "hunks": [
+     11,
+     44
+    ]
+   },
+   "gateway_last7": {
+    "files": [
+     30,
+     30
+    ],
+    "changed": [
+     998,
+     3791
+    ],
+    "changed_in_modified_files": [
+     289,
+     289
+    ],
+    "hunks": [
+     44,
+     44
+    ]
+   }
+  }
+ },
+ {
+  "workload": "git-diff-stress-big",
+  "command": "git diff a757988~40 a757988",
+  "exit_native": 0,
+  "exit_gateway": 0,
+  "exit_rtk": 0,
+  "native_bytes": 2618361,
+  "gateway_rewrote": true,
+  "gateway_reduced": false,
+  "bytes": {
+   "native": 2618361,
+   "rtk": 46737,
+   "previous_last7": null,
+   "gateway_last7": 2618361
+  },
+  "previous_last7_note": "unreachable: host persists the output first (preview 2301 B observed at 35.6 KB)",
+  "wall_seconds": {
+   "native": 0.029,
+   "rtk": 0.045,
+   "gateway": 0.331
+  },
+  "gateway_exact_recovery": true,
+  "stderr_identical": true,
+  "preservation": {
+   "rtk": {
+    "files": [
+     100,
+     176
+    ],
+    "changed": [
+     2957,
+     51158
+    ],
+    "changed_in_modified_files": [
+     88,
+     887
+    ],
+    "hunks": [
+     30,
+     223
+    ]
+   },
+   "gateway_last7": {
+    "files": [
+     176,
+     176
+    ],
+    "changed": [
+     51158,
+     51158
+    ],
+    "changed_in_modified_files": [
+     887,
+     887
+    ],
+    "hunks": [
+     223,
+     223
+    ]
+   }
+  }
+ },
+ {
+  "workload": "git-diff-medium-9.7k",
+  "command": "git diff a85b0d5~1 a85b0d5 -- last7 tests",
+  "exit_native": 0,
+  "exit_gateway": 0,
+  "exit_rtk": 0,
+  "native_bytes": 9697,
+  "gateway_rewrote": true,
+  "gateway_reduced": false,
+  "bytes": {
+   "native": 9697,
+   "rtk": 9686,
+   "previous_last7": 9697,
+   "gateway_last7": 9697
+  },
+  "previous_last7_note": null,
+  "wall_seconds": {
+   "native": 0.01,
+   "rtk": 0.016,
+   "gateway": 0.044
+  },
+  "gateway_exact_recovery": true,
+  "stderr_identical": true,
+  "preservation": {
+   "rtk": {
+    "files": [
+     2,
+     2
+    ],
+    "changed": [
+     151,
+     151
+    ],
+    "changed_in_modified_files": [
+     81,
+     81
+    ],
+    "hunks": [
+     3,
+     3
+    ]
+   },
+   "gateway_last7": {
+    "files": [
+     2,
+     2
+    ],
+    "changed": [
+     151,
+     151
+    ],
+    "changed_in_modified_files": [
+     81,
+     81
+    ],
+    "hunks": [
+     3,
+     3
+    ]
+   },
+   "previous_last7": {
+    "files": [
+     2,
+     2
+    ],
+    "changed": [
+     151,
+     151
+    ],
+    "changed_in_modified_files": [
+     81,
+     81
+    ],
+    "hunks": [
+     3,
+     3
+    ]
+   }
+  }
+ },
+ {
+  "workload": "git-diff-small-2.9k",
+  "command": "git diff e9d8ac8~1 e9d8ac8 -- last7/reduce.py",
+  "exit_native": 0,
+  "exit_gateway": 0,
+  "exit_rtk": 0,
+  "native_bytes": 2865,
+  "gateway_rewrote": true,
+  "gateway_reduced": false,
+  "bytes": {
+   "native": 2865,
+   "rtk": 2882,
+   "previous_last7": 2865,
+   "gateway_last7": 2865
+  },
+  "previous_last7_note": null,
+  "wall_seconds": {
+   "native": 0.008,
+   "rtk": 0.015,
+   "gateway": 0.042
+  },
+  "gateway_exact_recovery": true,
+  "stderr_identical": true,
+  "preservation": {
+   "rtk": {
+    "files": [
+     1,
+     1
+    ],
+    "changed": [
+     30,
+     30
+    ],
+    "changed_in_modified_files": [
+     30,
+     30
+    ],
+    "hunks": [
+     2,
+     2
+    ]
+   },
+   "gateway_last7": {
+    "files": [
+     1,
+     1
+    ],
+    "changed": [
+     30,
+     30
+    ],
+    "changed_in_modified_files": [
+     30,
+     30
+    ],
+    "hunks": [
+     2,
+     2
+    ]
+   }
+  }
+ },
+ {
+  "workload": "git-log-stat-40",
+  "command": "git log -40 --stat a757988",
+  "exit_native": 0,
+  "exit_gateway": 0,
+  "exit_rtk": 0,
+  "native_bytes": 27835,
+  "gateway_rewrote": true,
+  "gateway_reduced": true,
+  "bytes": {
+   "native": 27835,
+   "rtk": 27835,
+   "previous_last7": null,
+   "gateway_last7": 11954
+  },
+  "previous_last7_note": "unreachable: host persists the output first (preview 2301 B observed at 35.6 KB)",
+  "wall_seconds": {
+   "native": 0.018,
+   "rtk": 0.021,
+   "gateway": 0.057
+  },
+  "gateway_exact_recovery": true,
+  "stderr_identical": true,
+  "preservation": {
+   "rtk": {
+    "commits": [
+     40,
+     40
+    ],
+    "subjects": [
+     40,
+     40
+    ]
+   },
+   "gateway_last7": {
+    "commits": [
+     40,
+     40
+    ],
+    "subjects": [
+     40,
+     40
+    ]
+   }
+  }
+ },
+ {
+  "workload": "git-log-oneline-3 (low output)",
+  "command": "git log -3 --oneline a757988",
+  "exit_native": 0,
+  "exit_gateway": 0,
+  "exit_rtk": 0,
+  "native_bytes": 370,
+  "gateway_rewrote": true,
+  "gateway_reduced": false,
+  "bytes": {
+   "native": 370,
+   "rtk": 332,
+   "previous_last7": 370,
+   "gateway_last7": 370
+  },
+  "previous_last7_note": null,
+  "wall_seconds": {
+   "native": 0.008,
+   "rtk": 0.011,
+   "gateway": 0.042
+  },
+  "gateway_exact_recovery": true,
+  "stderr_identical": true,
+  "preservation": {
+   "rtk": {
+    "commits": [
+     0,
+     0
+    ],
+    "subjects": [
+     0,
+     0
+    ]
+   },
+   "gateway_last7": {
+    "commits": [
+     0,
+     0
+    ],
+    "subjects": [
+     0,
+     0
+    ]
+   }
+  }
+ },
+ {
+  "workload": "pytest-pass-verbose",
+  "command": "pytest -v",
+  "exit_native": 0,
+  "exit_gateway": 0,
+  "exit_rtk": 0,
+  "native_bytes": 14571,
+  "gateway_rewrote": true,
+  "gateway_reduced": true,
+  "bytes": {
+   "native": 14571,
+   "rtk": 28,
+   "previous_last7": 366,
+   "gateway_last7": 384
+  },
+  "previous_last7_note": null,
+  "wall_seconds": {
+   "native": 0.334,
+   "rtk": 0.012,
+   "gateway": 0.051
+  },
+  "gateway_exact_recovery": true,
+  "stderr_identical": true,
+  "preservation": {
+   "rtk": {
+    "final": [
+     0,
+     1
+    ],
+    "warn": [
+     0,
+     0
+    ]
+   },
+   "gateway_last7": {
+    "final": [
+     1,
+     1
+    ],
+    "warn": [
+     0,
+     0
+    ]
+   },
+   "previous_last7": {
+    "final": [
+     1,
+     1
+    ],
+    "warn": [
+     0,
+     0
+    ]
+   }
+  }
+ },
+ {
+  "workload": "pytest-fail-verbose",
+  "command": "pytest -v",
+  "exit_native": 1,
+  "exit_gateway": 1,
+  "exit_rtk": 1,
+  "native_bytes": 16432,
+  "gateway_rewrote": true,
+  "gateway_reduced": true,
+  "bytes": {
+   "native": 16432,
+   "rtk": 1262,
+   "previous_last7": 16432,
+   "gateway_last7": 2794
+  },
+  "previous_last7_note": null,
+  "wall_seconds": {
+   "native": 0.088,
+   "rtk": 0.015,
+   "gateway": 0.051
+  },
+  "gateway_exact_recovery": true,
+  "stderr_identical": true,
+  "preservation": {
+   "rtk": {
+    "ids": [
+     4,
+     6
+    ],
+    "final": [
+     0,
+     1
+    ]
+   },
+   "gateway_last7": {
+    "ids": [
+     6,
+     6
+    ],
+    "final": [
+     1,
+     1
+    ]
+   }
+  }
+ }
+]

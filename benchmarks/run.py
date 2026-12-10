@@ -57,7 +57,7 @@ def fixture_module(challenge):
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
-HOOK_ARMS = ("B", "C", "V", "R")  # R: reducer only (Mission 12.1.4); N: native bashOutputMaxChars=8000, no hooks   # B: LAST7 advisory hooks; C: same hooks plus opted-in active intervention; V: published v0.8.0 tree, active
+HOOK_ARMS = ("B", "C", "V", "R", "G")  # R: reducer only (Mission 12.1.4); N: native bashOutputMaxChars=8000, no hooks   # B: LAST7 advisory hooks; C: same hooks plus opted-in active intervention; V: published v0.8.0 tree, active
 BASH_ALLOW = "Bash(python3 -m unittest:*)"
 
 
@@ -121,14 +121,14 @@ def settings(arm, log, *, optimize=False):
     }
     if arm == "N":
         config["bashOutputMaxChars"] = 8000
-    if arm == "R":  # the reducer's spill file lives in .last7/runtime/spill and must stay readable by the model
+    if arm in ("R", "G"):  # G (Mission 14.1.2b): reducer + pre-execution gateway. The reducer's spill file lives in .last7/runtime/spill and must stay readable by the model
         config["permissions"]["deny"] = ["Edit(.last7)", "Read(.last7/runtime/events/**)", "Read(.last7/runtime/state/**)",
                                          "Read(.last7/runtime/salt)", "Read(.last7/runtime/*.json)", "Read(.last7/runtime/*.jsonl)"]
     if arm in HOOK_ARMS:
         command = shlex.join([sys.executable, "-I", "-B", str(HERE / "timed_hook.py"), str(log),
-                              *(["--optimize"] if optimize else []), *(["--reduce"] if arm == "R" else [])])
+                              *(["--optimize"] if optimize else []), *(["--reduce"] if arm in ("R", "G") else []), *(["--gateway"] if arm == "G" else [])])
         descriptor = {"type": "command", "command": command, "timeout": 10}
-        events = HOOK_EVENTS + ((("PreToolUse", "*"),) if optimize else ())
+        events = HOOK_EVENTS + ((("PreToolUse", "*"),) if optimize else (("PreToolUse", "Bash"),) if arm == "G" else ())
         config["hooks"] = {
             event: [{"hooks": [descriptor], **({"matcher": matcher} if matcher else {})}]
             for event, matcher in events
@@ -159,6 +159,9 @@ def trial_settings(plan, arm, log, project):
             iso["permissions"]["deny"] = [*iso["permissions"]["deny"], f"Read({v}/**)", f"Edit({v}/**)"]
         fs = iso["sandbox"]["filesystem"]  # OS-level: even sandboxed `cat`/`grep` cannot read LAST7 internals (spill stays readable)
         fs["denyRead"] = [*fs["denyRead"], *(str(Path(project) / ".last7" / "runtime" / n) for n in ("events", "state", "salt"))]
+        if arm == "G":   # the sandboxed wrapper must write the exact original into .last7/runtime/spill: deny the other runtime parts, not all of .last7
+            wd = iso["sandbox"]["filesystem"]["denyWrite"]
+            iso["sandbox"]["filesystem"]["denyWrite"] = [x for x in wd if not x.endswith("/.last7")] + [f"{project}/.last7/runtime/{n}" for n in ("events", "state", "salt")]
         cfg["sandbox"] = iso["sandbox"]
         cfg["permissions"]["deny"] = sorted({*cfg["permissions"]["deny"], *iso["permissions"]["deny"]})
     if arm in ("D1", "D2"):
@@ -236,7 +239,7 @@ def evaluate(project, challenge, arm, *, trusted_fixture=False, isolation=None, 
         meta = project / ".claude"  # Claude Code sandbox metadata: only the exact empty real directory `.cc-writes`
         if "Bash" in tools and ".claude" in children:
             mark = meta / ".cc-writes"
-            if (meta.is_symlink() or not meta.is_dir() or {e.name for e in meta.iterdir()} - {".cc-writes"}
+            if (meta.is_symlink() or not meta.is_dir() or {e.name for e in meta.iterdir()} - {".cc-writes", *(("settings.local.json",) if arm == "G" else ())}
                     or (mark.exists() and (mark.is_symlink() or not mark.is_dir() or any(mark.iterdir())))):
                 return {"status": "invalid_deliverable"}
             children.discard(".claude")
@@ -307,7 +310,9 @@ def claude_command(executable, plan, config, tools=None, mcp=None):
     tools = tuple(tools or plan.get("tools", measure.TOOLS))
     allowed = [plan.get("bash_allow", BASH_ALLOW) if tool == "Bash" else tool for tool in tools]
     if plan.get("_arm") == "D1":
-        allowed += plan.get("rtk_allow", ["Bash(rtk read:*)"])   # the rewritten form of an allowed command; rewriting is RTK's own mechanism
+        allowed += plan.get("rtk_allow", ["Bash(rtk read:*)"])
+    if plan.get("_arm") == "G":
+        allowed += plan.get("gateway_allow", [])   # the rewritten form of an allowed command; rewriting is RTK's own mechanism
     if mcp:  # Mission 12.4: the one competitor MCP server of this session, its tools allowed by exact name
         from . import rivals
         allowed += list(rivals.CM_TOOLS)

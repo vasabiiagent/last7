@@ -7,6 +7,7 @@ Limits per session: 12 turns, 240 s, $0.30; aggregate $1.20. Provider tokens onl
 import json
 import os
 import re
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -18,7 +19,7 @@ TASK = "diff-review"
 CMD = "git diff review-base review-head"
 LIMITS = {"max_turns": 12, "timeout_s": 240, "budget_usd": 0.30}
 CAP_USD = 1.20
-ORDERS = [("D1", "R"), ("R", "D1")]
+ORDERS = [("D1", "G"), ("G", "D1")]
 IMAGE = "python@sha256:f78d4aeebc7903c6a445e7480e2d765dc0f67e6d235564e66f1f556172e60612"
 
 
@@ -29,6 +30,13 @@ def prepare(rival_root):
                        orders={TASK: ORDERS}, bash_allow=f"Bash({CMD})", rival_root=rival_root, gate=(CMD,))
     plan = run.load_json(root / "plan.json")
     plan["rtk_allow"] = [f"Bash(rtk {CMD})"]
+    from last7 import gateway
+    plan["gateway_allow"] = [f"Bash({gateway.launcher()} {CMD})"]   # the host must authorize the rewritten form itself; nothing is auto-approved
+    for sd in plan["schedule"]:
+        if sd["arm"] == "G":   # the gateway only rewrites when an allow rule for the ORIGINAL command is visible in the project's settings
+            c = root / sd["id"] / "project" / ".claude"
+            c.mkdir(exist_ok=True)
+            (c / "settings.local.json").write_text(json.dumps({"permissions": {"allow": [f"Bash({CMD})"]}}))
     run.write_json(root / "plan.json", plan)
     return root
 
@@ -55,45 +63,57 @@ def preflight(rival_root, out=None):
     root = prepare(rival_root)
     plan = run.load_json(root / "plan.json")
     ids = {s["arm"]: s["id"] for s in plan["schedule"][:2]}
-    ck = {"schedule": [s["arm"] for s in plan["schedule"]] == ["D1", "R", "R", "D1"]}
+    ck = {"schedule": [s["arm"] for s in plan["schedule"]] == ["D1", "G", "G", "D1"]}
     proj = {a: root / ids[a] / "project" for a in ids}
-    cfg = {a: run.trial_settings(plan, a, root / f"{a}.jsonl", proj[a]) for a in ("D1", "R")}
+    cfg = {a: run.trial_settings(plan, a, root / f"{a}.jsonl", proj[a]) for a in ("D1", "G")}
     j = lambda c: json.dumps(c, sort_keys=True)  # noqa: E731
     ck["gate_first_in_both_arms"] = all("mech_gate.py" in c["hooks"]["PreToolUse"][0]["hooks"][0]["command"] for c in cfg.values())
     ck["gate_exact_command"] = mech_gate.decide({"hook_event_name": "PreToolUse", "tool_input": {"command": CMD}}, (CMD,)) == "" and \
         "HARNESS-REJECT" in mech_gate.decide({"hook_event_name": "PreToolUse", "tool_input": {"command": "cat shop/auth.py"}}, (CMD,))
     strip = lambda c, p: json.dumps(c, sort_keys=True).replace(str(p), "P")  # noqa: E731
     n = lambda v, a: json.loads(json.dumps(v).replace(str(proj[a]), "P"))  # noqa: E731
-    fr, fd = n(cfg["R"]["sandbox"], "R"), n(cfg["D1"]["sandbox"], "D1")
+    fr, fd = n(cfg["G"]["sandbox"], "G"), n(cfg["D1"]["sandbox"], "D1")
     state = str(rivals.state(proj["D1"]))
     ck["sandbox_identical_except_rival_state_write"] = ({k: v for k, v in fr.items() if k != "filesystem"} == {k: v for k, v in fd.items() if k != "filesystem"}
-                                                         and fr["filesystem"]["denyRead"] == fd["filesystem"]["denyRead"] and fr["filesystem"]["denyWrite"] == fd["filesystem"]["denyWrite"]
+                                                         and fr["filesystem"]["denyRead"] == fd["filesystem"]["denyRead"]
+                                                         and [x for x in fd["filesystem"]["denyWrite"] if not x.endswith("/.last7")] == [x for x in fr["filesystem"]["denyWrite"] if "/.last7/runtime/" not in x]
                                                          and fd["filesystem"]["allowWrite"] == fr["filesystem"]["allowWrite"] + [state])
     rival_paths = {f"{t}({x}/**)" for t in ("Read", "Edit") for x in (str((Path(rival_root) / "rtk").resolve()), str(Path(state).resolve()))} | {"Read(.last7)"}
-    dr, dd = set(n(cfg["R"]["permissions"]["deny"], "R")), set(n(cfg["D1"]["permissions"]["deny"], "D1"))
+    dr, dd = set(n(cfg["G"]["permissions"]["deny"], "G")), set(n(cfg["D1"]["permissions"]["deny"], "D1"))
     ck["permissions_identical_except_rival_paths_and_last7_runtime_denies"] = (dd - dr == {x.replace("/private/var", "/var") for x in rival_paths} | {x for x in rival_paths if "/private/var" not in x} or dd - dr == rival_paths) \
         and all(x.startswith("Read(.last7/runtime/") for x in dr - dd)
     ck["rtk_hook_is_pinned_script"] = hashlib.sha256((Path(rival_root) / "rtk" / "rtk-rewrite.sh").read_bytes()).hexdigest() == rivals.RTK_HOOK_SHA256
     ck["rtk_pinned_allow"] = plan["rtk_allow"] == [f"Bash(rtk {CMD})"] and f"Bash(rtk {CMD})" in ",".join(run.claude_command("x", {**plan, "_arm": "D1"}, "c"))
-    ck["R_reduce_hook"] = "--reduce" in j(cfg["R"]["hooks"]) and "--reduce" not in j(cfg["D1"].get("hooks", {}))
+    ck["G_reduce_and_gateway_hooks"] = "--reduce --gateway" in j(cfg["G"]["hooks"]).replace('", "', " ") or ("--reduce" in j(cfg["G"]["hooks"]) and "--gateway" in j(cfg["G"]["hooks"]))
+    ck["D1_no_last7_hooks"] = "--gateway" not in j(cfg["D1"].get("hooks", {})) and "timed_hook" not in j(cfg["D1"].get("hooks", {}))
     ck["same_model_effort_limits"] = True   # a single plan: one model, effort, turns, timeout and budget for every session
     ck["workspaces_identical_head"] = len({subprocess.run(["git", "rev-parse", "review-head", "review-base"], cwd=p, capture_output=True, text=True).stdout for p in proj.values()}) == 1
     ck["rtk_state_outside_workspace"] = not str(rivals.state(proj["D1"])).startswith(str(proj["D1"]))
-    # engagement on the real diff
+    # engagement on the real diff: RTK's own hook+binary, and LAST7's REAL PreToolUse hook chain (timed_hook wrapper) followed by the wrapped command
     p = proj["D1"]
     native = subprocess.run(CMD.split(), cwd=p, capture_output=True, text=True).stdout
     env = {**os.environ, **cfg["D1"]["env"]}
-    rtk = subprocess.run([str(Path(rival_root) / "rtk" / "rtk"), *CMD.split()[:1], *CMD.split()[1:]], cwd=p, capture_output=True, text=True, env=env).stdout
-    payload = {"hook_event_name": "PostToolUse", "tool_name": "Bash", "tool_input": {"command": CMD}, "cwd": str(proj["R"]), "session_id": "s",
-               "tool_response": {"stdout": native, "stderr": "", "interrupted": False, "isImage": False}}
-    hook = subprocess.run([sys.executable, "-m", "last7", "guard", "hook", "--reduce"], input=json.dumps(payload), capture_output=True, text=True,
-                          cwd=proj["R"], env={**os.environ, "PYTHONPATH": str(run.HERE.parent), "HOME": str(root)})
-    upd = json.loads(hook.stdout)["hookSpecificOutput"]["updatedToolOutput"]["stdout"] if hook.stdout.strip() else ""
-    spill = re.search(r"Full output: (\S+?)\]", upd)
-    ck["last7_engaged"] = "[LAST7 reduced" in upd
+    rtk = subprocess.run([str(Path(rival_root) / "rtk" / "rtk"), *CMD.split()[1:2], *CMD.split()[2:]] if False else [str(Path(rival_root) / "rtk" / "rtk"), *CMD.split()], cwd=p, capture_output=True, text=True, env=env).stdout
+    pre = {"hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {"command": CMD}, "cwd": str(proj["G"]), "session_id": "s"}
+    hook_cmd = cfg["G"]["hooks"]["PreToolUse"][-1]["hooks"][0]["command"]
+    henv = {**os.environ, "CLAUDE_PROJECT_DIR": str(proj["G"]), "HOME": str(root)}
+    h = subprocess.run(shlex.split(hook_cmd), input=json.dumps(pre), capture_output=True, text=True, cwd=proj["G"], env=henv)
+    wrapped = (json.loads(h.stdout)["hookSpecificOutput"]["updatedInput"]["command"]) if h.stdout.strip() else ""
+    ck["gateway_rewrite_through_real_hook_chain"] = bool(wrapped) and wrapped.endswith(f" guard exec -- {CMD}")
+    ck["rewritten_command_equals_the_pinned_allow_rule"] = f"Bash({wrapped})" in plan["gateway_allow"]
+    g = subprocess.run(wrapped, shell=True, cwd=proj["G"], capture_output=True, env={**os.environ, "HOME": str(root)}) if wrapped else None
+    upd = g.stdout.decode() if g else ""
+    spill = re.search(r"\[LAST7 reduced[^\n]*Full output: (\S+?)\]\s*\Z", upd)
+    ck["last7_engaged"] = "[LAST7 reduced" in upd and g.returncode == 0
     ck["rtk_engaged"] = bool(rtk) and rtk != native
-    ck["last7_exact_recovery_via_real_hook"] = bool(spill) and Path(spill.group(1)).read_bytes().decode() == native
-    ck["last7_spill_readable_by_model_tools"] = bool(spill) and str(proj["R"]) in spill.group(1)
+    ck["gateway_processes_the_35k_output_before_host_persistence"] = len(native) > 30000 and ck["last7_engaged"] and len(upd) < 10000
+    ck["last7_exact_recovery_via_real_wrapper"] = bool(spill) and Path(spill.group(1)).read_bytes().decode() == native
+    ck["last7_spill_inside_project_runtime_spill"] = bool(spill) and f"{proj['G']}/.last7/runtime/spill/" in spill.group(1)
+    truth = {"bulk": ("qty > BULK", "pricing"), "reserve": ("self._reserved[sku] = self._reserved.get(sku, 0) + qty", "inventory"), "round": ("total = round(subtotal + tax)", "orders"),
+             "expiry": ("now > token", "auth"), "band": ("range(1, len", "shipping"), "mutable": ("seen=[]", "export")}
+    view = {"native": native, "rtk": rtk, "last7_gateway": upd}
+    ck["defect_lines_visible_in_view"] = {a: [k for k, (t, _) in truth.items() if t in v] for a, v in view.items()}
+    ck["delivered_bytes"] = {a: len(v) for a, v in view.items()}
     fx = run.fixture_module(TASK)
     truth = {"bulk": ("qty > BULK", "pricing"), "reserve": ("self._reserved[sku] = self._reserved.get(sku, 0) + qty", "inventory"), "round": ("total = round(subtotal + tax)", "orders"),
              "expiry": ("now > token", "auth"), "band": ("range(1, len", "shipping"), "mutable": ("seen=[]", "export")}
@@ -106,7 +126,7 @@ def preflight(rival_root, out=None):
         d = Path(tempfile.mkdtemp(prefix="l7-dr-"))
         fx.build(d)
         (d / "review.py").write_text("FINDINGS = %r\n" % (findings,))
-        g[label] = run.evaluate(d, TASK, "R", tools=(*measure.TOOLS, "Bash"), isolation=__import__("benchmarks.grading", fromlist=["x"]).backend())
+        g[label] = run.evaluate(d, TASK, "G", tools=(*measure.TOOLS, "Bash"), isolation=__import__("benchmarks.grading", fromlist=["x"]).backend())
         shutil.rmtree(d, ignore_errors=True)
     ck["grader"] = g
     ck["grader_ok"] = g["starter"].get("status") == "failed" and g["reference"].get("status") == "passed"

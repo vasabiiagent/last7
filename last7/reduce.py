@@ -368,7 +368,7 @@ def post(payload, root, now=None):
             return None
         text = resp.get("stdout")
         if (not isinstance(text, str) or len(text) < MIN_CHARS or resp.get("interrupted") or resp.get("isImage")
-                or resp.get("persistedOutputPath") or _structured(text)):
+                or resp.get("persistedOutputPath") or _structured(text) or "[LAST7 reduced" in text):
             return None
         if sum(c < " " and c not in "\n\r\t\x1b" for c in text[:2000]) > 20:
             return None  # binary-like

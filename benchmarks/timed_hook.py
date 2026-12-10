@@ -29,7 +29,7 @@ def main():
              "import runpy, sys; sys.path.insert(0, sys.argv.pop(1)); "
              "runpy.run_module('last7', run_name='__main__')",
              str(ROOT), "guard", "hook", "--optimize" if "--optimize" in sys.argv[2:] else "--inject-context",
-             *(["--reduce"] if "--reduce" in sys.argv[2:] else [])],
+             *(["--reduce"] if "--reduce" in sys.argv[2:] else []), *(["--gateway"] if "--gateway" in sys.argv[2:] else [])],
             input=raw, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
             timeout=8, env=env, check=False,
         )

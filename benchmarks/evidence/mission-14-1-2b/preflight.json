@@ -1,0 +1,69 @@
+{
+ "schedule": true,
+ "gate_first_in_both_arms": true,
+ "gate_exact_command": true,
+ "sandbox_identical_except_rival_state_write": true,
+ "permissions_identical_except_rival_paths_and_last7_runtime_denies": true,
+ "rtk_hook_is_pinned_script": true,
+ "rtk_pinned_allow": true,
+ "G_reduce_and_gateway_hooks": true,
+ "D1_no_last7_hooks": true,
+ "same_model_effort_limits": true,
+ "workspaces_identical_head": true,
+ "rtk_state_outside_workspace": true,
+ "gateway_rewrite_through_real_hook_chain": true,
+ "rewritten_command_equals_the_pinned_allow_rule": true,
+ "last7_engaged": true,
+ "rtk_engaged": true,
+ "gateway_processes_the_35k_output_before_host_persistence": true,
+ "last7_exact_recovery_via_real_wrapper": true,
+ "last7_spill_inside_project_runtime_spill": true,
+ "defect_lines_visible_in_view": {
+  "native": [
+   "bulk",
+   "reserve",
+   "round",
+   "expiry",
+   "band",
+   "mutable"
+  ],
+  "rtk": [
+   "bulk",
+   "reserve",
+   "round",
+   "expiry",
+   "band",
+   "mutable"
+  ],
+  "last7": [
+   "bulk",
+   "reserve",
+   "round",
+   "expiry",
+   "mutable"
+  ]
+ },
+ "delivered_bytes": {
+  "native": 35623,
+  "rtk": 8519,
+  "last7": 5434
+ },
+ "grader": {
+  "starter": {
+   "status": "failed",
+   "run": 7,
+   "failed": 6,
+   "errors": 0,
+   "skipped": 0
+  },
+  "reference": {
+   "status": "passed",
+   "run": 7,
+   "failed": 0,
+   "errors": 0,
+   "skipped": 0
+  }
+ },
+ "grader_ok": true,
+ "ALL_BOOLEAN_GATES_PASS": true
+}

@@ -38,7 +38,7 @@ mission, trust, reducer = _Lazy("last7.mission"), _Lazy("last7.trust"), _Lazy("l
 _LAUNCHER = r"""(?:"[^"\r\n]+"|'[^'\r\n]+'|[^\s;&|<>]+)"""
 OWNED_RE = re.compile(
     rf"(?:{_LAUNCHER} (?:-I )?-m last7|{_LAUNCHER}) guard "
-    r"(?:hook(?: --observe-only|(?: --inject-context)?(?: --optimize)?(?: --reduce)?)?|statusline(?: --checkpoint-at [0-9.eE+-]+)?)"
+    r"(?:hook(?: --observe-only|(?: --inject-context)?(?: --optimize)?(?: --reduce)?(?: --gateway)?)?|statusline(?: --checkpoint-at [0-9.eE+-]+)?)"
 )
 # (event, matcher or None). Matcher "*" matches every tool.
 HOOK_EVENTS = (("PostToolUse", "*"), ("PostToolUseFailure", "*"), ("SubagentStart", None),
@@ -413,16 +413,16 @@ def _pre(payload: dict, root: Path, now: float) -> str:
 
 
 def handle_hook(raw: str, inject: bool = False, now: Optional[float] = None, observe_only: bool = False,
-                *, verify_reads: bool = False, reduce: bool = False) -> str:
+                *, verify_reads: bool = False, reduce: bool = False, gateway: bool = False) -> str:
     """Process one hook payload. Returns stdout text ('' for none). Never raises."""
     try:
-        return _handle_hook(raw, inject, time.time() if now is None else now, observe_only, verify_reads, reduce)
+        return _handle_hook(raw, inject, time.time() if now is None else now, observe_only, verify_reads, reduce, gateway)
     except Exception:  # noqa: BLE001 - a hook must never break the agent
         return ""
 
 
 def _handle_hook(raw: str, inject: bool, now: float, observe_only: bool, verify_reads: bool,
-                 reduce: bool = False) -> str:
+                 reduce: bool = False, gateway: bool = False) -> str:
     if os.environ.get("LAST7_GUARD_ACTIVE"):
         return ""  # recursion guard
     try:
@@ -436,7 +436,12 @@ def _handle_hook(raw: str, inject: bool, now: float, observe_only: bool, verify_
     cwd = payload.get("cwd")
     root = store.project_root(cwd if isinstance(cwd, str) else None)
     if payload["hook_event_name"] == "PreToolUse":
-        return "" if observe_only else _pre(payload, root, now)
+        if gateway and not observe_only:
+            from . import gateway as gw
+            out = gw.rewrite(payload, root)
+            if out:
+                return json.dumps(out)
+        return "" if observe_only or (gateway and not verify_reads) else _pre(payload, root, now)
     red = reducer.post(payload, root, now) if reduce and payload["hook_event_name"] == "PostToolUse" else None
     ev = build_event(payload, root, store.salt(root), now, verify_reads=verify_reads)
     if ev is None:
@@ -643,7 +648,7 @@ def strip_owned(settings: dict, drop_empty: bool = True) -> int:
 
 def plan_install(root: Path, shared: bool = False, replace_statusline: bool = False,
                  checkpoint_at: Optional[float] = None, inject: bool = False, *,
-                 observe_only: bool = False, setup: bool = False, optimize: bool = False, reduce: bool = False) -> dict:
+                 observe_only: bool = False, setup: bool = False, optimize: bool = False, reduce: bool = False, gateway: bool = False) -> dict:
     path = settings_path(root, shared)
     if (root / ".claude").is_symlink():
         raise ValueError("refusing symlinked .claude directory")
@@ -658,7 +663,9 @@ def plan_install(root: Path, shared: bool = False, replace_statusline: bool = Fa
         hook_flag = (hook_flag + " --optimize").strip()
     if reduce and not observe_only:
         hook_flag = (hook_flag + " --reduce").strip()
-    events = HOOK_EVENTS + ((("PreToolUse", "*"),) if optimize and not observe_only else ())
+    if gateway and not observe_only:
+        hook_flag = (hook_flag + " --gateway").strip()
+    events = HOOK_EVENTS + ((("PreToolUse", "*"),) if optimize and not observe_only else (("PreToolUse", "Bash"),) if gateway and not observe_only else ())
     for event, matcher in events:
         if not isinstance(hooks.get(event, []), list):
             raise ValueError(f"existing '{event}' hooks are not a list")

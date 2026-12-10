@@ -79,6 +79,7 @@ def init_meta(init):
             "plugin_warnings": len(init.get("plugin_warnings") or []),
             "tools": sorted(t for t in init.get("tools", []) if isinstance(t, str)),
             "mcp_servers": len(init.get("mcp_servers") or []),
+            "additional_directories": len(init.get("additional_directories") or []),
             "claude_code_version": init.get("claude_code_version")}
 
 
@@ -118,7 +119,7 @@ def provider_metrics(raw, plan, project, expected_tools=TOOLS, expect_mcp=None):
         and result.get("session_id") == session_id
         and all(event.get("session_id", session_id) == session_id for event in events),
         "workspace": isinstance(cwd, str) and (PurePosixPath(cwd).is_absolute() or bool(PureWindowsPath(cwd).root))
-        and Path(cwd) == project and init.get("additional_directories", []) == [],
+        and Path(cwd).resolve() == Path(project).resolve() and init.get("additional_directories", []) == [],
         "version": init.get("claude_code_version") == version,
         "permission_mode": init.get("permissionMode") == "acceptEdits",
         "tools": isinstance(tools, list) and all(isinstance(tool, str) for tool in tools)
@@ -319,18 +320,24 @@ def gate_evidence(events):
 
 
 def trace(events):
-    """Mission 14.1.2: what the model saw of a large `git diff` and what it did next, from the raw stream (counts and sizes only)."""
+    """Mission 14.1.2b: what the model saw of each `git diff` result (matched to its tool call by id) and what it did next; counts and sizes only.
+    Optimizer-specific activation markers: LAST7 gateway/reducer notice, RTK's own trailer, or a host-persisted preview (neither optimizer)."""
     blocks = [b for e in events for b in ((e.get("message") or {}).get("content") if isinstance((e.get("message") or {}).get("content"), list) else [])
               if isinstance(b, dict)]
-    res = []
-    for b in blocks:
-        if b.get("type") == "tool_result":
-            c = b.get("content")
-            res.append(c if isinstance(c, str) else "\n".join(x.get("text", "") for x in c if isinstance(x, dict)) if isinstance(c, list) else "")
     uses = [b for b in blocks if b.get("type") == "tool_use"]
-    diffs = [t for t in res if "diff --git" in t]
+    cmd = {b.get("id"): str((b.get("input") or {}).get("command", "")) for b in uses if b.get("name") == "Bash"}
+    diffs, other = [], 0
+    for b in blocks:
+        if b.get("type") != "tool_result":
+            continue
+        c = b.get("content")
+        t = c if isinstance(c, str) else "\n".join(x.get("text", "") for x in c if isinstance(x, dict)) if isinstance(c, list) else ""
+        if "git diff" in cmd.get(b.get("tool_use_id"), "") and not b.get("is_error"):
+            diffs.append(t)
+        other += "HARNESS-REJECT" in t
     first = next((i for i, b in enumerate(uses) if b.get("name") == "Bash"), len(uses))
     return {"diff_result_bytes": [len(t) for t in diffs], "last7_marker": any("[LAST7 reduced" in t for t in diffs),
-            "rtk_marker": any("no-compact" in t or "more changes truncated" in t for t in diffs), "tool_calls": len(uses),
-            "bash_calls": sum(b.get("name") == "Bash" for b in uses), "reads_after_diff": sum(b.get("name") == "Read" for b in uses[first + 1:]),
-            "reads_total": sum(b.get("name") == "Read" for b in uses), "harness_rejects": sum("HARNESS-REJECT" in t for t in res)}
+            "rtk_marker": any("no-compact" in t or "more changes truncated" in t or "rtk git diff" in t for t in diffs),
+            "host_persisted_marker": any("persisted-output" in t.lower() or "output too large" in t.lower() or "saved to" in t.lower() for t in diffs),
+            "tool_calls": len(uses), "bash_calls": sum(b.get("name") == "Bash" for b in uses), "reads_after_diff": sum(b.get("name") == "Read" for b in uses[first + 1:]),
+            "reads_total": sum(b.get("name") == "Read" for b in uses), "harness_rejects": other}
