@@ -1,0 +1,258 @@
+{
+ "task": "audit-triage",
+ "rows": [
+  {
+   "id": "audit-triage-01-A",
+   "arm": "A",
+   "status": "complete",
+   "accepted": true,
+   "tokens": 114080,
+   "uncached": 31199,
+   "cost": 0.1392,
+   "wall": 15.2,
+   "calls": 7,
+   "cache_read": 82881,
+   "cache_create": 30161,
+   "bash_bytes": [
+    96,
+    18910,
+    96,
+    18910
+   ],
+   "reduced": 0,
+   "spills": 0,
+   "recovery": 0,
+   "rival": null,
+   "gate": {
+    "harness_rejections": 2
+   }
+  },
+  {
+   "id": "audit-triage-01-D2",
+   "arm": "D2",
+   "status": "complete",
+   "accepted": true,
+   "tokens": 112399,
+   "uncached": 18930,
+   "cost": 0.0931,
+   "wall": 17.9,
+   "calls": 8,
+   "cache_read": 93469,
+   "cache_create": 17578,
+   "bash_bytes": [
+    96,
+    501,
+    96,
+    496
+   ],
+   "reduced": 0,
+   "spills": 0,
+   "recovery": 0,
+   "rival": {
+    "cut_results": 0,
+    "competitor_tool_calls": 1
+   },
+   "gate": {
+    "harness_rejections": 2
+   }
+  },
+  {
+   "id": "audit-triage-01-N",
+   "arm": "N",
+   "status": "complete",
+   "accepted": true,
+   "tokens": 95141,
+   "uncached": 11021,
+   "cost": 0.062,
+   "wall": 17.3,
+   "calls": 9,
+   "cache_read": 84120,
+   "cache_create": 9426,
+   "bash_bytes": [
+    96,
+    2315,
+    96,
+    2315
+   ],
+   "reduced": 0,
+   "spills": 2,
+   "recovery": 2,
+   "rival": null,
+   "gate": {
+    "harness_rejections": 2
+   }
+  },
+  {
+   "id": "audit-triage-01-R",
+   "arm": "R",
+   "status": "complete",
+   "accepted": true,
+   "tokens": 74139,
+   "uncached": 8493,
+   "cost": 0.0465,
+   "wall": 13.9,
+   "calls": 7,
+   "cache_read": 65646,
+   "cache_create": 7488,
+   "bash_bytes": [
+    96,
+    876,
+    96,
+    1762
+   ],
+   "reduced": 2,
+   "spills": 0,
+   "recovery": 0,
+   "rival": null,
+   "gate": {
+    "harness_rejections": 2
+   }
+  },
+  {
+   "id": "audit-triage-02-A",
+   "arm": "A",
+   "status": "complete",
+   "accepted": true,
+   "tokens": 115802,
+   "uncached": 25207,
+   "cost": 0.1162,
+   "wall": 14.7,
+   "calls": 7,
+   "cache_read": 90595,
+   "cache_create": 24136,
+   "bash_bytes": [
+    96,
+    18910,
+    96,
+    18910
+   ],
+   "reduced": 0,
+   "spills": 0,
+   "recovery": 0,
+   "rival": null,
+   "gate": {
+    "harness_rejections": 2
+   }
+  },
+  {
+   "id": "audit-triage-02-D2",
+   "arm": "D2",
+   "status": "complete",
+   "accepted": true,
+   "tokens": 78937,
+   "uncached": 8125,
+   "cost": 0.0454,
+   "wall": 13.4,
+   "calls": 7,
+   "cache_read": 70812,
+   "cache_create": 7142,
+   "bash_bytes": [
+    96,
+    501,
+    96,
+    496
+   ],
+   "reduced": 0,
+   "spills": 0,
+   "recovery": 0,
+   "rival": {
+    "cut_results": 0,
+    "competitor_tool_calls": 1
+   },
+   "gate": {
+    "harness_rejections": 2
+   }
+  },
+  {
+   "id": "audit-triage-02-N",
+   "arm": "N",
+   "status": "complete",
+   "accepted": true,
+   "tokens": 92560,
+   "uncached": 9958,
+   "cost": 0.0557,
+   "wall": 15.7,
+   "calls": 8,
+   "cache_read": 82602,
+   "cache_create": 8664,
+   "bash_bytes": [
+    96,
+    2315,
+    96,
+    2315
+   ],
+   "reduced": 0,
+   "spills": 2,
+   "recovery": 1,
+   "rival": null,
+   "gate": {
+    "harness_rejections": 2
+   }
+  },
+  {
+   "id": "audit-triage-02-R",
+   "arm": "R",
+   "status": "complete",
+   "accepted": true,
+   "tokens": 88487,
+   "uncached": 9607,
+   "cost": 0.0554,
+   "wall": 18.0,
+   "calls": 9,
+   "cache_read": 78880,
+   "cache_create": 8071,
+   "bash_bytes": [
+    96,
+    876,
+    96,
+    1762
+   ],
+   "reduced": 2,
+   "spills": 0,
+   "recovery": 0,
+   "rival": null,
+   "gate": {
+    "harness_rejections": 2
+   }
+  }
+ ],
+ "aggregate": {
+  "A": {
+   "tokens": 229882.0,
+   "uncached": 56406.0,
+   "cost": 0.25539999999999996,
+   "wall": 29.9,
+   "calls": 14.0,
+   "acc": 2.0,
+   "n": 2.0
+  },
+  "D2": {
+   "tokens": 191336.0,
+   "uncached": 27055.0,
+   "cost": 0.1385,
+   "wall": 31.299999999999997,
+   "calls": 15.0,
+   "acc": 2.0,
+   "n": 2.0
+  },
+  "N": {
+   "tokens": 187701.0,
+   "uncached": 20979.0,
+   "cost": 0.1177,
+   "wall": 33.0,
+   "calls": 17.0,
+   "acc": 2.0,
+   "n": 2.0
+  },
+  "R": {
+   "tokens": 162626.0,
+   "uncached": 18100.0,
+   "cost": 0.10189999999999999,
+   "wall": 31.9,
+   "calls": 16.0,
+   "acc": 2.0,
+   "n": 2.0
+  }
+ },
+ "rtk": "not run: rtk rewrite returns no rewrite for python3 audit.py / replay.py"
+}
