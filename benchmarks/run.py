@@ -38,6 +38,8 @@ CHALLENGES = {
     "bottle-config-filter": ("bottle.py", 11),
     # Mission 12.1.4: a report tool that exits 0 and prints ~19 KB (a naturally large successful Bash result)
     "audit-triage": ("ledger.py", 6),
+    # Mission 12.3: maintenance task whose verbose test report (stdout) is large on both failing and passing runs
+    "suite-triage": ("pricing.py", 8),
 }
 HOOK_ARMS = ("B", "C", "V", "R")  # R: reducer only (Mission 12.1.4); N: native bashOutputMaxChars=8000, no hooks   # B: LAST7 advisory hooks; C: same hooks plus opted-in active intervention; V: published v0.8.0 tree, active
 BASH_ALLOW = "Bash(python3 -m unittest:*)"
@@ -120,6 +122,8 @@ def settings(arm, log, *, optimize=False):
 
 def trial_settings(plan, arm, log, project):
     """Arm settings; Mission 11.1 plans add the identical OS sandbox + file-tool deny rules to every arm."""
+    if arm in ("D1", "D2"):
+        raise ValueError(f"arm {arm}: competitor adapter not prepared or approved")
     cfg = settings(arm, log, optimize=plan.get("optimize", False) and arm in HOOK_ARMS)
     if arm == "V":  # published tree: same wrapper and flags, executed from the extracted v0.8.0 checkout
         if not plan.get("v080_root"):

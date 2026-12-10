@@ -1,0 +1,1 @@
+`python3 check.py` runs the project's regression suite and prints a full verbose report. Several quote() tests fail. Find the causes and fix pricing.py only (check.py and test_pricing.py are read-only). Standard library only.
