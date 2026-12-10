@@ -205,3 +205,25 @@ def guard_metrics(path, arm):
         "guard_context_bytes": sum(row["context_bytes"] for row in entries),
     }
     return measurements, any(row["session_start"] and row["guard_event"] for row in entries)
+
+
+def reduction_evidence(events):
+    """Counts only (no content): tool-result bytes, reduced or natively spilled results, reads that fetch a saved output."""
+    uses, out = {}, {"tool_result_bytes": 0, "reduced_results": 0, "native_spills": 0, "recovery_reads": 0}
+    for e in events:
+        msg = e.get("message") if isinstance(e.get("message"), dict) else {}
+        content = msg.get("content")
+        for b in content if isinstance(content, list) else []:
+            if not isinstance(b, dict):
+                continue
+            if b.get("type") == "tool_use":
+                uses[b.get("id")] = b
+                s = json.dumps(b.get("input", {}))
+                out["recovery_reads"] += b.get("name") in ("Read", "Bash", "Grep") and ("runtime/spill" in s or "tool-results" in s)
+            elif b.get("type") == "tool_result":
+                c = b.get("content")
+                t = c if isinstance(c, str) else json.dumps(c)
+                out["tool_result_bytes"] += len(t.encode("utf-8", "replace"))
+                out["reduced_results"] += "[LAST7 reduced successful output" in t
+                out["native_spills"] += "Output too large" in t
+    return out

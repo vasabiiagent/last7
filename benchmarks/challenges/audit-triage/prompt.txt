@@ -1,0 +1,1 @@
+`python3 audit.py` reconciles every account and prints one line per account; lines marked WARN have a closing balance that does not match the bank statement. Run it, find the cause and fix ledger.py only (audit.py and data.py are read-only). Standard library only.

@@ -36,8 +36,10 @@ CHALLENGES = {
     "bottle-setattr-descriptor": ("bottle.py", 5),
     "bottle-sendfile-resume": ("bottle.py", 16),
     "bottle-config-filter": ("bottle.py", 11),
+    # Mission 12.1.4: a report tool that exits 0 and prints ~19 KB (a naturally large successful Bash result)
+    "audit-triage": ("ledger.py", 6),
 }
-HOOK_ARMS = ("B", "C", "V")   # B: LAST7 advisory hooks; C: same hooks plus opted-in active intervention; V: published v0.8.0 tree, active
+HOOK_ARMS = ("B", "C", "V", "R")  # R: reducer only (Mission 12.1.4); N: native bashOutputMaxChars=8000, no hooks   # B: LAST7 advisory hooks; C: same hooks plus opted-in active intervention; V: published v0.8.0 tree, active
 BASH_ALLOW = "Bash(python3 -m unittest:*)"
 
 
@@ -99,9 +101,13 @@ def settings(arm, log, *, optimize=False):
             "deny": ["Read(.last7)", "Edit(.last7)"],
         },
     }
+    if arm == "N":
+        config["bashOutputMaxChars"] = 8000
+    if arm == "R":  # the reducer's spill file lives in .last7/runtime/spill and must stay readable by the model
+        config["permissions"]["deny"] = ["Edit(.last7)"]
     if arm in HOOK_ARMS:
         command = shlex.join([sys.executable, "-I", "-B", str(HERE / "timed_hook.py"), str(log),
-                              *(["--optimize"] if optimize else [])])
+                              *(["--optimize"] if optimize else []), *(["--reduce"] if arm == "R" else [])])
         descriptor = {"type": "command", "command": command, "timeout": 10}
         events = HOOK_EVENTS + ((("PreToolUse", "*"),) if optimize else ())
         config["hooks"] = {
@@ -136,7 +142,7 @@ def trial_settings(plan, arm, log, project):
 
 
 def prepare(challenges, pairs, first, model, effort, version, turns, budget, timeout,
-            *, synthetic=False, second="B", tools=measure.TOOLS, optimize=None, sandbox=False, orders=None, v080_root=None):
+            *, synthetic=False, second="B", tools=measure.TOOLS, optimize=None, sandbox=False, orders=None, v080_root=None, bash_allow=BASH_ALLOW):
     """`orders` ({challenge: [arm tuple per group]}) replaces the two-arm pair schedule (Mission 11.3 multi-arm plans)."""
     if orders is None and not (2 <= pairs <= 100 and pairs % 2 == 0):
         raise ValueError("use an even number of pairs per challenge for balanced order")
@@ -146,6 +152,7 @@ def prepare(challenges, pairs, first, model, effort, version, turns, budget, tim
         "tools": list(tools),
         "optimize": second == "C" if optimize is None else optimize,
         "sandbox": bool(sandbox),
+        "bash_allow": bash_allow,
         "v080_root": str(v080_root) if v080_root else None,
         "mode": "synthetic" if synthetic else "live",
         "model": model,
@@ -263,7 +270,7 @@ def preflight(plan, cwd, env):
 
 def claude_command(executable, plan, config, tools=None):
     tools = tuple(tools or plan.get("tools", measure.TOOLS))
-    allowed = [BASH_ALLOW if tool == "Bash" else tool for tool in tools]  # Bash is limited to the unit-test runner
+    allowed = [plan.get("bash_allow", BASH_ALLOW) if tool == "Bash" else tool for tool in tools]  # Bash is limited to the unit-test runner
     return [
         executable, "--print", "--restricted", "--no-session-persistence", "--no-chrome",
         "--disable-slash-commands", "--strict-mcp-config", "--mcp-config", '{"mcpServers":{}}',
@@ -382,8 +389,8 @@ def run_trial(root, identifier, *, synthetic_stream=None):
 
     metrics, provider_checks, inventory, session_ok = measure.provider_metrics(raw, plan, project, tuple(plan.get("tools", measure.TOOLS)))
     setup_ok = all(provider_checks.values())
-    guard, guard_ok = measure.guard_metrics(log, "B" if arm in HOOK_ARMS else arm)
-    if arm == "A" and any(event.get("type") == "system" and
+    guard, guard_ok = measure.guard_metrics(log, "B" if arm in HOOK_ARMS else "A")
+    if arm in ("A", "N") and any(event.get("type") == "system" and
                           event.get("subtype") == "hook_started"
                           for event in measure.records(raw)[0]):
         guard_ok = False
@@ -397,6 +404,7 @@ def run_trial(root, identifier, *, synthetic_stream=None):
     result = {
         "init_meta": measure.init_meta(init),
         "quota": quota.observe(measure.records(raw)[0]),
+        "reduction": measure.reduction_evidence(measure.records(raw)[0]),
         "status": status, "started_utc": started, "exit_code": exit_code,
         "provider_setup_confirmed": setup_ok, "guard_setup_confirmed": guard_ok,
         "provider_checks": provider_checks, "provider_builtin_plugins": inventory,

@@ -23,6 +23,7 @@ def reduce(text, ref, limit=4000):
             if used > (HEAD if rng[0] == 0 else TAIL) and i not in keep:
                 break
             keep.add(i)
+    keep.update([i for i in range(n) if ls[i].strip()][-3:])  # the final summary lines, whatever their length
     for i, l in enumerate(ls):
         if i not in keep and _DIAG.search(l):
             keep.add(i)

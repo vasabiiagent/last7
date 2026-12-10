@@ -100,3 +100,24 @@ class Reducer(unittest.TestCase):
         self.assertFalse(old.exists())
         with mock.patch.object(reduce, "MAX_SPILL_DIR", 10):
             self.assertIsNone(reduce._spill(self.root, NOISE + "y", 1_800_000_000.0))
+
+
+class LiveProofPrep(unittest.TestCase):
+    def test_reduction_evidence_counts_only(self):
+        from benchmarks import measure
+        ev = [{"message": {"content": [
+            {"type": "tool_use", "id": "1", "name": "Read", "input": {"file_path": "/p/.last7/runtime/spill/x.txt"}},
+            {"type": "tool_result", "tool_use_id": "1", "content": "[LAST7 reduced successful output: 1 of 9]"},
+            {"type": "tool_result", "tool_use_id": "2", "content": "Output too large (20KB). Full output saved to: /t/tool-results/a"}]}}]
+        self.assertEqual(measure.reduction_evidence(ev), {"tool_result_bytes": sum(len(c["content"]) for c in ev[0]["message"]["content"][1:]), "reduced_results": 1,
+                                                          "native_spills": 1, "recovery_reads": 1})
+
+    def test_arm_settings(self):
+        from benchmarks import run
+        a, n, r = (run.settings(x, Path("/l")) for x in "ANR")
+        self.assertNotIn("hooks", a)
+        self.assertNotIn("bashOutputMaxChars", a)
+        self.assertEqual(n["bashOutputMaxChars"], 8000)
+        self.assertNotIn("hooks", n)
+        self.assertEqual(r["permissions"]["deny"], ["Edit(.last7)"])  # the spill must stay readable
+        self.assertIn("--reduce", json.dumps(r["hooks"]["PostToolUse"]))
