@@ -1,0 +1,85 @@
+{
+ "schedule": true,
+ "gate_first_in_both_arms": true,
+ "gate_exact_command": true,
+ "sandbox_identical_except_rival_state_write": true,
+ "permissions_identical_except_rival_paths_and_last7_runtime_denies": true,
+ "rtk_hook_is_pinned_script": true,
+ "rtk_pinned_allow": true,
+ "G_reduce_and_gateway_hooks": true,
+ "D1_no_last7_hooks": true,
+ "same_model_effort_limits": true,
+ "workspaces_identical_head": true,
+ "rtk_state_outside_workspace": true,
+ "SIM_wrapper_imports_and_launches_from_runtime": true,
+ "SIM_original_executed_exactly_once": true,
+ "SIM_gateway_marker_and_reduced_below_host_limit": true,
+ "SIM_spill_inside_sandbox_exact": true,
+ "SIM_runtime_read_only_to_the_candidate": true,
+ "SIM_unrecognized_command_refused_nothing_ran": true,
+ "SIM_repo_source_unreadable_so_runtime_is_what_is_used": true,
+ "SIM_started_from_fresh_state_no_spill": true,
+ "SIM_no_fail_open_diagnostic": true,
+ "SIM_stderr_of_wrapper": "",
+ "gateway_stands_down_without_visible_authorization": true,
+ "gateway_rewrite_through_real_hook_chain": true,
+ "rewritten_command_equals_the_pinned_allow_rule": true,
+ "last7_engaged": true,
+ "rtk_engaged": true,
+ "gateway_processes_the_35k_output_before_host_persistence": true,
+ "last7_exact_recovery_via_real_wrapper": true,
+ "last7_spill_inside_project_runtime_spill": true,
+ "defect_lines_visible_in_view": {
+  "native": [
+   "withdraw",
+   "order",
+   "tier",
+   "rate",
+   "slice"
+  ],
+  "rtk": [
+   "withdraw",
+   "order",
+   "tier",
+   "rate",
+   "slice"
+  ],
+  "last7_gateway": [
+   "withdraw",
+   "order",
+   "tier",
+   "rate",
+   "slice"
+  ]
+ },
+ "delivered_bytes": {
+  "native": 54381,
+  "rtk": 5223,
+  "last7_gateway": 5499
+ },
+ "grader": {
+  "starter": {
+   "status": "failed",
+   "run": 6,
+   "failed": 5,
+   "errors": 0,
+   "skipped": 0
+  },
+  "reference": {
+   "status": "passed",
+   "run": 6,
+   "failed": 0,
+   "errors": 0,
+   "skipped": 0
+  }
+ },
+ "grader_ok": true,
+ "runtime_identity": {
+  "dest": "/private/tmp/l7-runtime/a4",
+  "version": "0.8.1",
+  "source_commit": "202dab0db76ead57d1bfa20176c01d08c12c86a6",
+  "files": 35,
+  "manifest_sha256": "ee878f3cd7c95d92ccec5af7809a3cb7a61ee488f66cadac624779bcfe79c674"
+ },
+ "ALL_BOOLEAN_GATES_PASS": true
+}
