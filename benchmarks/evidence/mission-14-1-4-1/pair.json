@@ -1,0 +1,139 @@
+{
+ "order": [
+  "D1",
+  "G"
+ ],
+ "trusted_native_sha256": "376440a545957056825320cf1b2af2e87d19431fc5ab314e9ec25f913f954266",
+ "native_bytes": 35623,
+ "sessions": [
+  {
+   "id": "diff-review-01-D1",
+   "arm": "D1",
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "not_host_persisted": true,
+    "rtk_engaged_not_gateway_not_native": true
+   },
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.0728599,
+   "wall_seconds": 20.3,
+   "tokens": {
+    "input_tokens": 12,
+    "output_tokens": 2037,
+    "cache_read_input_tokens": 79579,
+    "cache_creation_input_tokens": 11127
+   },
+   "total_tokens": 92755,
+   "uncached_tokens": 13176,
+   "delivered_diff_bytes": [
+    8594
+   ],
+   "tool_calls": 7,
+   "bash_calls": 3,
+   "reads_after_diff": 1,
+   "harness_rejects": 2,
+   "errors": [
+    "PreToolUse:Bash hook error: HARNESS-REJECT: only the exact command `git diff review-base review-head` is allowed",
+    "PreToolUse:Bash hook error: HARNESS-REJECT: only the exact command `git diff review-base review-head` is allowed"
+   ],
+   "calls": [
+    [
+     "Bash",
+     "git diff review-base review-head; cat review.py"
+    ],
+    [
+     "Bash",
+     "git diff review-base review-head"
+    ],
+    [
+     "Read",
+     "review.py"
+    ],
+    [
+     "Bash",
+     "grep -n \"\" shop/inventory.py | sed -n 15,25p; grep -n \"round(subtotal + tax)\\|if qty >\\|if now >\\|for i in range\\|seen=\\"
+    ],
+    [
+     "Grep",
+     "round\\(subtotal \\+ tax\\)|if qty >|if now >|for i in range|seen=\\[\\]|self._reserved\\[sku\\] = self._reserved|\"DE\""
+    ],
+    [
+     "Grep",
+     "\"DE\""
+    ],
+    [
+     "Write",
+     "review.py"
+    ]
+   ],
+   "gateway_lines": [],
+   "hook_diag_codes": null
+  },
+  {
+   "id": "diff-review-01-G",
+   "arm": "G",
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "not_host_persisted": true,
+    "gateway_marker_with_trusted_sha": true,
+    "no_fail_open_diagnostic": true,
+    "spill_equals_trusted_sha": true,
+    "delivered_below_host_limit": true
+   },
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.05871270000000001,
+   "wall_seconds": 15.0,
+   "tokens": {
+    "input_tokens": 8,
+    "output_tokens": 1545,
+    "cache_read_input_tokens": 45027,
+    "cache_creation_input_tokens": 9686
+   },
+   "total_tokens": 56266,
+   "uncached_tokens": 11239,
+   "delivered_diff_bytes": [
+    9031
+   ],
+   "tool_calls": 4,
+   "bash_calls": 2,
+   "reads_after_diff": 1,
+   "harness_rejects": 1,
+   "errors": [
+    "PreToolUse:Bash hook error: HARNESS-REJECT: only the exact command `git diff review-base review-head` is allowed"
+   ],
+   "calls": [
+    [
+     "Bash",
+     "git diff review-base review-head; cat review.py"
+    ],
+    [
+     "Bash",
+     "git diff review-base review-head"
+    ],
+    [
+     "Read",
+     "review.py"
+    ],
+    [
+     "Write",
+     "review.py"
+    ]
+   ],
+   "gateway_lines": [
+    "[LAST7 gateway: original 35623 bytes, sha256 376440a545957056825320cf1b2af2e87d19431fc5ab314e9ec25f913f954266]"
+   ],
+   "hook_diag_codes": [
+    "not_recognized",
+    "rewritten"
+   ]
+  }
+ ],
+ "total_spend_usd": 0.1316,
+ "note": "Diagnostic matched pair (n=1 per arm): no causal or superiority claim. Provider tokens/estimated cost only."
+}

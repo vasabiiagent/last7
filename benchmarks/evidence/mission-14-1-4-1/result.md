@@ -1,0 +1,4 @@
+Mission 14.1.4.1: ONE matched diagnostic pair (D1 then G, frozen 35.6 KB review), both valid, both accepted 7/7. Spend $0.1316 of the $0.60 cap.
+D1 (RTK):  $0.0729, 20.3 s, total tokens 92,755 (uncached 13,176), 7 tool calls, delivered 8,594 B; after the diff it ran a `grep -n "" shop/inventory.py | sed -n 15,25p; grep -n ...` pipeline (harness-rejected), a Grep for the defect patterns and a second Grep for `"DE"`.
+G (gateway): $0.0587, 15.0 s, total tokens 56,266 (uncached 11,239), 4 tool calls, delivered 9,031 B; NO search after the diff (diff, Read review.py, Write); hook recorded `rewritten`; spill sha256 == trusted native sha256; marker carries the same hash.
+Observed: in this pair the line-numbered view coincided with zero post-diff searches, while the RTK arm searched for line numbers. n=1 per arm and the earlier sessions show large within-arm variance (earlier G sessions did search): this is NOT evidence of causation or of competitive superiority.
