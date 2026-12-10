@@ -1,0 +1,336 @@
+{
+ "mission": "12.1.9",
+ "report": {
+  "groups": {
+   "1": {
+    "A": {
+     "accepted": true,
+     "total": 138694,
+     "uncached": 16424,
+     "cost_usd": 0.085365,
+     "tool_calls": 6,
+     "wall_s": 18.06404070800636,
+     "tool_result_bytes": 22110,
+     "reduced_results": 0,
+     "native_spills": 0,
+     "recovery_reads": 0,
+     "hook_starts": {}
+    },
+    "N": {
+     "accepted": false,
+     "total": 64214,
+     "uncached": 8330,
+     "cost_usd": 0.0452784,
+     "tool_calls": 4,
+     "wall_s": 13.06341116601834,
+     "tool_result_bytes": 6015,
+     "reduced_results": 0,
+     "native_spills": 1,
+     "recovery_reads": 0,
+     "hook_starts": {}
+    },
+    "R": {
+     "accepted": true,
+     "total": 78051,
+     "uncached": 8121,
+     "cost_usd": 0.045699000000000004,
+     "tool_calls": 5,
+     "wall_s": 13.255267625034321,
+     "tool_result_bytes": 4513,
+     "reduced_results": 1,
+     "native_spills": 0,
+     "recovery_reads": 0,
+     "hook_starts": {
+      "SessionStart:SessionStart:startup": 1,
+      "PostToolUse:PostToolUse:Bash": 3,
+      "PostToolUse:PostToolUse:Edit": 1
+     }
+    }
+   },
+   "2": {
+    "R": {
+     "accepted": true,
+     "total": 62873,
+     "uncached": 7205,
+     "cost_usd": 0.03943080000000001,
+     "tool_calls": 4,
+     "wall_s": 11.426850999996532,
+     "tool_result_bytes": 3576,
+     "reduced_results": 1,
+     "native_spills": 0,
+     "recovery_reads": 0,
+     "hook_starts": {
+      "SessionStart:SessionStart:startup": 1,
+      "PostToolUse:PostToolUse:Bash": 2,
+      "PostToolUse:PostToolUse:Edit": 1
+     }
+    },
+    "N": {
+     "accepted": true,
+     "total": 92423,
+     "uncached": 8847,
+     "cost_usd": 0.0500776,
+     "tool_calls": 7,
+     "wall_s": 15.815836042049341,
+     "tool_result_bytes": 5904,
+     "reduced_results": 0,
+     "native_spills": 1,
+     "recovery_reads": 0,
+     "hook_starts": {}
+    },
+    "A": {
+     "accepted": true,
+     "total": 118863,
+     "uncached": 16627,
+     "cost_usd": 0.0836376,
+     "tool_calls": 5,
+     "wall_s": 15.944569666986354,
+     "tool_result_bytes": 22785,
+     "reduced_results": 0,
+     "native_spills": 0,
+     "recovery_reads": 0,
+     "hook_starts": {}
+    }
+   }
+  },
+  "paired_reduction_vs_A_pct": [
+   {
+    "group": 1,
+    "arm": "N",
+    "valid": false,
+    "total": null,
+    "uncached": null
+   },
+   {
+    "group": 1,
+    "arm": "R",
+    "valid": true,
+    "total": 43.7,
+    "uncached": 50.6
+   },
+   {
+    "group": 2,
+    "arm": "N",
+    "valid": true,
+    "total": 22.2,
+    "uncached": 46.8
+   },
+   {
+    "group": 2,
+    "arm": "R",
+    "valid": true,
+    "total": 47.1,
+    "uncached": 56.7
+   }
+  ],
+  "note": "provider-reported tokens only; two groups = preliminary; quota unmeasurable; reducer counts are counts, not savings"
+ },
+ "sessions": {
+  "audit-triage-01-A": {
+   "status": "complete",
+   "acc": {
+    "status": "passed",
+    "run": 6,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+   },
+   "in": 14,
+   "out": 1245,
+   "cr": 122270,
+   "cc": 15165,
+   "usd": 0.0854,
+   "calls": 6,
+   "s": 18.1,
+   "red": {
+    "tool_result_bytes": 22110,
+    "reduced_results": 0,
+    "native_spills": 0,
+    "recovery_reads": 0,
+    "hook_starts": {}
+   },
+   "integ": null,
+   "checks": true,
+   "guard": true
+  },
+  "audit-triage-01-N": {
+   "status": "complete",
+   "acc": {
+    "status": "failed",
+    "run": 6,
+    "failed": 2,
+    "errors": 0,
+    "skipped": 0
+   },
+   "in": 10,
+   "out": 1065,
+   "cr": 55884,
+   "cc": 7255,
+   "usd": 0.0453,
+   "calls": 4,
+   "s": 13.1,
+   "red": {
+    "tool_result_bytes": 6015,
+    "reduced_results": 0,
+    "native_spills": 1,
+    "recovery_reads": 0,
+    "hook_starts": {}
+   },
+   "integ": null,
+   "checks": true,
+   "guard": true
+  },
+  "audit-triage-01-R": {
+   "status": "complete",
+   "acc": {
+    "status": "passed",
+    "run": 6,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+   },
+   "in": 12,
+   "out": 1041,
+   "cr": 69930,
+   "cc": 7068,
+   "usd": 0.0457,
+   "calls": 5,
+   "s": 13.3,
+   "red": {
+    "tool_result_bytes": 4513,
+    "reduced_results": 1,
+    "native_spills": 0,
+    "recovery_reads": 0,
+    "hook_starts": {
+     "SessionStart:SessionStart:startup": 1,
+     "PostToolUse:PostToolUse:Bash": 3,
+     "PostToolUse:PostToolUse:Edit": 1
+    }
+   },
+   "integ": [
+    {
+     "orig_sha256": "a52f3088d962a121",
+     "orig_bytes": 19181,
+     "orig_lines": 179,
+     "spill_exists": true,
+     "spill_sha256": "a52f3088d962a121",
+     "spill_bytes": 19181,
+     "spill_lines": 179,
+     "recovered_identical": true,
+     "model_facing_contains_expected_view": true,
+     "view_sha256": "072f170f3d0e6da5",
+     "view_bytes": 2609,
+     "stream_result_bytes": 2609,
+     "warn_original": 7,
+     "warn_model_facing": 7,
+     "summary_model_facing": true
+    }
+   ],
+   "checks": true,
+   "guard": true
+  },
+  "audit-triage-02-R": {
+   "status": "complete",
+   "acc": {
+    "status": "passed",
+    "run": 6,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+   },
+   "in": 10,
+   "out": 844,
+   "cr": 55668,
+   "cc": 6351,
+   "usd": 0.0394,
+   "calls": 4,
+   "s": 11.4,
+   "red": {
+    "tool_result_bytes": 3576,
+    "reduced_results": 1,
+    "native_spills": 0,
+    "recovery_reads": 0,
+    "hook_starts": {
+     "SessionStart:SessionStart:startup": 1,
+     "PostToolUse:PostToolUse:Bash": 2,
+     "PostToolUse:PostToolUse:Edit": 1
+    }
+   },
+   "integ": [
+    {
+     "orig_sha256": "a52f3088d962a121",
+     "orig_bytes": 19181,
+     "orig_lines": 179,
+     "spill_exists": true,
+     "spill_sha256": "a52f3088d962a121",
+     "spill_bytes": 19181,
+     "spill_lines": 179,
+     "recovered_identical": true,
+     "model_facing_contains_expected_view": true,
+     "view_sha256": "ee05ec3256a1a89f",
+     "view_bytes": 2609,
+     "stream_result_bytes": 2609,
+     "warn_original": 7,
+     "warn_model_facing": 7,
+     "summary_model_facing": true
+    }
+   ],
+   "checks": true,
+   "guard": true
+  },
+  "audit-triage-02-N": {
+   "status": "complete",
+   "acc": {
+    "status": "passed",
+    "run": 6,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+   },
+   "in": 14,
+   "out": 1060,
+   "cr": 83576,
+   "cc": 7773,
+   "usd": 0.0501,
+   "calls": 7,
+   "s": 15.8,
+   "red": {
+    "tool_result_bytes": 5904,
+    "reduced_results": 0,
+    "native_spills": 1,
+    "recovery_reads": 0,
+    "hook_starts": {}
+   },
+   "integ": null,
+   "checks": true,
+   "guard": true
+  },
+  "audit-triage-02-A": {
+   "status": "complete",
+   "acc": {
+    "status": "passed",
+    "run": 6,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+   },
+   "in": 12,
+   "out": 1155,
+   "cr": 102236,
+   "cc": 15460,
+   "usd": 0.0836,
+   "calls": 5,
+   "s": 15.9,
+   "red": {
+    "tool_result_bytes": 22785,
+    "reduced_results": 0,
+    "native_spills": 0,
+    "recovery_reads": 0,
+    "hook_starts": {}
+   },
+   "integ": null,
+   "checks": true,
+   "guard": true
+  }
+ }
+}
