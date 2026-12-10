@@ -1,0 +1,264 @@
+{
+ "task": "diff-review-c",
+ "order": [
+  "D1",
+  "G",
+  "G",
+  "D1"
+ ],
+ "trusted_native_sha256": "aafd19fde15d599238c11706a3600bc79c12dfe5f3fbe35798f6b1f699e23920",
+ "native_bytes": 54381,
+ "sessions": [
+  {
+   "id": "diff-review-c-01-D1",
+   "arm": "D1",
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "not_host_persisted": true,
+    "rtk_engaged_not_gateway_not_native": true
+   },
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.0645621,
+   "wall_seconds": 18.4,
+   "tokens": {
+    "input_tokens": 12,
+    "output_tokens": 1778,
+    "cache_read_input_tokens": 74261,
+    "cache_creation_input_tokens": 9833
+   },
+   "total_tokens": 85884,
+   "uncached_tokens": 11623,
+   "delivered_diff_bytes": [
+    5298
+   ],
+   "tool_calls": 6,
+   "bash_calls": 3,
+   "reads_after_diff": 1,
+   "harness_rejects": 2,
+   "errors": [
+    "PreToolUse:Bash hook error: HARNESS-REJECT: only the exact command `git diff review-base review-head` is allowed",
+    "PreToolUse:Bash hook error: HARNESS-REJECT: only the exact command `git diff review-base review-head` is allowed"
+   ],
+   "calls": [
+    [
+     "Bash",
+     "git diff review-base review-head; cat review.py; cat fixtures/rates.json | head -30"
+    ],
+    [
+     "Bash",
+     "git diff review-base review-head"
+    ],
+    [
+     "Read",
+     "review.py"
+    ],
+    [
+     "Bash",
+     "grep -rnE \"opened|short\\(|move_all|\\.last\\(|import\" --include=*.py . | grep -v \"^./review.py\"; grep -n \"\" ledger/transfe"
+    ],
+    [
+     "Grep",
+     "opened|short\\(|move_all|import|amount < self|amount > threshold|src.withdraw|entries\\[|table\\[src\\]"
+    ],
+    [
+     "Write",
+     "review.py"
+    ]
+   ],
+   "gateway_lines": [],
+   "hook_diag_codes": null
+  },
+  {
+   "id": "diff-review-c-01-G",
+   "arm": "G",
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "not_host_persisted": true,
+    "gateway_marker_with_trusted_sha": true,
+    "no_fail_open_diagnostic": true,
+    "spill_equals_trusted_sha": true,
+    "delivered_below_host_limit": true
+   },
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.0563915,
+   "wall_seconds": 16.2,
+   "tokens": {
+    "input_tokens": 10,
+    "output_tokens": 1517,
+    "cache_read_input_tokens": 57295,
+    "cache_creation_input_tokens": 8868
+   },
+   "total_tokens": 67690,
+   "uncached_tokens": 10395,
+   "delivered_diff_bytes": [
+    5498
+   ],
+   "tool_calls": 5,
+   "bash_calls": 2,
+   "reads_after_diff": 1,
+   "harness_rejects": 1,
+   "errors": [
+    "PreToolUse:Bash hook error: HARNESS-REJECT: only the exact command `git diff review-base review-head` is allowed"
+   ],
+   "calls": [
+    [
+     "Bash",
+     "git diff review-base review-head; cat review.py"
+    ],
+    [
+     "Bash",
+     "git diff review-base review-head"
+    ],
+    [
+     "Read",
+     "review.py"
+    ],
+    [
+     "Grep",
+     "\\.opened|\\bshort\\(|move_all|\\bsummary\\(|transfer_all"
+    ],
+    [
+     "Write",
+     "review.py"
+    ]
+   ],
+   "gateway_lines": [
+    "[LAST7 gateway: original 54381 bytes, sha256 aafd19fde15d599238c11706a3600bc79c12dfe5f3fbe35798f6b1f699e23920]"
+   ],
+   "hook_diag_codes": [
+    "not_recognized",
+    "rewritten"
+   ]
+  },
+  {
+   "id": "diff-review-c-02-G",
+   "arm": "G",
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "not_host_persisted": true,
+    "gateway_marker_with_trusted_sha": true,
+    "no_fail_open_diagnostic": true,
+    "spill_equals_trusted_sha": true,
+    "delivered_below_host_limit": true
+   },
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.052882799999999994,
+   "wall_seconds": 14.6,
+   "tokens": {
+    "input_tokens": 10,
+    "output_tokens": 1520,
+    "cache_read_input_tokens": 58068,
+    "cache_creation_input_tokens": 7964
+   },
+   "total_tokens": 67562,
+   "uncached_tokens": 9494,
+   "delivered_diff_bytes": [
+    5498
+   ],
+   "tool_calls": 5,
+   "bash_calls": 2,
+   "reads_after_diff": 1,
+   "harness_rejects": 1,
+   "errors": [
+    "PreToolUse:Bash hook error: HARNESS-REJECT: only the exact command `git diff review-base review-head` is allowed"
+   ],
+   "calls": [
+    [
+     "Bash",
+     "git diff review-base review-head; cat review.py"
+    ],
+    [
+     "Bash",
+     "git diff review-base review-head"
+    ],
+    [
+     "Read",
+     "review.py"
+    ],
+    [
+     "Grep",
+     "opened|short\\(|move_all"
+    ],
+    [
+     "Write",
+     "review.py"
+    ]
+   ],
+   "gateway_lines": [
+    "[LAST7 gateway: original 54381 bytes, sha256 aafd19fde15d599238c11706a3600bc79c12dfe5f3fbe35798f6b1f699e23920]"
+   ],
+   "hook_diag_codes": [
+    "not_recognized",
+    "rewritten"
+   ]
+  },
+  {
+   "id": "diff-review-c-02-D1",
+   "arm": "D1",
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "not_host_persisted": true,
+    "rtk_engaged_not_gateway_not_native": true
+   },
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.05686970000000001,
+   "wall_seconds": 16.4,
+   "tokens": {
+    "input_tokens": 10,
+    "output_tokens": 1609,
+    "cache_read_input_tokens": 59837,
+    "cache_creation_input_tokens": 8694
+   },
+   "total_tokens": 70150,
+   "uncached_tokens": 10313,
+   "delivered_diff_bytes": [
+    5298
+   ],
+   "tool_calls": 5,
+   "bash_calls": 2,
+   "reads_after_diff": 1,
+   "harness_rejects": 1,
+   "errors": [
+    "PreToolUse:Bash hook error: HARNESS-REJECT: only the exact command `git diff review-base review-head` is allowed"
+   ],
+   "calls": [
+    [
+     "Bash",
+     "git diff review-base review-head; cat review.py"
+    ],
+    [
+     "Bash",
+     "git diff review-base review-head"
+    ],
+    [
+     "Read",
+     "review.py"
+    ],
+    [
+     "Grep",
+     "move_all|short\\(|\\.opened|withdraw\\(amount|amount < self|amount > threshold|table\\[src\\]|-count:-1|src.withdraw"
+    ],
+    [
+     "Write",
+     "review.py"
+    ]
+   ],
+   "gateway_lines": [],
+   "hook_diag_codes": null
+  }
+ ],
+ "total_spend_usd": 0.2307,
+ "note": "Provider tokens and estimated API-equivalent cost only; no subscription-quota inference. n=2 per arm at most; controlled comparison only."
+}
