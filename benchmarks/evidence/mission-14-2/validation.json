@@ -1,0 +1,108 @@
+{
+ "resolution": {
+  "detected_step_pts": 1.0,
+  "distinct_nonzero_5h_steps_pts": [
+   1.0,
+   2.0,
+   4.0,
+   9.0
+  ],
+  "readings": 19
+ },
+ "backtest_5h": {
+  "forecasts": 136,
+  "unmeasurable": 1,
+  "quantization_only_covered": 20,
+  "envelope_covered": 93,
+  "missed_envelope": [
+   {
+    "from": 2,
+    "to": 4,
+    "horizon_min": 35,
+    "envelope": [
+     24.0,
+     31.4
+    ],
+    "actual": 33.0
+   },
+   {
+    "from": 2,
+    "to": 5,
+    "horizon_min": 38,
+    "envelope": [
+     24.0,
+     31.8
+    ],
+    "actual": 34.0
+   },
+   {
+    "from": 2,
+    "to": 6,
+    "horizon_min": 38,
+    "envelope": [
+     24.0,
+     31.9
+    ],
+    "actual": 35.0
+   },
+   {
+    "from": 2,
+    "to": 7,
+    "horizon_min": 39,
+    "envelope": [
+     24.0,
+     32.0
+    ],
+    "actual": 35.0
+   },
+   {
+    "from": 2,
+    "to": 8,
+    "horizon_min": 39,
+    "envelope": [
+     24.0,
+     32.1
+    ],
+    "actual": 36.0
+   },
+   {
+    "from": 2,
+    "to": 9,
+    "horizon_min": 50,
+    "envelope": [
+     24.0,
+     33.7
+    ],
+    "actual": 40.0
+   }
+  ],
+  "quantization_only_coverage": 0.147,
+  "envelope_coverage": 0.684,
+  "envelope_median_width_pts": 7.7
+ },
+ "observed_window": {
+  "hours": 2.26,
+  "sessions_after_first": 18,
+  "bench_cost_usd": 1.227,
+  "five_hour_delta_pts": 31.0,
+  "weekly_delta_pts": 4.0,
+  "five_hour_pts_per_session_upper_bound": 1.722,
+  "weekly_pts_per_session_upper_bound": 0.222,
+  "five_hour_pts_per_usd_upper_bound": 25.26,
+  "weekly_pts_per_usd_upper_bound": 3.26,
+  "confound": "the account also served the operator's interactive session during these minutes: LAST7 cannot attribute the points to the benchmark sessions"
+ },
+ "experiment_sizing_5h": {
+  "effect_30pct": {
+   "sessions_per_arm_per_block_at_upper_bound": 6,
+   "blocks_for_two_independent_replicates": 2,
+   "total_sessions": 24
+  },
+  "effect_10pct": {
+   "sessions_per_arm_per_block_at_upper_bound": 18,
+   "blocks_for_two_independent_replicates": 2,
+   "total_sessions": 72
+  }
+ },
+ "verdict": "UNMEASURABLE at reasonable usage: with 1-point quantization, an unattributable account-wide signal and p <= 1.72 pts/session, a 10% effect needs >= 18 sessions per arm per block and the true p is lower (so more). A 30% effect needs >= 6. Neither is run."
+}

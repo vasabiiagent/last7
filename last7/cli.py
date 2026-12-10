@@ -240,6 +240,9 @@ def main(argv: Optional[list] = None) -> int:
     if not argv or argv[0] == "status":
         from . import intel
         return intel.run(argv[1:])
+    if argv[0] == "quota":
+        from . import quota
+        return quota.run(argv[1:])
     if argv[0] == "preserve":
         snap = "--snapshot" in argv
         args = _sub_parser("checkpoint").parse_args([x for x in argv[1:] if x != "--snapshot"])

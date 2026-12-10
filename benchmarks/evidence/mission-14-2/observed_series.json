@@ -1,0 +1,176 @@
+{
+ "source": "stream rate_limit_event of Missions 14.1.2.3-14.1.5.1 sessions (this host); utilization scale (fraction of 1) is unverified",
+ "rows": [
+  {
+   "t": 1796932006,
+   "five": 0.15,
+   "five_reset": 1796943600.0,
+   "seven": 0.44,
+   "seven_reset": 1797120000.0,
+   "cost_usd": 0.0761,
+   "arm": "D1"
+  },
+  {
+   "t": 1796932325,
+   "five": 0.16,
+   "five_reset": 1796943600.0,
+   "seven": 0.44,
+   "seven_reset": 1797120000.0,
+   "cost_usd": 0.0937,
+   "arm": "R"
+  },
+  {
+   "t": 1796936665,
+   "five": 0.25,
+   "five_reset": 1796943600.0,
+   "seven": 0.46,
+   "seven_reset": 1797120000.0,
+   "cost_usd": 0.1131,
+   "arm": "G"
+  },
+  {
+   "t": 1796938295,
+   "five": 0.29,
+   "five_reset": 1796943600.0,
+   "seven": 0.46,
+   "seven_reset": 1797120000.0,
+   "cost_usd": 0.0925,
+   "arm": "G"
+  },
+  {
+   "t": 1796938757,
+   "five": 0.33,
+   "five_reset": 1796943600.0,
+   "seven": 0.47,
+   "seven_reset": 1797120000.0,
+   "cost_usd": 0.0627,
+   "arm": "G"
+  },
+  {
+   "t": 1796938935,
+   "five": 0.34,
+   "five_reset": 1796943600.0,
+   "seven": 0.47,
+   "seven_reset": 1797120000.0,
+   "cost_usd": 0.0653,
+   "arm": "D1"
+  },
+  {
+   "t": 1796938965,
+   "five": 0.35,
+   "five_reset": 1796943600.0,
+   "seven": 0.47,
+   "seven_reset": 1797120000.0,
+   "cost_usd": 0.0797,
+   "arm": "G"
+  },
+  {
+   "t": 1796938990,
+   "five": 0.35,
+   "five_reset": 1796943600.0,
+   "seven": 0.47,
+   "seven_reset": 1797120000.0,
+   "cost_usd": 0.0666,
+   "arm": "G"
+  },
+  {
+   "t": 1796939015,
+   "five": 0.36,
+   "five_reset": 1796943600.0,
+   "seven": 0.47,
+   "seven_reset": 1797120000.0,
+   "cost_usd": 0.0719,
+   "arm": "D1"
+  },
+  {
+   "t": 1796939646,
+   "five": 0.4,
+   "five_reset": 1796943600.0,
+   "seven": 0.47,
+   "seven_reset": 1797120000.0,
+   "cost_usd": 0.0729,
+   "arm": "D1"
+  },
+  {
+   "t": 1796939662,
+   "five": 0.4,
+   "five_reset": 1796943600.0,
+   "seven": 0.47,
+   "seven_reset": 1797120000.0,
+   "cost_usd": 0.0587,
+   "arm": "G"
+  },
+  {
+   "t": 1796939828,
+   "five": 0.42,
+   "five_reset": 1796943600.0,
+   "seven": 0.48,
+   "seven_reset": 1797120000.0,
+   "cost_usd": 0.054,
+   "arm": "G"
+  },
+  {
+   "t": 1796939846,
+   "five": 0.43,
+   "five_reset": 1796943600.0,
+   "seven": 0.48,
+   "seven_reset": 1797120000.0,
+   "cost_usd": 0.0607,
+   "arm": "D1"
+  },
+  {
+   "t": 1796939862,
+   "five": 0.43,
+   "five_reset": 1796943600.0,
+   "seven": 0.48,
+   "seven_reset": 1797120000.0,
+   "cost_usd": 0.0529,
+   "arm": "D1"
+  },
+  {
+   "t": 1796939878,
+   "five": 0.43,
+   "five_reset": 1796943600.0,
+   "seven": 0.48,
+   "seven_reset": 1797120000.0,
+   "cost_usd": 0.0518,
+   "arm": "G"
+  },
+  {
+   "t": 1796940079,
+   "five": 0.45,
+   "five_reset": 1796943600.0,
+   "seven": 0.48,
+   "seven_reset": 1797120000.0,
+   "cost_usd": 0.0646,
+   "arm": "D1"
+  },
+  {
+   "t": 1796940096,
+   "five": 0.45,
+   "five_reset": 1796943600.0,
+   "seven": 0.48,
+   "seven_reset": 1797120000.0,
+   "cost_usd": 0.0564,
+   "arm": "G"
+  },
+  {
+   "t": 1796940112,
+   "five": 0.46,
+   "five_reset": 1796943600.0,
+   "seven": 0.48,
+   "seven_reset": 1797120000.0,
+   "cost_usd": 0.0529,
+   "arm": "G"
+  },
+  {
+   "t": 1796940129,
+   "five": 0.46,
+   "five_reset": 1796943600.0,
+   "seven": 0.48,
+   "seven_reset": 1797120000.0,
+   "cost_usd": 0.0569,
+   "arm": "D1"
+  }
+ ]
+}
