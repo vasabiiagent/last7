@@ -23,7 +23,7 @@ ORDERS = [("D1", "G"), ("G", "D1")]
 IMAGE = "python@sha256:f78d4aeebc7903c6a445e7480e2d765dc0f67e6d235564e66f1f556172e60612"
 
 
-RUNTIME = os.environ.get("LAST7_GATEWAY_RUNTIME_DIR", "/private/tmp/l7-runtime/a1")
+RUNTIME = os.environ.get("LAST7_GATEWAY_RUNTIME_DIR", "/private/tmp/l7-runtime/a2")
 
 
 def prepare(rival_root, orders=None):
@@ -114,12 +114,12 @@ def preflight(rival_root, out=None):
     state = str(rivals.state(proj["D1"]))
     ck["sandbox_identical_except_rival_state_write"] = ({k: v for k, v in fr.items() if k != "filesystem"} == {k: v for k, v in fd.items() if k != "filesystem"}
                                                          and fr["filesystem"]["denyRead"] == fd["filesystem"]["denyRead"]
-                                                         and [x for x in fd["filesystem"]["denyWrite"] if not x.endswith("/.last7")] == [x for x in fr["filesystem"]["denyWrite"] if "/.last7/runtime/" not in x]
+                                                         and [x for x in fd["filesystem"]["denyWrite"] if not x.endswith("/.last7")] == [x for x in fr["filesystem"]["denyWrite"] if "/.last7/runtime/" not in x and x != plan["gateway_runtime"]]
                                                          and fd["filesystem"]["allowWrite"] == fr["filesystem"]["allowWrite"] + [state])
     rival_paths = {f"{t}({x}/**)" for t in ("Read", "Edit") for x in (str((Path(rival_root) / "rtk").resolve()), str(Path(state).resolve()))} | {"Read(.last7)"}
     dr, dd = set(n(cfg["G"]["permissions"]["deny"], "G")), set(n(cfg["D1"]["permissions"]["deny"], "D1"))
     ck["permissions_identical_except_rival_paths_and_last7_runtime_denies"] = (dd - dr == {x.replace("/private/var", "/var") for x in rival_paths} | {x for x in rival_paths if "/private/var" not in x} or dd - dr == rival_paths) \
-        and all(x.startswith("Read(.last7/runtime/") for x in dr - dd)
+        and all(x.startswith("Read(.last7/runtime/") or x == f"Edit({plan['gateway_runtime']}/**)" for x in dr - dd)
     ck["rtk_hook_is_pinned_script"] = hashlib.sha256((Path(rival_root) / "rtk" / "rtk-rewrite.sh").read_bytes()).hexdigest() == rivals.RTK_HOOK_SHA256
     ck["rtk_pinned_allow"] = plan["rtk_allow"] == [f"Bash(rtk {CMD})"] and f"Bash(rtk {CMD})" in ",".join(run.claude_command("x", {**plan, "_arm": "D1"}, "c"))
     ck["G_reduce_and_gateway_hooks"] = "--reduce --gateway" in j(cfg["G"]["hooks"]).replace('", "', " ") or ("--reduce" in j(cfg["G"]["hooks"]) and "--gateway" in j(cfg["G"]["hooks"]))
