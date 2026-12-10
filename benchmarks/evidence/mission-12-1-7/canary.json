@@ -1,0 +1,90 @@
+{
+ "status": "complete",
+ "acceptance": {
+  "status": "passed",
+  "run": 6,
+  "failed": 0,
+  "errors": 0,
+  "skipped": 0
+ },
+ "provider_checks": {
+  "stream_integrity": true,
+  "model": true,
+  "effort": true,
+  "session": true,
+  "workspace": true,
+  "version": true,
+  "permission_mode": true,
+  "tools": true,
+  "mcp": true,
+  "plugins": true
+ },
+ "metrics": {
+  "input_tokens": 10,
+  "output_tokens": 965,
+  "cache_read_input_tokens": 54386,
+  "cache_creation_input_tokens": 7897,
+  "estimated_cost_usd": 0.046696600000000005,
+  "tool_calls": 4,
+  "repeated_operations": 0,
+  "failed_operations": 1,
+  "guard_calls": 4,
+  "guard_seconds": 0.1461045410251245,
+  "guard_advisories": 0,
+  "guard_context_bytes": 0,
+  "wall_seconds": 14.28511100000469
+ },
+ "reduction": {
+  "tool_result_bytes": 3588,
+  "reduced_results": 1,
+  "native_spills": 0,
+  "recovery_reads": 0,
+  "hook_starts": {
+   "SessionStart:SessionStart:startup": 1,
+   "PostToolUse:PostToolUse:Bash": 2,
+   "PostToolUse:PostToolUse:Edit": 1
+  }
+ },
+ "integrity": {
+  "hook_outputs_seen": 2,
+  "hook_reductions": 1,
+  "stream_reduced_results": 1,
+  "results": [
+   {
+    "orig_sha256": "a52f3088d962a121",
+    "orig_bytes": 19181,
+    "orig_lines": 179,
+    "spill_exists": true,
+    "spill_sha256": "a52f3088d962a121",
+    "spill_bytes": 19181,
+    "spill_lines": 179,
+    "recovered_identical": true,
+    "model_facing_contains_expected_view": true,
+    "view_sha256": "3a1ff0e4a1a6c4d7",
+    "view_bytes": 2609,
+    "stream_result_bytes": 2609,
+    "warn_original": 7,
+    "warn_model_facing": 7,
+    "summary_model_facing": true
+   }
+  ],
+  "unmatched_stream_results": 0
+ },
+ "quota": {
+  "source": "stream rate_limit_event",
+  "events": 2,
+  "unit_note": "utilization as reported (observed 0.23..0.32; scale unverified)",
+  "five_hour": {
+   "utilization": 0.14,
+   "resets_at": 1796924400.0
+  },
+  "seven_day": {
+   "utilization": 0.39,
+   "resets_at": 1797120000.0
+  }
+ },
+ "exit_code": 0,
+ "mission": "12.1.7",
+ "kind": "single live integrity canary (arm R reducer; 'arm C' interpreted as the canary arm)",
+ "note": "first attempt blocked at preflight (LAST7_GRADER_IMAGE unset, no provider call, $0); sentinel injection rejected by starter-integrity check so live isolation probe NOT performed; orig==spill sha256 a52f3088d962a121, 19181 B/179 lines (same 8 extra lines as 12.1.5, present in original stdout)"
+}
