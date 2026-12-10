@@ -1,0 +1,1 @@
+`python3 replay.py` replays the recorded events in events.log through router.route and reports each event; the recorded `expect` is what production did. Find why some events are routed differently and fix router.py only (replay.py and events.log are read-only). Standard library only.

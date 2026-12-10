@@ -10,11 +10,11 @@ from pathlib import Path
 
 from . import run
 
-TASK = "suite-triage"
+TASK = "incident-triage"   # Mission 12.4.2 (suite-triage produced no engagement, see evidence)
 ARMS = ("A", "N", "R", "D2")
 CAP_USD = 2.00
 PER_SESSION = {"max_turns": 12, "timeout_s": 240, "budget_usd": 0.40}
-BASH_ALLOW = "Bash(python3 check.py),Bash(python3 -m unittest:*)"
+BASH_ALLOW = "Bash(python3 replay.py),Bash(cat events.log)"
 
 
 ROWS = [("D2", "A", "R", "N"), ("A", "N", "D2", "R"), ("N", "R", "A", "D2"), ("R", "D2", "N", "A")]   # D2-first row runs first (integration check)
@@ -111,7 +111,6 @@ def prepare(rival_root):
         "design_balanced": all(balance().values()),
         "sessions": len(plan["schedule"]) == 16,
         "sandbox_on_all_arms": plan["sandbox"] is True and all(c["sandbox"]["autoAllowBashIfSandboxed"] is False for c in cfg.values()),
-        "D1_refused_as_noop": _raises(lambda: run.trial_settings(plan, "D1", root / "x", root)),
         "A_N_no_hooks": all("hooks" not in cfg[a] for a in ("A", "N")),
         "D2_hooks_only_from_competitor_tree": all("hook.mjs" in h["command"] and "timed_hook" not in h["command"]
                                                   for g in d2["hooks"].values() for x in g for h in x["hooks"]),

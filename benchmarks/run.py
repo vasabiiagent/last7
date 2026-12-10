@@ -40,6 +40,8 @@ CHALLENGES = {
     "audit-triage": ("ledger.py", 6),
     # Mission 12.3: maintenance task whose verbose test report (stdout) is large on both failing and passing runs
     "suite-triage": ("pricing.py", 8),
+    # Mission 12.4.2: a successful (exit 0) 28 KB replay report whose differences carry no WARN-style marker
+    "incident-triage": ("router.py", 8),
 }
 HOOK_ARMS = ("B", "C", "V", "R")  # R: reducer only (Mission 12.1.4); N: native bashOutputMaxChars=8000, no hooks   # B: LAST7 advisory hooks; C: same hooks plus opted-in active intervention; V: published v0.8.0 tree, active
 BASH_ALLOW = "Bash(python3 -m unittest:*)"
@@ -122,7 +124,7 @@ def settings(arm, log, *, optimize=False):
 
 def trial_settings(plan, arm, log, project):
     """Arm settings; Mission 11.1 plans add the identical OS sandbox + file-tool deny rules to every arm."""
-    if arm == "D1" or (arm == "D2" and not plan.get("rival_root")):
+    if arm in ("D1", "D2") and not plan.get("rival_root"):
         raise ValueError(f"arm {arm}: competitor adapter not prepared or approved")
     cfg = settings(arm, log, optimize=plan.get("optimize", False) and arm in HOOK_ARMS)
     if arm == "V":  # published tree: same wrapper and flags, executed from the extracted v0.8.0 checkout
@@ -145,9 +147,9 @@ def trial_settings(plan, arm, log, project):
         fs["denyRead"] = [*fs["denyRead"], *(str(Path(project) / ".last7" / "runtime" / n) for n in ("events", "state", "salt"))]
         cfg["sandbox"] = iso["sandbox"]
         cfg["permissions"]["deny"] = sorted({*cfg["permissions"]["deny"], *iso["permissions"]["deny"]})
-    if arm == "D2":
+    if arm in ("D1", "D2"):
         from . import rivals
-        rivals.settings(cfg, plan, project)
+        (rivals.rtk_settings if arm == "D1" else rivals.settings)(cfg, plan, project)
     return cfg
 
 
@@ -282,9 +284,11 @@ def preflight(plan, cwd, env):
 def claude_command(executable, plan, config, tools=None, mcp=None):
     tools = tuple(tools or plan.get("tools", measure.TOOLS))
     allowed = [plan.get("bash_allow", BASH_ALLOW) if tool == "Bash" else tool for tool in tools]
+    if plan.get("_arm") == "D1":
+        allowed += ["Bash(rtk read:*)"]   # the rewritten form of an allowed command; rewriting is RTK's own mechanism
     if mcp:  # Mission 12.4: the one competitor MCP server of this session, its tools allowed by exact name
         from . import rivals
-        allowed += list(rivals.CM_TOOLS)  # Bash is limited to the unit-test runner
+        allowed += list(rivals.CM_TOOLS)
     return [
         executable, "--print", "--restricted", "--no-session-persistence", "--no-chrome",
         "--disable-slash-commands", "--strict-mcp-config", "--mcp-config", mcp or '{"mcpServers":{}}',
@@ -397,10 +401,10 @@ def run_trial(root, identifier, *, synthetic_stream=None):
             raise
         rival = arm == "D2"
         mcp = rivals.mcp_config(plan, project) if rival else None
-        command = claude_command(executable, plan, config, mcp=mcp)
+        command = claude_command(executable, {**plan, "_arm": arm}, config, mcp=mcp)
         raw, exit_code, status, elapsed = collect(
             command, project, env, plan["timeout_seconds"],
-            input_bytes=claude_input(prompt.read_text(encoding="utf-8")),
+            input_bytes=claude_input(run.get("prompt") or prompt.read_text(encoding="utf-8")),
         )
 
     rival = arm == "D2"
@@ -423,6 +427,7 @@ def run_trial(root, identifier, *, synthetic_stream=None):
         "init_meta": measure.init_meta(init),
         "quota": quota.observe(measure.records(raw)[0]),
         "reduction": measure.reduction_evidence(measure.records(raw)[0]),
+        "delivered": measure.delivered_sizes(measure.records(raw)[0]),
         "rival": rivals.evidence(measure.records(raw)[0]) if arm == "D2" else None,
         "integrity": measure.reduction_integrity(measure.records(raw)[0], log, project) if arm == "R" else None,
         "status": status, "started_utc": started, "exit_code": exit_code,

@@ -275,3 +275,21 @@ def reduction_integrity(events, log_path, project):
         out["results"].append(item)
     out["unmatched_stream_results"] = max(0, len(stream) - sum(bool(i.get("model_facing_contains_expected_view")) for i in out["results"]))
     return out
+
+
+def delivered_sizes(events):
+    """Privacy-safe: per tool call the tool name, a short command (Bash only) and the size in bytes of what the model received."""
+    uses, out = {}, []
+    for e in events:
+        msg = e.get("message") if isinstance(e.get("message"), dict) else {}
+        for b in msg.get("content") if isinstance(msg.get("content"), list) else []:
+            if not isinstance(b, dict):
+                continue
+            if b.get("type") == "tool_use":
+                inp = b.get("input") if isinstance(b.get("input"), dict) else {}
+                uses[b.get("id")] = (b.get("name"), str(inp.get("command", ""))[:60] if b.get("name") == "Bash" else "")
+            elif b.get("type") == "tool_result" and b.get("tool_use_id") in uses:
+                c = b.get("content")
+                text = c if isinstance(c, str) else "\n".join(x.get("text", "") for x in c if isinstance(x, dict)) if isinstance(c, list) else ""
+                out.append({"tool": uses[b["tool_use_id"]][0], "cmd": uses[b["tool_use_id"]][1], "bytes": len(text.encode()), "error": b.get("is_error") is True})
+    return out

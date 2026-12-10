@@ -12,7 +12,9 @@ CM_VERSION, CM_COMMIT = "2.2.12", "5c27a9d733b99c6bf13b3ecb467cd19214166d0b"
 SERVER = "plugin_context-mode_context-mode"   # tool names then equal the ones the plugin's own hook notices tell the model to call
 CM_TOOL_NAMES = ("ctx_execute", "ctx_batch", "ctx_index", "ctx_search", "ctx_resume", "ctx_stats", "ctx_doctor", "ctx_upgrade", "ctx_purge")
 CM_TOOLS = tuple(f"mcp__{SERVER}__{t}" for t in CM_TOOL_NAMES)
-NOOP = {"D1": "RTK v1.3.0 has no rewrite rule for the workload's Bash commands (rtk rewrite exits 1): NO-OP, not run"}
+NOOP = {"D1": "RTK v1.3.0 has no rewrite rule for `python3 check.py`/`python3 -m unittest`/`python3 replay.py` (rtk rewrite exits 1): NO-OP on those; it rewrites `cat <file>` to `rtk read <file>`"}
+RTK_VERSION, RTK_SHA256 = "1.3.0", "f815ede4d19294150fb4d5cd6be337a2007ac621b8d3f669f5c9dce7996ef134"
+RTK_HOOK_SHA256 = "8e8df0b4dda639c8ef33d3e01e0bea22fc261832e6c7bc6378ffef65c8d8d0ac"   # hooks/claude/rtk-rewrite.sh at v1.3.0
 
 
 def root(plan):
@@ -56,6 +58,22 @@ def settings(cfg, plan, project):
     cfg["permissions"]["deny"] = sorted({*cfg["permissions"]["deny"], *(f"{t}({p}/**)" for p in (r, s) for t in ("Read", "Edit"))})
     fs = cfg.setdefault("sandbox", {}).setdefault("filesystem", {})
     fs["denyRead"] = [*fs.get("denyRead", []), str(r), str(s)]
+    return cfg
+
+
+def rtk_settings(cfg, plan, project):
+    """D1: RTK's own PreToolUse rewrite hook (v1.3.0 script) from a pinned directory; state, DB and tee output redirected; never `rtk init`."""
+    import os
+    base, s = Path(plan["rival_root"]).resolve() / "rtk", state(project)
+    env = {"PATH": f"{base}:{os.environ.get('PATH', '/usr/bin:/bin')}", "RTK_DB_PATH": str(s / "rtk.db"), "RTK_TELEMETRY_DISABLED": "1",
+           "RTK_TEE_DIR": str(s / "tee"), "RTK_AUDIT_DIR": str(s / "audit"), "XDG_CACHE_HOME": str(s / "cache"), "RTK_HOOK_AUDIT": "1"}
+    cmd = shlex.join([*wrap([], plan, project), "env", *(f"{k}={v}" for k, v in env.items()), "bash", str(base / "rtk-rewrite.sh")])
+    cfg["hooks"] = {"PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command", "command": cmd, "timeout": 10}]}]}
+    cfg["env"] = env
+    cfg["permissions"]["deny"] = sorted({*cfg["permissions"]["deny"], *(f"{t}({p}/**)" for p in (base, s) for t in ("Read", "Edit"))})
+    fs = cfg.setdefault("sandbox", {}).setdefault("filesystem", {})
+    fs["denyRead"] = [*fs.get("denyRead", []), str(base), str(s)]
+    fs["allowWrite"] = [*fs.get("allowWrite", []), str(s)]   # its own state only (the rewritten command runs in the Bash sandbox)
     return cfg
 
 
