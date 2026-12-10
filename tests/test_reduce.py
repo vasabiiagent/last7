@@ -1,0 +1,102 @@
+"""Experimental reversible Bash-output reducer: critical evidence kept, exact recovery, fail-open."""
+import json
+import os
+import stat
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from last7 import guard, reduce, store
+
+NOISE = "\n".join(f"compiling module_{i} ok" for i in range(900))
+
+
+def _payload(root, stdout, name="PostToolUse", tool="Bash", **resp):
+    return json.dumps({"session_id": "s1", "hook_event_name": name, "cwd": str(root), "tool_name": tool,
+                       "tool_input": {"command": "make"}, "tool_use_id": "t1",
+                       "tool_response": {"stdout": stdout, "stderr": "", "interrupted": False, **resp}})
+
+
+class Reducer(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name).resolve()
+        (self.root / ".git").mkdir()
+        self.env = mock.patch.dict(os.environ, {"HOME": self.tmp.name}, clear=False)
+        self.env.start()
+        self.addCleanup(self.env.stop)
+
+    def run_hook(self, raw, **kw):
+        out = guard.handle_hook(raw, reduce=True, **kw)
+        return json.loads(out).get("hookSpecificOutput", {}).get("updatedToolOutput") if out else None
+
+    def test_buried_critical_lines_kept_and_exact_recovery(self):
+        lines = NOISE.split("\n")
+        lines[400] = "FAILED tests/test_x.py::test_a - AssertionError: 3 != 4"
+        lines[450] = "stage two complete, checkpoint saved"  # no diagnostic keyword: only recoverable
+        text = "\n".join(lines) + "\n12 passed, 1 failed in 3.2s"
+        res = self.run_hook(_payload(self.root, text))
+        self.assertIsNotNone(res)
+        view = res["stdout"]
+        self.assertIn("AssertionError: 3 != 4", view)
+        self.assertIn("12 passed, 1 failed", view)
+        self.assertNotIn("checkpoint saved", view)  # documented limit: a keyword-free line is not shown
+        self.assertLess(len(view), len(text) // 2)
+        self.assertEqual(res["stderr"], "")
+        path = Path(view.rsplit("Full output: ", 1)[1].rstrip("]"))
+        self.assertEqual(path.read_text(), text)  # byte-exact recovery incl. the hidden line
+        self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)
+        self.assertEqual(stat.S_IMODE(path.parent.stat().st_mode), 0o700)
+        self.assertEqual(path.parent, store.runtime_dir(self.root, "spill"))  # project-isolated
+
+    def test_untouched_cases(self):
+        big = NOISE
+        for raw in (
+            _payload(self.root, "small output"),
+            _payload(self.root, big, name="PostToolUseFailure"),
+            _payload(self.root, big, interrupted=True),
+            _payload(self.root, big, isImage=True),
+            _payload(self.root, big, tool="Read"),
+            _payload(self.root, big, unknownField=1),
+            _payload(self.root, json.dumps({"rows": list(range(3000))})),
+            _payload(self.root, "\x00\x01\x02" * 4000),
+            "not json",
+        ):
+            self.assertIsNone(self.run_hook(raw), raw[:60])
+
+    def test_kill_switch_and_conflicting_hook(self):
+        raw = _payload(self.root, NOISE)
+        with mock.patch.dict(os.environ, {reduce.KILL_ENV: "1"}):
+            self.assertIsNone(self.run_hook(raw))
+        k = store._make(self.root) / reduce.KILL_FILE
+        k.write_text("")
+        self.assertIsNone(self.run_hook(raw))
+        k.unlink()
+        self.assertIsNotNone(self.run_hook(raw))
+        cfg = self.root / ".claude"
+        cfg.mkdir()
+        (cfg / "settings.json").write_text(json.dumps({"hooks": {"PostToolUse": [
+            {"matcher": "Bash", "hooks": [{"type": "command", "command": "other-tool filter"}]}]}}))
+        self.assertIsNone(self.run_hook(raw))
+        (cfg / "settings.json").write_text("{bad")
+        self.assertIsNone(self.run_hook(raw))
+
+    def test_install_flag_roundtrip_and_default_off(self):
+        plan = guard.plan_install(self.root, reduce=True)
+        cmds = [h["command"] for g in json.loads(plan["new_text"])["hooks"]["PostToolUse"] for h in g["hooks"]]
+        self.assertTrue(cmds and all(c.endswith("--reduce") and guard.is_owned(c) for c in cmds))
+        plain = guard.plan_install(self.root)
+        self.assertFalse(any("--reduce" in h["command"] for g in json.loads(plain["new_text"])["hooks"]["PostToolUse"] for h in g["hooks"]))
+        self.assertEqual(guard.handle_hook(_payload(self.root, NOISE)), "")  # off unless opted in
+
+    def test_spill_bounds_and_expiry(self):
+        d = store._make(self.root, "spill")
+        old = d / "old.txt"
+        old.write_text("x")
+        os.utime(old, (1, 1))
+        self.assertIsNotNone(reduce._spill(self.root, NOISE, 1_800_000_000.0))
+        self.assertFalse(old.exists())
+        with mock.patch.object(reduce, "MAX_SPILL_DIR", 10):
+            self.assertIsNone(reduce._spill(self.root, NOISE + "y", 1_800_000_000.0))

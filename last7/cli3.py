@@ -28,6 +28,9 @@ def build(cmd: str) -> argparse.ArgumentParser:
         p.add_argument("--observe-only", action="store_true", help=argparse.SUPPRESS)
         p.add_argument("--optimize", action="store_true",
                        help="also add a PreToolUse advisory hook (advisory only; never blocks tools)")
+        p.add_argument("--reduce", action="store_true",
+                       help="EXPERIMENTAL: shrink large successful Bash output shown to the model; the full output "
+                            "is kept in an owner-only, size-capped, expiring .last7/runtime/spill file")
         p.add_argument("--inject-context", action="store_true",
                        help="also add each (deduplicated) alert to the model's context; default: user-visible only")
         p.add_argument("--on", action="store_true", help="intervene: opt in to blocking repeated identical failures once")
@@ -164,7 +167,7 @@ def _guard(a, root: Path) -> int:
         return 2
     try:
         plan = guard.plan_install(root, a.shared, a.replace_statusline, a.checkpoint_at, a.inject_context,
-                                  optimize=a.optimize)
+                                  optimize=a.optimize, reduce=a.reduce)
     except ValueError as exc:
         print(f"error: {clean(str(exc), 200)}", file=sys.stderr)
         return EXIT_WRITE

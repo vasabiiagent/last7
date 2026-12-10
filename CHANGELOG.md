@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.8.1 (experimental) - direct output reducer
+
+- Added `guard install --claude --reduce` (opt-in, experimental): a `PostToolUse` `updatedToolOutput` rewrite of large
+  (>= 8,000 chars) successful, plain-text Bash output. The model sees the head, the tail, every diagnostic-looking line
+  and a notice; this is a lossy preview, not lossless compression. The full output is saved byte-exact to an owner-only,
+  size-capped (5 MB/file, 20 MB/dir), 7-day `.last7/runtime/spill/` file. Failures, interrupted or image output, JSON,
+  binary-like output and unknown response shapes are untouched; it stands down when any other PostToolUse hook may
+  apply to Bash, and `LAST7_NO_REDUCE=1` or `.last7/runtime/reduce.off` disables it. Offline byte reduction is measured
+  (benchmarks/evidence/mission-12-1-3); provider-measured token and quota savings are NOT demonstrated.
+
 ## 0.8.1 - Faster hooks, clearer circuit-breaker guidance (experimental early access)
 
 - Hook engine: `last7 guard hook` dispatches directly (no CLI import tree), per-event imports are lazy, and Claude's post-tool waste analysis uses a validated incremental sidecar that falls back to the full analysis on any doubt. Measured median wall time of the production-style hook command fell from about 62 ms to about 28 to 30 ms. Outputs, events and alert state were byte-identical to v0.8.0 over 6,269 replayed hook calls.

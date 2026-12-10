@@ -1,0 +1,55 @@
+{
+ "n": 67,
+ "arms": {
+  "native_30000_default": {
+   "orig_bytes": 583256,
+   "model_bytes": 583256,
+   "byte_reduction_pct": 0.0,
+   "critical_kept": "969/969",
+   "critical_kept_pct": 100.0,
+   "outputs_needing_recovery": 0,
+   "bytes_incl_recovery": 583256,
+   "est_tokens_saved_incl_recovery": 0
+  },
+  "native_8000": {
+   "orig_bytes": 583256,
+   "model_bytes": 265896,
+   "byte_reduction_pct": 54.4,
+   "critical_kept": "475/969",
+   "critical_kept_pct": 49.0,
+   "outputs_needing_recovery": 32,
+   "bytes_incl_recovery": 655256,
+   "est_tokens_saved_incl_recovery": -18000
+  },
+  "native_4000": {
+   "orig_bytes": 583256,
+   "model_bytes": 150750,
+   "byte_reduction_pct": 74.2,
+   "critical_kept": "200/969",
+   "critical_kept_pct": 20.6,
+   "outputs_needing_recovery": 67,
+   "bytes_incl_recovery": 734006,
+   "est_tokens_saved_incl_recovery": -37688
+  },
+  "last7_reducer": {
+   "orig_bytes": 583256,
+   "model_bytes": 334352,
+   "byte_reduction_pct": 42.7,
+   "critical_kept": "968/969",
+   "critical_kept_pct": 99.9,
+   "outputs_needing_recovery": 1,
+   "bytes_incl_recovery": 343569,
+   "est_tokens_saved_incl_recovery": 59922
+  }
+ },
+ "recovery": {
+  "reduced": 29,
+  "byte_exact": 29
+ },
+ "hook_latency_incl_interpreter_start": {
+  "median_ms": 41.2,
+  "p95_ms": 45.5,
+  "runs": 40
+ },
+ "note": "bytes measured; tokens estimated at 4 bytes/token; not provider-measured; critical set is regex-defined and shares keywords with the reducer, so keyword-free information is unmeasured"
+}

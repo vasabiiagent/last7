@@ -1,6 +1,6 @@
 import sys
 
-_HOOK_FLAGS = {"--inject-context", "--observe-only", "--optimize"}
+_HOOK_FLAGS = {"--inject-context", "--observe-only", "--optimize", "--reduce"}
 
 
 def _hook_fast(argv):
@@ -12,7 +12,8 @@ def _hook_fast(argv):
     except (OSError, ValueError, UnicodeError):
         raw = ""
     out = guard.handle_hook(raw, inject="--inject-context" in flags, observe_only="--observe-only" in flags,
-                            verify_reads="--optimize" in flags and "--observe-only" not in flags)
+                            verify_reads="--optimize" in flags and "--observe-only" not in flags,
+                            reduce="--reduce" in flags and "--observe-only" not in flags)
     if out:
         print(out)
     return 0
