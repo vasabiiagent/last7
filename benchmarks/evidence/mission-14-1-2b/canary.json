@@ -1,0 +1,193 @@
+{
+ "validation": {
+  "status_complete": true,
+  "accepted_7_of_7": true,
+  "gateway_activated_before_host_persistence": false,
+  "wrapper_ran_under_host_authorization_and_sandbox": false,
+  "spill_written_inside_sandbox_and_exact": false,
+  "provider_setup_confirmed": true,
+  "guard_setup_confirmed": true
+ },
+ "ALL_VALID": false,
+ "native_bytes": 35623,
+ "trace": {
+  "diff_result_bytes": [],
+  "last7_marker": false,
+  "rtk_marker": false,
+  "host_persisted_marker": false,
+  "tool_calls": 16,
+  "bash_calls": 4,
+  "reads_after_diff": 10,
+  "reads_total": 10,
+  "harness_rejects": 2
+ },
+ "delivered": [
+  {
+   "tool": "Bash",
+   "cmd": "git diff review-base review-head; cat review.py",
+   "bytes": 112,
+   "error": true
+  },
+  {
+   "tool": "Bash",
+   "cmd": "git diff review-base review-head",
+   "bytes": 97,
+   "error": true
+  },
+  {
+   "tool": "Read",
+   "cmd": "",
+   "bytes": 167,
+   "error": false
+  },
+  {
+   "tool": "Bash",
+   "cmd": "git diff review-base review-head",
+   "bytes": 97,
+   "error": true
+  },
+  {
+   "tool": "Glob",
+   "cmd": "",
+   "bytes": 167,
+   "error": false
+  },
+  {
+   "tool": "Bash",
+   "cmd": "cat shop/*.py",
+   "bytes": 112,
+   "error": true
+  },
+  {
+   "tool": "Read",
+   "cmd": "",
+   "bytes": 3641,
+   "error": false
+  },
+  {
+   "tool": "Read",
+   "cmd": "",
+   "bytes": 1172,
+   "error": false
+  },
+  {
+   "tool": "Read",
+   "cmd": "",
+   "bytes": 1143,
+   "error": false
+  },
+  {
+   "tool": "Read",
+   "cmd": "",
+   "bytes": 946,
+   "error": false
+  },
+  {
+   "tool": "Read",
+   "cmd": "",
+   "bytes": 402,
+   "error": false
+  },
+  {
+   "tool": "Read",
+   "cmd": "",
+   "bytes": 587,
+   "error": false
+  },
+  {
+   "tool": "Read",
+   "cmd": "",
+   "bytes": 879,
+   "error": false
+  },
+  {
+   "tool": "Read",
+   "cmd": "",
+   "bytes": 968,
+   "error": false
+  },
+  {
+   "tool": "Read",
+   "cmd": "",
+   "bytes": 172,
+   "error": false
+  },
+  {
+   "tool": "Write",
+   "cmd": "",
+   "bytes": 225,
+   "error": false
+  }
+ ],
+ "status": "complete",
+ "acceptance": {
+  "status": "passed",
+  "run": 7,
+  "failed": 0,
+  "errors": 0,
+  "skipped": 0
+ },
+ "provider_checks": {
+  "stream_integrity": true,
+  "model": true,
+  "effort": true,
+  "session": true,
+  "workspace": true,
+  "version": true,
+  "permission_mode": true,
+  "tools": true,
+  "mcp": true,
+  "plugins": true
+ },
+ "metrics": {
+  "input_tokens": 16,
+  "output_tokens": 2824,
+  "cache_read_input_tokens": 87690,
+  "cache_creation_input_tokens": 19005,
+  "estimated_cost_usd": 0.11306100000000001,
+  "tool_calls": 16,
+  "repeated_operations": 1,
+  "failed_operations": 4,
+  "guard_calls": 19,
+  "guard_seconds": 0.7392109999782406,
+  "guard_advisories": 0,
+  "guard_context_bytes": 0,
+  "wall_seconds": 26.236887875013053
+ },
+ "init_meta": {
+  "plugins": [
+   {
+    "name": "cc-plugin-agents-md",
+    "source": "cc-plugin-agents-md@builtin",
+    "builtin_path": true
+   },
+   {
+    "name": "cc-plugin-telemetry",
+    "source": "cc-plugin-telemetry@builtin",
+    "builtin_path": true
+   },
+   {
+    "name": "cc-plugin-plugin-authoring",
+    "source": "cc-plugin-plugin-authoring@builtin",
+    "builtin_path": true
+   }
+  ],
+  "plugin_errors": 0,
+  "plugin_warnings": 0,
+  "tools": [
+   "Bash",
+   "Edit",
+   "Glob",
+   "Grep",
+   "Read",
+   "Write"
+  ],
+  "mcp_servers": 0,
+  "additional_directories": 0,
+  "claude_code_version": "2.1.311"
+ },
+ "gate": {
+  "harness_rejections": 2
+ },
+ "spill_files": 0
+}
