@@ -1,15 +1,15 @@
 [
  {
   "workload": "git-diff-large",
-  "command": "git diff HEAD~12 HEAD",
+  "command": "git diff a757988~12 a757988",
   "kind": "diff",
   "exit": 0,
   "native_bytes": 178095,
   "rtk_engaged": true,
   "rtk_exit": 0,
   "last7_hooked": true,
-  "rtk_seconds": 0.03,
-  "last7_reduce_seconds": 0.0085,
+  "rtk_seconds": 0.044,
+  "last7_reduce_seconds": 0.0095,
   "arms": {
    "native": {
     "bytes": 178095,
@@ -22,6 +22,10 @@
      "changed": [
       3791,
       3791
+     ],
+     "changed_in_modified_files": [
+      289,
+      289
      ],
      "hunks": [
       44,
@@ -41,6 +45,10 @@
       532,
       3791
      ],
+     "changed_in_modified_files": [
+      5,
+      289
+     ],
      "hunks": [
       1,
       44
@@ -58,6 +66,10 @@
      "changed": [
       1083,
       3791
+     ],
+     "changed_in_modified_files": [
+      14,
+      289
      ],
      "hunks": [
       11,
@@ -77,6 +89,10 @@
       912,
       3791
      ],
+     "changed_in_modified_files": [
+      31,
+      289
+     ],
      "hunks": [
       1,
       44
@@ -84,16 +100,20 @@
     }
    },
    "last7_new": {
-    "bytes": 23166,
-    "est_tokens": 5791,
+    "bytes": 36295,
+    "est_tokens": 9073,
     "preservation": {
      "files": [
       30,
       30
      ],
      "changed": [
-      755,
+      992,
       3791
+     ],
+     "changed_in_modified_files": [
+      289,
+      289
      ],
      "hunks": [
       44,
@@ -113,7 +133,7 @@
   "rtk_engaged": true,
   "rtk_exit": 0,
   "last7_hooked": false,
-  "rtk_seconds": 0.017,
+  "rtk_seconds": 0.015,
   "last7_reduce_seconds": 0.0,
   "arms": {
    "native": {
@@ -125,6 +145,10 @@
       1
      ],
      "changed": [
+      30,
+      30
+     ],
+     "changed_in_modified_files": [
       30,
       30
      ],
@@ -143,6 +167,10 @@
       1
      ],
      "changed": [
+      30,
+      30
+     ],
+     "changed_in_modified_files": [
       30,
       30
      ],
@@ -164,6 +192,10 @@
       30,
       30
      ],
+     "changed_in_modified_files": [
+      30,
+      30
+     ],
      "hunks": [
       2,
       2
@@ -182,6 +214,10 @@
       30,
       30
      ],
+     "changed_in_modified_files": [
+      30,
+      30
+     ],
      "hunks": [
       2,
       2
@@ -197,6 +233,10 @@
       1
      ],
      "changed": [
+      30,
+      30
+     ],
+     "changed_in_modified_files": [
       30,
       30
      ],
@@ -219,7 +259,7 @@
   "rtk_exit": 0,
   "last7_hooked": true,
   "rtk_seconds": 0.015,
-  "last7_reduce_seconds": 0.0004,
+  "last7_reduce_seconds": 0.0005,
   "arms": {
    "native": {
     "bytes": 9697,
@@ -232,6 +272,10 @@
      "changed": [
       151,
       151
+     ],
+     "changed_in_modified_files": [
+      81,
+      81
      ],
      "hunks": [
       3,
@@ -251,6 +295,10 @@
       29,
       151
      ],
+     "changed_in_modified_files": [
+      28,
+      81
+     ],
      "hunks": [
       2,
       3
@@ -268,6 +316,10 @@
      "changed": [
       151,
       151
+     ],
+     "changed_in_modified_files": [
+      81,
+      81
      ],
      "hunks": [
       3,
@@ -287,6 +339,10 @@
       43,
       151
      ],
+     "changed_in_modified_files": [
+      8,
+      81
+     ],
      "hunks": [
       2,
       3
@@ -294,16 +350,20 @@
     }
    },
    "last7_new": {
-    "bytes": 1369,
-    "est_tokens": 342,
+    "bytes": 9697,
+    "est_tokens": 2424,
     "preservation": {
      "files": [
       2,
       2
      ],
      "changed": [
-      16,
+      151,
       151
+     ],
+     "changed_in_modified_files": [
+      81,
+      81
      ],
      "hunks": [
       3,
@@ -312,19 +372,19 @@
     }
    }
   },
-  "last7_recovery_ref_needed": true
+  "last7_recovery_ref_needed": false
  },
  {
   "workload": "git-log-stat",
-  "command": "git log -40 --stat",
+  "command": "git log -40 --stat a757988",
   "kind": "log",
   "exit": 0,
   "native_bytes": 27835,
   "rtk_engaged": false,
   "rtk_exit": 0,
   "last7_hooked": true,
-  "rtk_seconds": 0.036,
-  "last7_reduce_seconds": 0.002,
+  "rtk_seconds": 0.021,
+  "last7_reduce_seconds": 0.0016,
   "arms": {
    "native": {
     "bytes": 27835,
@@ -404,16 +464,16 @@
   "command": "git status --short",
   "kind": "status",
   "exit": 0,
-  "native_bytes": 81,
+  "native_bytes": 121,
   "rtk_engaged": false,
   "rtk_exit": 0,
   "last7_hooked": false,
-  "rtk_seconds": 0.015,
+  "rtk_seconds": 0.012,
   "last7_reduce_seconds": 0.0,
   "arms": {
    "native": {
-    "bytes": 81,
-    "est_tokens": 20,
+    "bytes": 121,
+    "est_tokens": 30,
     "preservation": {
      "final": [
       1,
@@ -426,8 +486,8 @@
     }
    },
    "native_optimized": {
-    "bytes": 81,
-    "est_tokens": 20,
+    "bytes": 121,
+    "est_tokens": 30,
     "preservation": {
      "final": [
       1,
@@ -440,8 +500,8 @@
     }
    },
    "rtk": {
-    "bytes": 80,
-    "est_tokens": 20,
+    "bytes": 120,
+    "est_tokens": 30,
     "preservation": {
      "final": [
       1,
@@ -454,8 +514,8 @@
     }
    },
    "last7_old": {
-    "bytes": 81,
-    "est_tokens": 20,
+    "bytes": 121,
+    "est_tokens": 30,
     "preservation": {
      "final": [
       1,
@@ -468,8 +528,8 @@
     }
    },
    "last7_new": {
-    "bytes": 81,
-    "est_tokens": 20,
+    "bytes": 121,
+    "est_tokens": 30,
     "preservation": {
      "final": [
       1,
@@ -493,8 +553,8 @@
   "rtk_engaged": true,
   "rtk_exit": 0,
   "last7_hooked": true,
-  "rtk_seconds": 0.342,
-  "last7_reduce_seconds": 0.0034,
+  "rtk_seconds": 0.357,
+  "last7_reduce_seconds": 0.0039,
   "arms": {
    "native": {
     "bytes": 14571,
@@ -578,7 +638,7 @@
   "rtk_engaged": true,
   "rtk_exit": 1,
   "last7_hooked": false,
-  "rtk_seconds": 0.113,
+  "rtk_seconds": 0.025,
   "last7_reduce_seconds": 0.0,
   "arms": {
    "native": {
@@ -663,7 +723,7 @@
   "rtk_engaged": true,
   "rtk_exit": 2,
   "last7_hooked": false,
-  "rtk_seconds": 0.358,
+  "rtk_seconds": 0.352,
   "last7_reduce_seconds": 0.0,
   "arms": {
    "native": {
@@ -748,8 +808,8 @@
   "rtk_engaged": true,
   "rtk_exit": 0,
   "last7_hooked": true,
-  "rtk_seconds": 0.367,
-  "last7_reduce_seconds": 0.0106,
+  "rtk_seconds": 0.349,
+  "last7_reduce_seconds": 0.0097,
   "arms": {
    "native": {
     "bytes": 26144,

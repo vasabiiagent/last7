@@ -24,15 +24,36 @@ def log(n=12):
 
 
 class Git(unittest.TestCase):
-    def test_diff_keeps_every_file_hunk_and_deletion(self):
-        t = diff()
+    def test_dense_diff_of_modified_files_is_delivered_untouched(self):
+        self.assertIsNone(reduce.reduce(diff(), REF, 0))
+
+    def test_diff_keeps_every_file_hunk_deletion_and_signature(self):
+        small = diff(8, 3)
+        new = ["diff --git a/big.go b/big.go", "new file mode 100644", "--- /dev/null", "+++ b/big.go", "@@ -0,0 +1,400 @@"]
+        new += ["+// filler %d %s" % (i, "y" * 60) for i in range(200)] + ["+func Handle(ctx Context) error {"] + ["+// filler %d %s" % (i, "y" * 60) for i in range(200)]
+        t = small + "\n".join(new) + "\n"
+        t += "diff --git a/old.png b/new.png\nsimilarity index 90%\nrename from old.png\nrename to new.png\nBinary files a/old.png and b/new.png differ\n" * 2
         v = reduce.reduce(t, REF, 0)
+        self.assertIsNotNone(v)
         self.assertLess(len(v), len(t) / 2)
+        self.assertIn("+func Handle(ctx Context) error {", v)
+        self.assertEqual(v.count("rename from old.png"), 2)
+        self.assertEqual(v.count("Binary files"), 2)
         for f in range(8):
-            self.assertIn(f"diff --git a/src/m{f}.py b/src/m{f}.py", v)
             self.assertIn(f"-removed_{f}_marker", v)
-        self.assertEqual(v.count("@@ -1,5 +1,60 @@"), 8)
+            self.assertIn(f"+added line 2 of file {f}", v)
+        self.assertIn("diff --git a/big.go b/big.go", v)
         self.assertIn(REF, v)
+
+    def test_hook_spill_recovers_the_original_exactly(self):
+        import tempfile
+        from pathlib import Path
+        t = "diff --git a/a b/a\n@@ -1 +1 @@\n-x\n+y\n" + diff(2, 1) + "".join("diff --git a/n%d b/n%d\nnew file mode 100644\n@@ -0,0 +1,50 @@\n" % (i, i) + "".join("+z%d %s\n" % (k, "q" * 90) for k in range(50)) for i in range(4))
+        root = tempfile.mkdtemp()
+        out = reduce.post({"tool_name": "Bash", "tool_response": {"stdout": t, "stderr": ""}}, Path(root))
+        view = out["hookSpecificOutput"]["updatedToolOutput"]["stdout"]
+        spill = view.rsplit("Full output: ", 1)[1].rstrip("]\n")
+        self.assertEqual(Path(spill).read_text(), t)
 
     def test_diff_fails_open_on_malformed_input(self):
         self.assertIsNone(reduce._git_diff(["junk", "diff --git a/x b/x", "diff --git a/y b/y"]))

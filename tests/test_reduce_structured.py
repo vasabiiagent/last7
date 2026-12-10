@@ -52,7 +52,7 @@ class Structured(unittest.TestCase):
         self.assertEqual(reduce.reduce(t, REF, 0), reduce.reduce(t, REF, 0, structured=False))
 
     def test_prose_and_unsupported_text_unchanged_by_the_new_layer(self):
-        t = "\n".join(f"commit {i:040x}\nAuthor: someone\n\n    message number {i} touching files\n" for i in range(300))
+        t = "\n".join(f"note {i:040x}\nwriter: someone\n\n    message number {i} touching files\n" for i in range(300))
         self.assertEqual(reduce.reduce(t, REF, 0), reduce.reduce(t, REF, 0, structured=False))
 
     def test_verbose_test_report_counts_passes_and_keeps_failures(self):

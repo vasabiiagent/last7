@@ -61,10 +61,10 @@ def small(cmdout):
 
 
 WORK = {  # name: (command, kind, exit code, synthetic text or None for a real command)
-    "git-diff-large": ("git diff HEAD~12 HEAD", "diff", 0, None),
+    "git-diff-large": ("git diff a757988~12 a757988", "diff", 0, None),
     "git-diff-small": ("git diff e9d8ac8~1 e9d8ac8 -- last7/reduce.py", "diff", 0, None),
     "git-diff-medium": ("git diff a85b0d5~1 a85b0d5 -- last7 tests", "diff", 0, None),
-    "git-log-stat": ("git log -40 --stat", "log", 0, None),
+    "git-log-stat": ("git log -40 --stat a757988", "log", 0, None),
     "git-status": ("git status --short", "status", 0, None),
     "pytest-pass-verbose": ("pytest -v", "pass", 0, pytest_report(False)),
     "pytest-fail": ("pytest -v", "fail", 1, pytest_report(True)),
@@ -88,7 +88,9 @@ def required(kind, text):
     if kind == "diff":
         files = re.findall(r"^diff --git a/(\S+) b/", text, re.M)
         ch = [l[1:].strip() for l in text.split("\n") if l[:1] in "+-" and l[:3] not in ("+++", "---") and len(l.strip()) > 3]
-        return {"files": files, "changed": ch, "hunks": [l for l in text.split("\n") if l.startswith("@@")]}
+        mod = [l[1:].strip() for sec in re.split(r"^(?=diff --git )", text, flags=re.M) if sec and "\nnew file mode" not in sec for l in sec.split("\n")
+               if l[:1] in "+-" and l[:3] not in ("+++", "---") and len(l.strip()) > 3]
+        return {"files": files, "changed": ch, "changed_in_modified_files": mod, "hunks": [l for l in text.split("\n") if l.startswith("@@")]}
     if kind == "log":
         return {"commits": re.findall(r"^commit ([0-9a-f]{12})", text, re.M), "subjects": _subjects(text)}
     if kind == "fail":
