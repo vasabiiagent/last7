@@ -293,3 +293,26 @@ def delivered_sizes(events):
                 text = c if isinstance(c, str) else "\n".join(x.get("text", "") for x in c if isinstance(x, dict)) if isinstance(c, list) else ""
                 out.append({"tool": uses[b["tool_use_id"]][0], "cmd": uses[b["tool_use_id"]][1], "bytes": len(text.encode()), "error": b.get("is_error") is True})
     return out
+
+
+def grade_answer(events, expected_ids):
+    """Independent grading of the model's final message against an operator-held id list; stores only counts and the verdict."""
+    import re
+    if not expected_ids:
+        return None
+    final = next((e.get("result") for e in reversed(events) if e.get("type") == "result" and isinstance(e.get("result"), str)), "")
+    given, want = set(re.findall(r"t-\d{4}", final)), set(expected_ids)
+    return {"correct": given == want, "expected": len(want), "given": len(given), "missing": len(want - given), "extra": len(given - want)}
+
+
+def gate_evidence(events):
+    """Counts of harness-gate rejections seen by the model (tool results starting with the HARNESS-REJECT reason)."""
+    n = 0
+    for e in events:
+        msg = e.get("message") if isinstance(e.get("message"), dict) else {}
+        for b in msg.get("content") if isinstance(msg.get("content"), list) else []:
+            if isinstance(b, dict) and b.get("type") == "tool_result":
+                c = b.get("content")
+                t = c if isinstance(c, str) else "\n".join(x.get("text", "") for x in c if isinstance(x, dict)) if isinstance(c, list) else ""
+                n += "HARNESS-REJECT" in t
+    return {"harness_rejections": n}

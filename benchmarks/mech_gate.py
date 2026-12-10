@@ -9,16 +9,16 @@ import sys
 EXACT = "python3 probe.py"
 
 
-def decide(payload):
+def decide(payload, exact=(EXACT,)):
     cmd = (payload.get("tool_input") or {}).get("command")
-    if payload.get("hook_event_name") != "PreToolUse" or cmd == EXACT:
+    if payload.get("hook_event_name") != "PreToolUse" or cmd in exact:
         return ""
     return json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
-                                              "permissionDecisionReason": f"HARNESS-REJECT: only the exact command `{EXACT}` is allowed"}})
+                                              "permissionDecisionReason": "HARNESS-REJECT: only the exact command " + " or ".join(f"`{c}`" for c in exact) + " is allowed"}})
 
 
 if __name__ == "__main__":
     try:
-        sys.stdout.write(decide(json.loads(sys.stdin.read() or "{}")))
+        sys.stdout.write(decide(json.loads(sys.stdin.read() or "{}"), tuple(sys.argv[1:]) or (EXACT,)))
     except ValueError:
         pass

@@ -150,11 +150,15 @@ def trial_settings(plan, arm, log, project):
     if arm in ("D1", "D2"):
         from . import rivals
         (rivals.rtk_settings if arm == "D1" else rivals.settings)(cfg, plan, project)
+    if plan.get("gate"):  # Mission 12.4.4: identical harness gate in every arm, first in line: only the exact commands run (no pipes, redirects, compounds)
+        gate = {"type": "command", "command": shlex.join([sys.executable, "-I", "-B", str(HERE / "mech_gate.py"), *plan["gate"]]), "timeout": 10}
+        cfg.setdefault("hooks", {}).setdefault("PreToolUse", []).insert(0, {"matcher": "Bash", "hooks": [gate]})
+        cfg["sandbox"]["autoAllowBashIfSandboxed"] = False
     return cfg
 
 
 def prepare(challenges, pairs, first, model, effort, version, turns, budget, timeout,
-            *, synthetic=False, second="B", tools=measure.TOOLS, optimize=None, sandbox=False, orders=None, v080_root=None, bash_allow=BASH_ALLOW, rival_root=None):
+            *, synthetic=False, second="B", tools=measure.TOOLS, optimize=None, sandbox=False, orders=None, v080_root=None, bash_allow=BASH_ALLOW, rival_root=None, gate=None):
     """`orders` ({challenge: [arm tuple per group]}) replaces the two-arm pair schedule (Mission 11.3 multi-arm plans)."""
     if orders is None and not (2 <= pairs <= 100 and pairs % 2 == 0):
         raise ValueError("use an even number of pairs per challenge for balanced order")
@@ -167,6 +171,7 @@ def prepare(challenges, pairs, first, model, effort, version, turns, budget, tim
         "bash_allow": bash_allow,
         "v080_root": str(v080_root) if v080_root else None,
         "rival_root": str(rival_root) if rival_root else None,
+        "gate": list(gate) if gate else None,
         "mode": "synthetic" if synthetic else "live",
         "model": model,
         "effort": effort,
@@ -413,7 +418,7 @@ def run_trial(root, identifier, *, synthetic_stream=None):
     setup_ok = all(provider_checks.values())
     guard, guard_ok = measure.guard_metrics(log, "B" if arm in HOOK_ARMS else "A")
     if arm in ("A", "N") and any(event.get("type") == "system" and
-                          event.get("subtype") == "hook_started"
+                          event.get("subtype") == "hook_started" and not (plan.get("gate") and event.get("hook_event") == "PreToolUse")
                           for event in measure.records(raw)[0]):
         guard_ok = False
     if status == "complete":
@@ -427,6 +432,8 @@ def run_trial(root, identifier, *, synthetic_stream=None):
         "init_meta": measure.init_meta(init),
         "quota": quota.observe(measure.records(raw)[0]),
         "reduction": measure.reduction_evidence(measure.records(raw)[0]),
+        "answer": measure.grade_answer(measure.records(raw)[0], run.get("answer_ids")),
+        "gate": measure.gate_evidence(measure.records(raw)[0]) if plan.get("gate") else None,
         "delivered": measure.delivered_sizes(measure.records(raw)[0]),
         "rival": rivals.evidence(measure.records(raw)[0]) if arm == "D2" else None,
         "integrity": measure.reduction_integrity(measure.records(raw)[0], log, project) if arm == "R" else None,
