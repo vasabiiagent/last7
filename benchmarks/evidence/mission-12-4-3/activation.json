@@ -1,0 +1,139 @@
+{
+ "mission": "12.4.3",
+ "sessions_run": 6,
+ "spent_usd": 0.232,
+ "cap_usd": 0.6,
+ "baseline_note": "prompt quoted baseline 2e6b8d9; repository HEAD was 2e6b0d9 (treated as the same commit)",
+ "sessions": [
+  {
+   "id": "incident-triage-01-A",
+   "probe": "RUN",
+   "arm": "A",
+   "status": "complete",
+   "original_bytes": 27732,
+   "bash_results_delivered_bytes": [
+    2
+   ],
+   "other_tool_results": [],
+   "engaged": true,
+   "rival": null,
+   "tokens_total": 21707,
+   "cost_usd": 0.020573099999999997,
+   "wall_s": 5.77080554200802,
+   "tool_calls": 1,
+   "provider_checks": true
+  },
+  {
+   "id": "incident-triage-01-N",
+   "probe": "RUN",
+   "arm": "N",
+   "status": "complete",
+   "original_bytes": 27732,
+   "bash_results_delivered_bytes": [
+    2
+   ],
+   "other_tool_results": [],
+   "engaged": true,
+   "rival": null,
+   "tokens_total": 21710,
+   "cost_usd": 0.018646799999999998,
+   "wall_s": 3.890225915994961,
+   "tool_calls": 1,
+   "provider_checks": true
+  },
+  {
+   "id": "incident-triage-02-R",
+   "probe": "RUN",
+   "arm": "R",
+   "status": "complete",
+   "original_bytes": 27732,
+   "bash_results_delivered_bytes": [
+    2
+   ],
+   "other_tool_results": [],
+   "engaged": true,
+   "rival": null,
+   "tokens_total": 21817,
+   "cost_usd": 0.0188603,
+   "wall_s": 3.85601804102771,
+   "tool_calls": 1,
+   "provider_checks": true
+  },
+  {
+   "id": "incident-triage-02-D2",
+   "probe": "RUN",
+   "arm": "D2",
+   "status": "complete",
+   "original_bytes": 27732,
+   "bash_results_delivered_bytes": [
+    2
+   ],
+   "other_tool_results": [],
+   "engaged": true,
+   "rival": {
+    "cut_results": 0,
+    "competitor_tool_calls": 0
+   },
+   "tokens_total": 29247,
+   "cost_usd": 0.024376900000000003,
+   "wall_s": 4.051629749999847,
+   "tool_calls": 1,
+   "provider_checks": true
+  },
+  {
+   "id": "incident-triage-03-A",
+   "probe": "CAT",
+   "arm": "A",
+   "status": "complete",
+   "original_bytes": 23579,
+   "bash_results_delivered_bytes": [
+    23578
+   ],
+   "other_tool_results": [],
+   "engaged": false,
+   "rival": null,
+   "tokens_total": 34747,
+   "cost_usd": 0.0741452,
+   "wall_s": 5.009346166974865,
+   "tool_calls": 1,
+   "provider_checks": true
+  },
+  {
+   "id": "incident-triage-03-D1",
+   "probe": "CAT",
+   "arm": "D1",
+   "status": "complete",
+   "original_bytes": 23579,
+   "bash_results_delivered_bytes": [
+    23656
+   ],
+   "other_tool_results": [],
+   "engaged": false,
+   "rival": null,
+   "tokens_total": 35905,
+   "cost_usd": 0.0754379,
+   "wall_s": 6.03669583395822,
+   "tool_calls": 1,
+   "provider_checks": true
+  }
+ ],
+ "classification": {
+  "N": "INVALID EVIDENCE (not exercised): the model piped the command through grep -c, so Bash delivered 2 bytes in every RUN arm including the native control; no large output ever reached N, R or D2",
+  "R": "INVALID EVIDENCE (not exercised): same; reduced_results 0, delivered 2 B (the wrapper saw a 2 B original)",
+  "D2": "INVALID EVIDENCE (not exercised): same; cut_results 0, competitor tool calls 0, delivered 2 B",
+  "D1_RTK": "ACTIVATED, NO REDUCTION: the pinned hook ran (its cache marker exists in the isolated state dir) and the delivered result was 23,656 B vs 23,578 B for the native control (+78 B, +0.3%): rewritten to `rtk read` with a small header and no size reduction, as predicted offline",
+  "native_controls": "A delivered 23,578 B for `cat events.log` (original 23,579 B) and 2 B for the piped replay count"
+ },
+ "why_run_probe_failed": "the probe asked only for a count and the allow rule did not stop a pipe: the model chose `python3 replay.py | grep -c '^DIFF'` in all four sessions. When the question needs a number Claude narrows the output itself, so no optimizer sees a large result. Probe design flaw, not a mechanism result.",
+ "not_captured": [
+  "answer correctness (the final message is not persisted by the runner; acceptance is 'failed' because probes do not edit)",
+  "raw streams"
+ ],
+ "hook_errors": "none recorded (all provider checks true; plugin_errors/warnings 0)",
+ "privacy": "counts, sizes and 60-char benchmark commands only; state dirs are per-trial and outside the workspace",
+ "competitive_readiness": {
+  "D1_RTK": "engages on `cat <file>` but delivers no reduction on this log: no economic upside expected",
+  "N_R_D2": "NOT shown to engage live on a large natural output; engagement remains proven only offline",
+  "next_minimum_step": "a corrected check where the task needs the content, not a count, with pipes blocked by an exact-command PreToolUse gate (as in mech_gate); needs approval; the 16-session benchmark must wait until R/D2/N engagement is observed"
+ }
+}
