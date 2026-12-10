@@ -100,6 +100,71 @@ class Recommendations(unittest.TestCase):
         self.assertEqual(rep["recommendations"], [])
 
 
+class Evidence(unittest.TestCase):
+    def sess(self, sid, t0, t1, five0, five1, reset=RESET):
+        return [s(t0, five=five0, sid=sid, reset=reset), s(t1, five=five1, sid=sid, reset=reset)]
+
+    def test_validate_statusline_flags_bad_units_and_reset_semantics(self):
+        good = quota.validate_statusline([s(NOW, five=11, week=94)])
+        self.assertTrue(good["windows"]["five_hour"]["reliable_for_use"])
+        self.assertIn("behaviour across a reset (needs readings from two windows)", good["windows"]["five_hour"]["not_checked"])
+        bad = quota.validate_statusline([s(NOW, five=140), s(NOW, five=30, reset=NOW - 5)])
+        self.assertFalse(bad["windows"]["five_hour"]["reliable_for_use"])
+        self.assertEqual(quota.validate_statusline([])["windows"]["five_hour"]["reliable_for_use"], False)
+
+    def test_records_never_attribute_account_wide_changes(self):
+        samples = self.sess("a", NOW - 900, NOW - 10, 40, 47) + self.sess("b", NOW - 600, NOW - 100, 41, 44)
+        ev = [{"sid": "a", "ev": "tool", "tool": "Bash", "out": 20000, "opt": "gateway"}, {"sid": "a", "ev": "tool", "tool": "Read", "rec": True},
+              {"sid": "a", "ev": "tool", "tool": "Bash", "out": 100, "opt": "reducer"}]
+        recs = {r["session"]: r for r in quota.session_evidence(samples, ev, {"a": "success"})}
+        a = recs["a"]
+        self.assertEqual((a["five_hour"]["before_pct"], a["five_hour"]["after_pct"], a["five_hour"]["delta_pts"], a["five_hour"]["delta_uncertainty_pts"]), (40, 47, 7, 2.0))
+        self.assertFalse(a["quota_delta_attributable_to_session_or_last7"])
+        self.assertEqual(a["concurrency"]["other_sessions_with_overlapping_readings"], 1)
+        self.assertEqual((a["optimizer_engagement"], a["recovery_reads"], a["task_outcome"]), ({"gateway_results": 1, "reducer_results": 1, "large_bash_outputs": 1}, 1, "success"))
+        self.assertTrue(a["provider_tokens"].startswith("UNKNOWN"))
+        self.assertTrue(recs["b"]["task_outcome"].startswith("UNKNOWN"))
+        self.assertEqual(recs["b"]["recovery_reads"], "UNKNOWN (no tool events recorded for this session)")
+
+    def test_a_window_reset_inside_a_session_is_unmeasurable(self):
+        r = quota.session_evidence([s(NOW - 900, five=90, sid="a"), s(NOW - 10, five=3, sid="a", reset=RESET + 18000)], [], {})[0]
+        self.assertEqual(r["five_hour"]["verdict"], "UNMEASURABLE")
+        self.assertIsNone(r["five_hour"]["delta_pts"])
+
+    def test_export_has_no_paths_or_content_and_keeps_classes_separate(self):
+        root = Path(tempfile.mkdtemp())
+        for sm in self.sess("a", NOW - 900, NOW - 10, 40, 47):
+            usage.record(root, {**usage.parse_statusline({"session_id": "a", "rate_limits": {"five_hour": {"used_percentage": sm["five_hour"]["used_pct"], "resets_at": int(RESET)}}}, now=sm["t"])})
+        import io
+        from contextlib import redirect_stdout
+        out = root / "ev.json"
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(quota.run(["outcome", "success", "--path", str(root)]), 0)
+            self.assertEqual(quota.run(["evidence", "--export", str(out), "--path", str(root)]), 0)
+            self.assertEqual(quota.run(["outcome", "maybe", "--path", str(root)]), 2)
+        text = out.read_text()
+        ev = json.loads(text)
+        self.assertEqual(ev["evidence_class"], "observational")
+        self.assertEqual(ev["records"][0]["task_outcome"], "success")
+        self.assertNotIn(str(root), text)
+        self.assertIn("never merged", ev["controlled_evidence"])
+
+    def test_event_flags_for_recovery_reads_and_gateway_engagement(self):
+        from last7 import guard
+        root = Path(tempfile.mkdtemp())
+        spill = root / ".last7" / "runtime" / "spill" / "x.txt"
+        spill.parent.mkdir(parents=True)
+        spill.write_text("orig")
+        e = guard.build_event({"hook_event_name": "PostToolUse", "tool_name": "Read", "tool_input": {"file_path": str(spill)}, "cwd": str(root), "tool_response": {}}, root, "salt", NOW)
+        self.assertTrue(e.get("rec"))
+        e2 = guard.build_event({"hook_event_name": "PostToolUse", "tool_name": "Read", "tool_input": {"file_path": str(root / "a.py")}, "cwd": str(root), "tool_response": {}}, root, "salt", NOW)
+        self.assertNotIn("rec", e2)
+        g = guard.build_event({"hook_event_name": "PostToolUse", "tool_name": "Bash", "tool_input": {"command": "git diff a b"}, "cwd": str(root),
+                               "tool_response": {"stdout": "x\n[LAST7 gateway: original 9 bytes, sha256 ab]\n"}}, root, "salt", NOW)
+        self.assertEqual(g.get("opt"), "gateway")
+        self.assertNotIn("sha256", json.dumps(g))
+
+
 class Cli(unittest.TestCase):
     def test_cli_reads_stored_statusline_samples(self):
         import io

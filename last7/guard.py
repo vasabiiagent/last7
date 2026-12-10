@@ -200,6 +200,8 @@ def build_event(payload: dict, root: Path, salt: str, now: float, *,
             norm = _norm_path(root, str(path))
             ev["tgt"] = store.fingerprint(salt, "path", norm)
             if kind == "read":
+                if "/.last7/runtime/spill/" in "/" + str(norm).replace("\\", "/"):
+                    ev["rec"] = True   # a recovery read of a stored original output (privacy-safe flag; the path itself is only hashed)
                 ev["fp"] = store.fingerprint(salt, "read", norm, tin.get("offset"), tin.get("limit"))
                 ev["full"] = tin.get("offset") is None and tin.get("limit") is None
                 try:
@@ -234,6 +236,9 @@ def build_event(payload: dict, root: Path, salt: str, now: float, *,
             ev["fp"] = store.fingerprint(salt, tool, blob)
     resp = payload.get("tool_response")
     if kind in ("exec", "search", "other") and name == "PostToolUse" and resp is not None:
+        out_text = resp.get("stdout") if isinstance(resp, dict) else resp
+        if tool == "Bash" and isinstance(out_text, str) and "[LAST7 gateway: original" in out_text:
+            ev["opt"] = "gateway"   # engagement marker only
         try:  # observed size of the documented tool_response; content is never stored
             ev["out"] = len((resp if isinstance(resp, str) else json.dumps(resp)).encode("utf-8", "replace"))
         except (TypeError, ValueError):
@@ -444,6 +449,8 @@ def _handle_hook(raw: str, inject: bool, now: float, observe_only: bool, verify_
         return "" if observe_only or (gateway and not verify_reads) else _pre(payload, root, now)
     red = reducer.post(payload, root, now) if reduce and payload["hook_event_name"] == "PostToolUse" else None
     ev = build_event(payload, root, store.salt(root), now, verify_reads=verify_reads)
+    if ev is not None and red:
+        ev["opt"] = "reducer"
     if ev is None:
         return json.dumps(red) if red else ""
     sid = payload["session_id"]

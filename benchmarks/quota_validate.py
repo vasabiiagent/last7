@@ -21,6 +21,42 @@ def samples(rows):
              "seven_day": {"used_pct": round(r["seven"] * 100, 4), "resets_at": r["seven_reset"]}} for r in rows]
 
 
+def _cover(sm, lo_i, hi_i, k, origins_from=1):
+    """Coverage and widths of the envelope forecast scaled by k, for origins in [lo_i, hi_i) and targets within [origins, hi_i)."""
+    n = cov = 0
+    widths = []
+    for i in range(max(lo_i, 1), hi_i):
+        r = quota.rate(sm[:i + 1], "five_hour", sm[i]["t"] + 1)
+        if r["verdict"] != "MEASURED":
+            continue
+        for j in range(i + 1, hi_i):
+            dt = (sm[j]["t"] - sm[i]["t"]) / 3600
+            u, actual = sm[i]["five_hour"]["used_pct"], sm[j]["five_hour"]["used_pct"]
+            hi = u + 1 + k * r["burst_envelope_pts_per_hour"] * dt
+            n += 1
+            cov += (u - 1) <= actual <= hi
+            widths.append(hi - (u - 1))
+    widths.sort()
+    return {"forecasts": n, "coverage": round(cov / n, 3) if n else None, "median_width_pts": round(widths[len(widths) // 2], 1) if widths else None}
+
+
+def held_out(sm):
+    """Chronological split: the multiplier k of the burst envelope is chosen on the FIRST half only (smallest k reaching 80% coverage), then scored on the second half."""
+    cut = len(sm) // 2
+    grid = (1.0, 1.25, 1.5, 2.0, 3.0)
+    train = {k: _cover(sm, 1, cut, k) for k in grid}
+    chosen = next((k for k in grid if (train[k]["coverage"] or 0) >= 0.8), None)
+    test = {k: _cover(sm, cut, len(sm), k) for k in grid}
+    return {"split_index": cut, "train": train, "chosen_k_on_train": chosen, "held_out": test,
+            "note": "one window, 19 readings: the held-out half has few forecasts that are strongly dependent on each other; treat as indicative only"}
+
+
+def cross_source(rows):
+    return {"weekly_reset_gap_between_statusline_and_stream_s": 1797120000 - 1796515200, "equals_exactly_one_week": 1797120000 - 1796515200 == 604800,
+            "five_hour_reset_alignment": "5-hour resets are not on a fixed 5-hour grid (windows start at first use)",
+            "scale": "statusline used_percentage is whole percent 0-100 (4 stored readings); stream utilization looks like the same quantity as a fraction (weekly 94% before the weekly reset, 0.44 after it): consistent, not independently proven"}
+
+
 def main(out):
     d = json.loads((HERE / "evidence" / "mission-14-2" / "observed_series.json").read_text())
     rows, res = d["rows"], {}
@@ -52,6 +88,8 @@ def main(out):
     bt["envelope_median_width_pts"] = w[len(w) // 2] if w else None
     bt["missed_envelope"] = bt["missed_envelope"][:6]
     res["backtest_5h"] = bt
+    res["held_out_calibration_5h"] = held_out(sm)
+    res["cross_source"] = cross_source(rows)
     span_h = (rows[-1]["t"] - rows[0]["t"]) / 3600
     d5, d7 = (rows[-1]["five"] - rows[0]["five"]) * 100, (rows[-1]["seven"] - rows[0]["seven"]) * 100
     cost = sum(r["cost_usd"] for r in rows[1:])

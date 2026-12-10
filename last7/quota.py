@@ -147,11 +147,100 @@ def render(rep: dict) -> str:
     return "\n".join(lines)
 
 
+WINDOW_S = {"five_hour": 5 * 3600, "seven_day": 7 * 86400}
+OUTCOMES = ("success", "failure")
+
+
+def validate_statusline(samples: list) -> dict:
+    """Do stored statusline readings behave as documented? Units, time, reset semantics; what could not be checked is said so."""
+    out = {"readings": len(samples), "windows": {}}
+    for key, span in WINDOW_S.items():
+        pts = _points(samples, key)
+        checks = {"readings": len(pts),
+                  "percent_in_0_100": sum(1 for _, u, _, _ in pts if 0 <= u <= 100),
+                  "whole_numbers": sum(1 for _, u, _, _ in pts if float(u).is_integer()),
+                  "reset_after_reading": sum(1 for t, _, r, _ in pts if r is not None and r > t),
+                  "reset_within_window_length": sum(1 for t, _, r, _ in pts if r is not None and 0 < r - t <= span + 60),
+                  "monotone_within_window": all(b[1] >= a[1] for a, b in zip(pts, pts[1:]) if a[2] == b[2])}
+        resets = sorted({p[2] for p in pts if p[2] is not None})
+        checks["distinct_resets"] = len(resets)
+        checks["weekly_reset_spacing_ok"] = None if key != "seven_day" or len(resets) < 2 else all((b - a) % 604800 == 0 for a, b in zip(resets, resets[1:]))
+        checks["not_checked"] = ([] if len(resets) >= 2 else ["behaviour across a reset (needs readings from two windows)"]) + ["unit scale against an independent source", "other clients' usage"]
+        checks["reliable_for_use"] = bool(pts) and checks["percent_in_0_100"] == len(pts) and checks["reset_after_reading"] == len(pts) and checks["reset_within_window_length"] == len(pts)
+        out["windows"][key] = checks
+    return out
+
+
+def _outcomes(root: Path) -> dict:
+    out = {}
+    try:
+        for e in store.read_events(store.runtime_dir(root) / "quota-outcomes.jsonl"):
+            if isinstance(e, dict) and e.get("outcome") in OUTCOMES and isinstance(e.get("sid"), str):
+                out[e["sid"]] = e["outcome"]
+    except (OSError, store.StoreError):
+        pass
+    return out
+
+
+def session_evidence(samples: list, events: list, outcomes: dict) -> list:
+    """One OBSERVATIONAL record per session: quota readings first/last, optimizer engagement, recovery reads, duration. Numbers and hashes only.
+    Account-wide quota changes are never attributed to LAST7 or to the session: other sessions' readings are counted and other clients cannot be excluded."""
+    by_sid = {}
+    for sm in samples:
+        by_sid.setdefault(sm.get("sid"), []).append(sm)
+    recs = []
+    for sid, rows in sorted(by_sid.items(), key=lambda kv: kv[1][0]["t"]):
+        rows.sort(key=lambda x: x["t"])
+        t0, t1 = rows[0]["t"], rows[-1]["t"]
+        ev = [e for e in events if e.get("sid") == sid]
+        rec = {"session": sid, "evidence_class": "observational", "readings": len(rows), "first_reading_t": t0, "last_reading_t": t1, "observed_span_s": round(t1 - t0)}
+        for key in WINDOW_S:
+            pts = _points(rows, key)
+            res = resolution(samples, key)
+            if len(pts) < 2:
+                rec[key] = {"verdict": "UNMEASURABLE", "reason": "fewer than two readings in this session"}
+                continue
+            same = pts[0][2] == pts[-1][2]
+            d = pts[-1][1] - pts[0][1]
+            rec[key] = {"before_pct": pts[0][1], "after_pct": pts[-1][1], "delta_pts": d if same else None, "delta_uncertainty_pts": 2 * res, "same_window": same,
+                        "verdict": "OBSERVED_ACCOUNT_WIDE" if same else "UNMEASURABLE", **({} if same else {"reason": "window reset during the session"})}
+        rec["cost_estimate_usd"] = rows[-1].get("cost_usd")
+        rec["provider_tokens"] = "UNKNOWN (the statusline does not report cumulative provider tokens)"
+        rec["session_duration_ms"] = rows[-1].get("session_duration_ms")
+        rec["tool_calls"] = sum(1 for e in ev if e.get("ev") in ("tool", "fail"))
+        rec["optimizer_engagement"] = {"gateway_results": sum(1 for e in ev if e.get("opt") == "gateway"), "reducer_results": sum(1 for e in ev if e.get("opt") == "reducer"),
+                                       "large_bash_outputs": sum(1 for e in ev if e.get("tool") == "Bash" and isinstance(e.get("out"), int) and e["out"] >= reduce.MIN_CHARS)}
+        rec["recovery_reads"] = sum(1 for e in ev if e.get("rec")) if ev else "UNKNOWN (no tool events recorded for this session)"
+        rec["task_outcome"] = outcomes.get(sid, "UNKNOWN (record one with `last7 quota outcome success|failure`)")
+        others = sum(1 for o, orows in by_sid.items() if o != sid and orows[0]["t"] <= t1 and orows[-1]["t"] >= t0)
+        rec["concurrency"] = {"other_sessions_with_overlapping_readings": others, "other_clients_and_devices": "not observable"}
+        rec["quota_delta_attributable_to_session_or_last7"] = False
+        rec["attribution_note"] = "account-wide percentages: concurrent activity cannot be excluded, so no quota change is attributed to this session or to any LAST7 setting"
+        recs.append(rec)
+    return recs
+
+
+def export(root: Path) -> dict:
+    samples = [s for s in usage.samples(root) if intel._valid(s)]
+    try:
+        events = store.all_events(root)
+    except (OSError, store.StoreError):
+        events = []
+    return {"schema": 1, "evidence_class": "observational", "records": session_evidence(samples, events, _outcomes(root)), "statusline_validation": validate_statusline(samples),
+            "controlled_evidence": "kept separately (benchmarks/evidence); never merged with observational records",
+            "privacy": "hashed session ids, counts, percentages and times only: no prompts, code, paths or credentials",
+            "never": "subscription savings are not inferred from token reduction or from these records"}
+
+
 def run(argv: list) -> int:
     import argparse
-    p = argparse.ArgumentParser(prog="last7 quota", description="5-hour and weekly quota awareness, rate and forecast (local; UNKNOWN when unmeasured).")
+    p = argparse.ArgumentParser(prog="last7 quota", description="5-hour and weekly quota awareness, rate and forecast (local; UNKNOWN when unmeasured). "
+                                "Actions: (none) show | validate | outcome success|failure | evidence [--export FILE]")
+    p.add_argument("action", nargs="?", default="show", choices=("show", "validate", "outcome", "evidence"))
+    p.add_argument("value", nargs="?")
     p.add_argument("--path", default=".")
     p.add_argument("--json", action="store_true")
+    p.add_argument("--export")
     a = p.parse_args(argv)
     root = Path(a.path).expanduser()
     if not root.is_dir():
@@ -163,6 +252,25 @@ def run(argv: list) -> int:
         events = store.all_events(root)
     except (OSError, store.StoreError):
         samples, events = [], []
+    if a.action == "validate":
+        print(json.dumps(validate_statusline(samples), indent=1))
+        return 0
+    if a.action == "outcome":
+        if a.value not in OUTCOMES or not samples:
+            print("error: usage: last7 quota outcome success|failure (needs at least one recorded statusline reading)", file=sys.stderr)
+            return 2
+        sid = max(samples, key=lambda s: s["t"])["sid"]
+        store.append_line(store._make(root) / "quota-outcomes.jsonl", json.dumps({"t": round(time.time(), 3), "sid": sid, "outcome": a.value}) + "\n")
+        print(f"recorded outcome '{a.value}' for the latest session")
+        return 0
+    if a.action == "evidence":
+        ev = export(root)
+        if a.export:
+            Path(a.export).write_text(json.dumps(ev, indent=1))
+            print(f"wrote {len(ev['records'])} observational record(s) to {a.export}")
+        else:
+            print(json.dumps(ev, indent=1))
+        return 0
     rep = report(samples, events)
     print(json.dumps(rep, indent=1) if a.json else render(rep))
     return 0

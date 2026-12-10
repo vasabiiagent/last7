@@ -80,6 +80,71 @@
   "envelope_coverage": 0.684,
   "envelope_median_width_pts": 7.7
  },
+ "held_out_calibration_5h": {
+  "split_index": 9,
+  "train": {
+   "1.0": {
+    "forecasts": 21,
+    "coverage": 0.381,
+    "median_width_pts": 3.7
+   },
+   "1.25": {
+    "forecasts": 21,
+    "coverage": 0.476,
+    "median_width_pts": 4.1
+   },
+   "1.5": {
+    "forecasts": 21,
+    "coverage": 0.571,
+    "median_width_pts": 4.6
+   },
+   "2.0": {
+    "forecasts": 21,
+    "coverage": 0.905,
+    "median_width_pts": 5.4
+   },
+   "3.0": {
+    "forecasts": 21,
+    "coverage": 1.0,
+    "median_width_pts": 7.1
+   }
+  },
+  "chosen_k_on_train": 2.0,
+  "held_out": {
+   "1.0": {
+    "forecasts": 45,
+    "coverage": 1.0,
+    "median_width_pts": 4.7
+   },
+   "1.25": {
+    "forecasts": 45,
+    "coverage": 1.0,
+    "median_width_pts": 5.4
+   },
+   "1.5": {
+    "forecasts": 45,
+    "coverage": 1.0,
+    "median_width_pts": 6.1
+   },
+   "2.0": {
+    "forecasts": 45,
+    "coverage": 1.0,
+    "median_width_pts": 7.5
+   },
+   "3.0": {
+    "forecasts": 45,
+    "coverage": 1.0,
+    "median_width_pts": 10.2
+   }
+  },
+  "note": "one window, 19 readings: the held-out half has few forecasts that are strongly dependent on each other; treat as indicative only"
+ },
+ "cross_source": {
+  "weekly_reset_gap_between_statusline_and_stream_s": 604800,
+  "equals_exactly_one_week": true,
+  "five_hour_reset_alignment": "5-hour resets are not on a fixed 5-hour grid (windows start at first use)",
+  "scale": "statusline used_percentage is whole percent 0-100 (4 stored readings); stream utilization looks like the same quantity as a fraction (weekly 94% before the weekly reset, 0.44 after it): consistent, not independently proven"
+ },
  "observed_window": {
   "hours": 2.26,
   "sessions_after_first": 18,

@@ -1,0 +1,87 @@
+{
+ "schema": 1,
+ "evidence_class": "observational",
+ "records": [
+  {
+   "session": "0af2782b2c0032b6",
+   "evidence_class": "observational",
+   "readings": 4,
+   "first_reading_t": 1796499260.537,
+   "last_reading_t": 1796499283.573,
+   "observed_span_s": 23,
+   "five_hour": {
+    "before_pct": 11.0,
+    "after_pct": 11.0,
+    "delta_pts": 0.0,
+    "delta_uncertainty_pts": 2.0,
+    "same_window": true,
+    "verdict": "OBSERVED_ACCOUNT_WIDE"
+   },
+   "seven_day": {
+    "before_pct": 94.0,
+    "after_pct": 94.0,
+    "delta_pts": 0.0,
+    "delta_uncertainty_pts": 2.0,
+    "same_window": true,
+    "verdict": "OBSERVED_ACCOUNT_WIDE"
+   },
+   "cost_estimate_usd": 0.1136259,
+   "provider_tokens": "UNKNOWN (the statusline does not report cumulative provider tokens)",
+   "session_duration_ms": null,
+   "tool_calls": 4,
+   "optimizer_engagement": {
+    "gateway_results": 0,
+    "reducer_results": 0,
+    "large_bash_outputs": 0
+   },
+   "recovery_reads": 0,
+   "task_outcome": "UNKNOWN (record one with `last7 quota outcome success|failure`)",
+   "concurrency": {
+    "other_sessions_with_overlapping_readings": 0,
+    "other_clients_and_devices": "not observable"
+   },
+   "quota_delta_attributable_to_session_or_last7": false,
+   "attribution_note": "account-wide percentages: concurrent activity cannot be excluded, so no quota change is attributed to this session or to any LAST7 setting"
+  }
+ ],
+ "statusline_validation": {
+  "readings": 4,
+  "windows": {
+   "five_hour": {
+    "readings": 3,
+    "percent_in_0_100": 3,
+    "whole_numbers": 3,
+    "reset_after_reading": 3,
+    "reset_within_window_length": 3,
+    "monotone_within_window": true,
+    "distinct_resets": 1,
+    "weekly_reset_spacing_ok": null,
+    "not_checked": [
+     "behaviour across a reset (needs readings from two windows)",
+     "unit scale against an independent source",
+     "other clients' usage"
+    ],
+    "reliable_for_use": true
+   },
+   "seven_day": {
+    "readings": 3,
+    "percent_in_0_100": 3,
+    "whole_numbers": 3,
+    "reset_after_reading": 3,
+    "reset_within_window_length": 3,
+    "monotone_within_window": true,
+    "distinct_resets": 1,
+    "weekly_reset_spacing_ok": null,
+    "not_checked": [
+     "behaviour across a reset (needs readings from two windows)",
+     "unit scale against an independent source",
+     "other clients' usage"
+    ],
+    "reliable_for_use": true
+   }
+  }
+ },
+ "controlled_evidence": "kept separately (benchmarks/evidence); never merged with observational records",
+ "privacy": "hashed session ids, counts, percentages and times only: no prompts, code, paths or credentials",
+ "never": "subscription savings are not inferred from token reduction or from these records"
+}
