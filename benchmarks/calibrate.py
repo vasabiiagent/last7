@@ -107,16 +107,94 @@ def analyze(sessions):
     return out
 
 
+T975 = {1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365, 8: 2.306, 9: 2.262, 10: 2.228, 12: 2.179, 15: 2.131, 20: 2.086, 30: 2.042}
+
+
+def _t975(df):
+    ks = sorted(T975)
+    return T975[next((k for k in ks if df <= k), ks[-1])]
+
+
+def design_order(blocks_per_arm):
+    """Balanced alternating treatment blocks, ABBA repeated: A G G A A G G A ... (each arm gets `blocks_per_arm` blocks)."""
+    return ["A" if k % 4 in (0, 3) else "G" for k in range(2 * blocks_per_arm)]
+
+
+def window_ok(reading, now, need_points=50.0, need_seconds=5400):
+    """After the warm-up session: enough headroom and enough time before the 5-hour reset, else the run must not start."""
+    left = 100 - reading["five"] * 100
+    ahead = reading["five_reset"] - now
+    return (left >= need_points and ahead >= need_seconds), {"remaining_points": round(left, 2), "seconds_to_reset": round(ahead)}
+
+
+def _mean_sd(xs):
+    m = sum(xs) / len(xs)
+    return m, (math.sqrt(sum((x - m) ** 2 for x in xs) / (len(xs) - 1)) if len(xs) > 1 else None)
+
+
+def analyze_experiment(sessions, per_block, order):
+    """sessions[0] is the warm-up (baseline reading); the rest are the blocks in `order`, `per_block` sessions each. Consumption comes only from readings.
+    Per block: points consumed (boundary reading to boundary reading) / accepted tasks in the block; failed attempts stay in the numerator. A block with a window reset,
+    a missing reading or a decrease is excluded and reported. Verdicts: SAVINGS_SUPPORTED / HIGHER_CONSUMPTION only when the interval excludes 0, else NO_DETECTABLE_DIFFERENCE
+    (inconclusive); UNMEASURABLE when the data cannot support a comparison."""
+    out = {"design": {"order": order, "sessions_per_block": per_block}, "windows": {}}
+    for key, rk, name in (("five", "five_reset", "five_hour"), ("seven", "seven_reset", "seven_day")):
+        blocks, prev, excluded = [], sessions[0].get("reading"), []
+        for k, arm in enumerate(order):
+            ss = sessions[1 + k * per_block:1 + (k + 1) * per_block]
+            last = ss[-1].get("reading") if ss else None
+            if len(ss) < per_block or not prev or not last or any(not x.get("reading") for x in ss):
+                excluded.append({"block": k, "arm": arm, "reason": "missing session or reading"})
+            elif last[rk] != prev[rk]:
+                excluded.append({"block": k, "arm": arm, "reason": "window reset"})
+            elif last[key] < prev[key] - 1e-9:
+                excluded.append({"block": k, "arm": arm, "reason": "utilization decreased"})
+            else:
+                acc = sum(1 for x in ss if x.get("accepted"))
+                pts = (last[key] - prev[key]) * 100
+                blocks.append({"block": k, "arm": arm, "points": round(pts, 3), "accepted": acc, "sessions": len(ss), "pts_per_accepted": round(pts / acc, 4) if acc else None})
+            prev = last or prev
+        w = {"blocks_used": len(blocks), "excluded": excluded, "blocks": blocks}
+        arms = {a: [b["pts_per_accepted"] for b in blocks if b["arm"] == a and b["pts_per_accepted"] is not None] for a in ("A", "G")}
+        total = sum(b["points"] for b in blocks)
+        reasons = []
+        if any(b["accepted"] == 0 for b in blocks):
+            reasons.append("a block had no accepted task: the per-task rate is undefined (not silently dropped)")
+        if any(len(v) < 2 for v in arms.values()):
+            reasons.append("fewer than two usable blocks in an arm")
+        if total < MIN_STEPS * STEP:
+            reasons.append(f"all blocks together span {total:g} pts (< {MIN_STEPS} resolution steps)")
+        if reasons:
+            w.update({"verdict": "UNMEASURABLE", "reasons": reasons})
+        else:
+            (ma, sa), (mg, sg) = _mean_sd(arms["A"]), _mean_sd(arms["G"])
+            se = math.sqrt(sa ** 2 / len(arms["A"]) + sg ** 2 / len(arms["G"]))
+            df = max(1, round(se ** 4 / ((sa ** 2 / len(arms["A"])) ** 2 / (len(arms["A"]) - 1) + (sg ** 2 / len(arms["G"])) ** 2 / (len(arms["G"]) - 1)))) if se > 0 else len(blocks) - 2
+            d, half = mg - ma, _t975(df) * se
+            lo, hi = d - half, d + half
+            w.update({"native_pts_per_accepted_task": round(ma, 4), "adaptive_pts_per_accepted_task": round(mg, 4), "difference_pts": round(d, 4), "difference_interval_95": [round(lo, 4), round(hi, 4)], "df": df,
+                      "relative_change_vs_native": round(d / ma, 3) if ma > 0 else None, "relative_interval_delta_method": [round(lo / ma, 3), round(hi / ma, 3)] if ma > 0 else None,
+                      "accepted": {a: sum(b["accepted"] for b in blocks if b["arm"] == a) for a in ("A", "G")},
+                      "verdict": "SAVINGS_SUPPORTED" if hi < 0 else "HIGHER_CONSUMPTION" if lo > 0 else "NO_DETECTABLE_DIFFERENCE",
+                      "note": "interval ignores uncertainty in the native mean; inclusion of 0 means inconclusive, not 'no effect'"})
+        out["windows"][name] = w
+    out["claims"] = "quota points per accepted task for this workload and conditions only; never from tokens; weekly judged on its own readings"
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="benchmarks.calibrate")
-    ap.add_argument("action", choices=("run", "analyze"))
+    ap.add_argument("action", choices=("run", "analyze", "experiment"))
     ap.add_argument("path", nargs="?")
     ap.add_argument("--out")
+    ap.add_argument("--blocks-per-arm", type=int, default=5)
+    ap.add_argument("--per-block", type=int, default=5)
+    ap.add_argument("--budget", type=float, default=5.00)
     ap.add_argument("--attest-account-idle", action="store_true", help="you confirm no other Claude client or device is using this account")
     a = ap.parse_args(argv)
     if a.action == "analyze":
         d = json.loads(Path(a.path).read_text())
-        print(json.dumps(analyze(d["sessions"]), indent=1))
+        print(json.dumps(analyze_experiment(d["sessions"], d["per_block"], d["order"]) if "order" in d else analyze(d["sessions"]), indent=1))
         return 0
     if inside_claude():
         print("REFUSED: this looks like a Claude Code session (its own use would contaminate the measurement). Run from a plain terminal.", file=sys.stderr)
@@ -125,6 +203,8 @@ def main(argv=None):
         print("REFUSED: pass --attest-account-idle (no other Claude client/device is active) and --out FILE", file=sys.stderr)
         return 3
     os.environ.setdefault("LAST7_GRADER_IMAGE", IMAGE)
+    if a.action == "experiment":
+        return experiment(a)
     from . import competitive, measure, run
     root = run.prepare([TASK], 2, "A", competitive.LIMITS["model"], competitive.LIMITS["effort"], "2.1.311", 12, PER_SESSION_USD, 240, tools=(*measure.TOOLS, "Bash"),
                        optimize=False, sandbox=True, orders={TASK: [("A",)] * MAX_SESSIONS}, bash_allow=f"Bash({CMD})", gate=(CMD,))
@@ -158,6 +238,57 @@ def main(argv=None):
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(json.dumps(ev, indent=1, default=str))
     print(json.dumps({"stop_reason": stop, "analysis": ev["analysis"]["windows"]}, indent=1, default=str))
+    return 0
+
+
+def experiment(a):
+    """Native (A) vs LAST7 ADAPTIVE (G: --reduce --gateway) in balanced alternating blocks after one warm-up session. Same harness for both arms."""
+    os.environ["LAST7_ARENA_TASK"] = TASK
+    from . import arena1412, run
+    order = design_order(a.blocks_per_arm)
+    seq = ["A"] + [arm for arm in order for _ in range(a.per_block)]
+    trusted = arena1412.trusted_native_sha()
+    root = arena1412.prepare(None, [(arm,) for arm in seq])
+    plan = run.load_json(root / "plan.json")
+    sessions, stop, prev_end = [], f"completed {len(seq)} sessions", None
+    for i, sd in enumerate(plan["schedule"]):
+        busy = idle_check()
+        if busy:
+            stop = f"INVALID: other Claude processes are running ({len(busy)})"
+            break
+        if sum(s.get("cost_usd") or 0 for s in sessions) + PER_SESSION_USD > a.budget + 1e-9:
+            stop = "budget"
+            break
+        if prev_end is not None and time.time() - prev_end > 180:
+            stop = "INVALID: more than 180 s between sessions (boundary reading not fresh)"
+            break
+        r = run.run_trial(root, sd["id"])
+        prev_end = time.time()
+        rep = arena1412.session_report(root, sd["id"], sd["arm"], r, trusted)
+        valid = rep["valid_evidence"] if sd["arm"] == "G" else (rep["validity"]["complete_and_confirmed"] and rep["validity"]["diff_delivered"] and not rep.get("gateway_lines"))
+        rec = {"id": sd["id"], "arm": sd["arm"], "status": r["status"], "accepted": rep["accepted"], "cost_usd": r["metrics"].get("estimated_cost_usd"), "wall_seconds": rep["wall_seconds"],
+               "reading": reading(r), "t_end": round(prev_end, 1), "valid_evidence": valid, "validity": rep["validity"], "tool_calls": rep["tool_calls"],
+               "tokens_reported_not_used_for_quota": rep["tokens"]}
+        sessions.append(rec)
+        if not valid or rec["reading"] is None:
+            stop = f"INVALID evidence at {sd['id']} ({'missing reading' if rec['reading'] is None else rep['validity']})"
+            break
+        if i == 0:
+            ok, info = window_ok(rec["reading"], prev_end, need_points=max(50.0, 0.75 * len(seq)), need_seconds=len(seq) * 75 + 1800)
+            if not ok:
+                stop = f"NOT STARTED: window not suitable after the warm-up ({info}); wait for a fresh window"
+                break
+        if len(sessions) >= 3 and not any(x["accepted"] for x in sessions[-3:]):
+            stop = "STOP: three consecutive rejected sessions (quality signal)"
+            break
+        if rec["reading"]["five_reset"] != sessions[0]["reading"]["five_reset"]:
+            stop = "INVALID: the 5-hour window reset during the experiment"
+            break
+    ev = {"task": TASK, "protocol": "benchmarks/evidence/mission-14-3-3/protocol.json", "order": order, "per_block": a.per_block, "stop_reason": stop, "sessions": sessions,
+          "analysis": analyze_experiment(sessions, a.per_block, order) if len(sessions) == len(seq) else "INCOMPLETE: not analysed as a controlled comparison"}
+    Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+    Path(a.out).write_text(json.dumps(ev, indent=1, default=str))
+    print(json.dumps({"stop_reason": stop, "analysis": ev["analysis"]}, indent=1, default=str)[:3000])
     return 0
 
 

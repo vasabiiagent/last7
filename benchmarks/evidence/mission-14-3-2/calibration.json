@@ -1,0 +1,267 @@
+{
+ "task": "diff-review-c",
+ "arm": "A (native)",
+ "stop_reason": "completed 8 sessions",
+ "sessions": [
+  {
+   "id": "diff-review-c-01-A",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.0701947,
+   "wall_seconds": 21.8,
+   "reading": {
+    "five": 0.59,
+    "five_reset": 1796943600.0,
+    "seven": 0.5,
+    "seven_reset": 1797120000.0,
+    "events": 1
+   },
+   "t_end": 1796942333.8,
+   "provider_setup_confirmed": true,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 14,
+    "output_tokens": 2294,
+    "cache_read_input_tokens": 84867,
+    "cache_creation_input_tokens": 9685
+   }
+  },
+  {
+   "id": "diff-review-c-02-A",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.0717376,
+   "wall_seconds": 24.9,
+   "reading": {
+    "five": 0.6,
+    "five_reset": 1796943600.0,
+    "seven": 0.5,
+    "seven_reset": 1797120000.0,
+    "events": 2
+   },
+   "t_end": 1796942359.4,
+   "provider_setup_confirmed": true,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 14,
+    "output_tokens": 2442,
+    "cache_read_input_tokens": 84936,
+    "cache_creation_input_tokens": 9699
+   }
+  },
+  {
+   "id": "diff-review-c-03-A",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.0717299,
+   "wall_seconds": 24.7,
+   "reading": {
+    "five": 0.6,
+    "five_reset": 1796943600.0,
+    "seven": 0.5,
+    "seven_reset": 1797120000.0,
+    "events": 1
+   },
+   "t_end": 1796942384.8,
+   "provider_setup_confirmed": true,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 14,
+    "output_tokens": 2436,
+    "cache_read_input_tokens": 85059,
+    "cache_creation_input_tokens": 9709
+   }
+  },
+  {
+   "id": "diff-review-c-04-A",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.07018700000000001,
+   "wall_seconds": 22.7,
+   "reading": {
+    "five": 0.61,
+    "five_reset": 1796943600.0,
+    "seven": 0.5,
+    "seven_reset": 1797120000.0,
+    "events": 2
+   },
+   "t_end": 1796942408.2,
+   "provider_setup_confirmed": true,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 16,
+    "output_tokens": 2210,
+    "cache_read_input_tokens": 98510,
+    "cache_creation_input_tokens": 9551
+   }
+  },
+  {
+   "id": "diff-review-c-05-A",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.07099050000000001,
+   "wall_seconds": 22.9,
+   "reading": {
+    "five": 0.61,
+    "five_reset": 1796943600.0,
+    "seven": 0.5,
+    "seven_reset": 1797120000.0,
+    "events": 1
+   },
+   "t_end": 1796942431.7,
+   "provider_setup_confirmed": true,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 14,
+    "output_tokens": 2361,
+    "cache_read_input_tokens": 85005,
+    "cache_creation_input_tokens": 9713
+   }
+  },
+  {
+   "id": "diff-review-c-06-A",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.0681594,
+   "wall_seconds": 21.1,
+   "reading": {
+    "five": 0.62,
+    "five_reset": 1796943600.0,
+    "seven": 0.5,
+    "seven_reset": 1797120000.0,
+    "events": 2
+   },
+   "t_end": 1796942453.4,
+   "provider_setup_confirmed": true,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 14,
+    "output_tokens": 2185,
+    "cache_read_input_tokens": 84934,
+    "cache_creation_input_tokens": 9447
+   }
+  },
+  {
+   "id": "diff-review-c-07-A",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.07067760000000001,
+   "wall_seconds": 21.3,
+   "reading": {
+    "five": 0.62,
+    "five_reset": 1796943600.0,
+    "seven": 0.5,
+    "seven_reset": 1797120000.0,
+    "events": 1
+   },
+   "t_end": 1796942475.4,
+   "provider_setup_confirmed": true,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 16,
+    "output_tokens": 2086,
+    "cache_read_input_tokens": 101136,
+    "cache_creation_input_tokens": 9918
+   }
+  },
+  {
+   "id": "diff-review-c-08-A",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.0704856,
+   "wall_seconds": 22.1,
+   "reading": {
+    "five": 0.63,
+    "five_reset": 1796943600.0,
+    "seven": 0.5,
+    "seven_reset": 1797120000.0,
+    "events": 2
+   },
+   "t_end": 1796942498.1,
+   "provider_setup_confirmed": true,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 14,
+    "output_tokens": 2326,
+    "cache_read_input_tokens": 84936,
+    "cache_creation_input_tokens": 9676
+   }
+  }
+ ],
+ "analysis": {
+  "sessions": 8,
+  "accepted": 8,
+  "failed_or_rejected": 0,
+  "total_cost_usd_for_accounting_only": 0.5642,
+  "windows": {
+   "five_hour": {
+    "readings": 8,
+    "resolution_pts": 1.0,
+    "baseline_pct": 59.0,
+    "final_pct": 63.0,
+    "observed_total_pts": 4.0,
+    "per_session_pts": [
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0
+    ],
+    "observed_sessions": 7,
+    "total_uncertainty_pts": 2.0,
+    "pts_per_accepted_task": [
+     0.286,
+     0.857
+    ],
+    "pts_per_session_all_attempts": [
+     0.286,
+     0.857
+    ],
+    "verdict": "MEASURED"
+   },
+   "seven_day": {
+    "readings": 8,
+    "resolution_pts": 1.0,
+    "baseline_pct": 50.0,
+    "final_pct": 50.0,
+    "observed_total_pts": 0.0,
+    "per_session_pts": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "observed_sessions": 7,
+    "total_uncertainty_pts": 2.0,
+    "verdict": "UNMEASURABLE",
+    "reasons": [
+     "observed total 0 pts is below 3 resolution steps"
+    ]
+   }
+  },
+  "next_experiment_planning": {
+   "planning_p_pts_per_session": 0.572,
+   "native_vs_adaptive_5h": {
+    "effect_30pct": {
+     "sessions_per_arm_block": 24,
+     "blocks_per_arm": 2,
+     "total_sessions": 96,
+     "expected_cost_usd": 5.76,
+     "quota_points_consumed_both_arms": 54.9
+    },
+    "effect_50pct": {
+     "sessions_per_arm_block": 11,
+     "blocks_per_arm": 2,
+     "total_sessions": 44,
+     "expected_cost_usd": 2.64,
+     "quota_points_consumed_both_arms": 25.1
+    }
+   },
+   "note": "conditional on this calibration's p (uncertain: see per_session_pts and the interval); weekly is analysed separately and stays UNMEASURABLE unless its own total spans >= 3 pts"
+  },
+  "claims": "baseline consumption of NATIVE sessions only; no savings are claimed from calibration"
+ },
+ "limits": {
+  "sessions": 8,
+  "stop_points": 10.0,
+  "budget_usd": 1.2,
+  "per_session": "12 turns, 240 s, $0.30"
+ }
+}

@@ -72,5 +72,63 @@ class Analysis(unittest.TestCase):
         self.assertIsNone(calibrate.reading({"quota": {"sequence": []}}))
 
 
+def exp_sessions(per_block, order, rate, seed_noise=0.0, start=0.30):
+    """Warm-up + blocks with a given per-session consumption (pts) per arm; readings quantized to whole points like the host."""
+    out, used = [], start * 100
+    mk = lambda i, arm, u, acc=True: {"id": f"x{i}", "arm": arm, "accepted": acc, "reading": {"five": int(u) / 100, "five_reset": RST, "seven": 0.5, "seven_reset": WRST}}
+    out.append(mk(0, "A", used))
+    i = 1
+    for arm in order:
+        for _ in range(per_block):
+            used += rate[arm]
+            out.append(mk(i, arm, used))
+            i += 1
+    return out
+
+
+class Experiment(unittest.TestCase):
+    def test_design_is_balanced_alternating_abba(self):
+        o = calibrate.design_order(5)
+        self.assertEqual(o, list("AGGAAGGAAG"))
+        self.assertEqual((o.count("A"), o.count("G")), (5, 5))
+
+    def test_window_guard(self):
+        r = {"five": 0.4, "five_reset": 10_000}
+        self.assertTrue(calibrate.window_ok(r, 10_000 - 6000)[0])
+        self.assertFalse(calibrate.window_ok(r, 10_000 - 3000)[0])                  # too close to the reset
+        self.assertFalse(calibrate.window_ok({"five": 0.7, "five_reset": 10_000}, 10_000 - 6000)[0])   # too little headroom
+
+    def test_a_real_halving_is_supported_and_no_effect_is_inconclusive(self):
+        order = calibrate.design_order(5)
+        halved = calibrate.analyze_experiment(exp_sessions(5, order, {"A": 1.0, "G": 0.5}), 5, order)["windows"]["five_hour"]
+        self.assertEqual(halved["verdict"], "SAVINGS_SUPPORTED")
+        self.assertLess(halved["relative_change_vs_native"], -0.3)
+        same = calibrate.analyze_experiment(exp_sessions(5, order, {"A": 0.6, "G": 0.6}), 5, order)["windows"]["five_hour"]
+        self.assertEqual(same["verdict"], "NO_DETECTABLE_DIFFERENCE")
+        worse = calibrate.analyze_experiment(exp_sessions(5, order, {"A": 0.5, "G": 1.0}), 5, order)["windows"]["five_hour"]
+        self.assertEqual(worse["verdict"], "HIGHER_CONSUMPTION")
+
+    def test_unmeasurable_excluded_blocks_and_separate_weekly(self):
+        order = calibrate.design_order(3)
+        a = calibrate.analyze_experiment(exp_sessions(3, order, {"A": 0.4, "G": 0.1}), 3, order)
+        self.assertEqual(a["windows"]["seven_day"]["verdict"], "UNMEASURABLE")          # weekly never moved
+        ss = exp_sessions(3, order, {"A": 1.0, "G": 0.5})
+        for x in ss[7:10]:
+            x["reading"]["five_reset"] = RST + 18000                                      # a window reset inside one block
+        w = calibrate.analyze_experiment(ss, 3, order)["windows"]["five_hour"]
+        self.assertTrue(any(e["reason"] == "window reset" for e in w["excluded"]))
+        self.assertEqual(calibrate.analyze_experiment(ss[:5], 3, order)["windows"]["five_hour"]["verdict"], "UNMEASURABLE")
+
+    def test_failed_attempts_stay_in_the_numerator(self):
+        order = calibrate.design_order(3)
+        ss = exp_sessions(3, order, {"A": 1.0, "G": 1.0})
+        for x in ss[1:4]:
+            x["accepted"] = False
+        w = calibrate.analyze_experiment(ss, 3, order)["windows"]["five_hour"]
+        b0 = w["blocks"][0]
+        self.assertEqual((b0["points"], b0["accepted"], b0["pts_per_accepted"]), (3.0, 0, None))   # nothing accepted: block has no per-task rate
+        self.assertEqual(w["verdict"], "UNMEASURABLE")
+
+
 if __name__ == "__main__":
     unittest.main()

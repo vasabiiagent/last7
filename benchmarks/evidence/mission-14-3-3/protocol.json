@@ -1,0 +1,105 @@
+{
+ "protocol": {
+  "version": 3,
+  "question": "Do LAST7 ADAPTIVE (reduce + gateway) sessions consume fewer 5-hour and weekly quota points per ACCEPTED task than native Claude Code on the same workload?",
+  "arms": {
+   "A": "native Claude Code, same harness gate and sandbox, no LAST7 hooks",
+   "G": "ADAPTIVE: --reduce --gateway (latest runtime), same gate and sandbox"
+  },
+  "workload": "diff-review-c (35-54 KB git diff review), independent grader, 6/6 acceptance",
+  "controls": {
+   "model_effort": "identical, fixed by the harness",
+   "cache": "alternating ABBA block order, first session of each block is a warm-up counted in consumption but its readings define the block start",
+   "account_concurrency": "all other Claude clients and devices closed; a 30-minute idle drift check before the first block must show 0.0 pt change in both windows or the experiment does not start",
+   "measurement_freshness": "readings come from the stream rate_limit_event of the last session of a block (<= 60 s old); stale or missing = block discarded",
+   "window_resets": "a block whose window resets_at differs between its readings is discarded and reported",
+   "orchestration": "no subagents or parallel sessions",
+   "task_quality": "failed attempts stay in the numerator; the per-accepted-task ratio divides by accepted tasks only"
+  },
+  "primary_metric": "(quota points consumed in a block) / (accepted tasks in the block), per window, A vs G, ratio of block means with a bootstrap interval over blocks",
+  "weekly": "reported UNMEASURABLE unless every counted block spans >= 3 weekly points",
+  "stopping": "fixed sample size from this file; no peeking at treatment outcomes; stop early only on invalid evidence or security failure",
+  "claims_allowed": "observed quota points per accepted task under these conditions; never token-to-quota conversion, never universal savings",
+  "design": {
+   "warmup": "1 native session (baseline reading, counted in cost)",
+   "blocks": "ABBA-repeated balanced alternating blocks of equal size",
+   "analysis": "per-block points per accepted task (failed attempts in the numerator); Welch t interval on block rates; blocks with a reset, a decrease, a missing reading or no accepted task are reported and make the comparison UNMEASURABLE if they remove the arm balance",
+   "guards": [
+    "no other Claude process before each session",
+    "<= 180 s between sessions",
+    ">= 50 pts headroom and >= 90 min before the 5-hour reset after the warm-up",
+    "same model/effort/gate/sandbox in both arms",
+    "G sessions must show the gateway marker with the trusted sha256 and an exact spill",
+    "stop on 3 consecutive rejected sessions or any invalid evidence"
+   ]
+  }
+ },
+ "inputs_from_calibration": {
+  "calibration_sessions": 8,
+  "accepted": 8,
+  "observed_total_pts": 4.0,
+  "observed_intervals": 7,
+  "p_hat_pts_per_session": 0.571,
+  "p_interval_pm2_steps": [
+   0.286,
+   0.857
+  ],
+  "increments": [
+   1.0,
+   0.0,
+   1.0,
+   0.0,
+   1.0,
+   0.0,
+   1.0
+  ],
+  "increment_variance": 0.286,
+  "variance_expected_from_quantization_alone": 0.245,
+  "excess_session_cv_estimate": 0.35,
+  "cv_used_for_planning": 0.35,
+  "reading": "increments alternate 1,0,1,0: consistent with a nearly constant ~0.5 pt/session seen through 1-pt steps; the excess variance is tiny but rests on 7 intervals, so CV 0.35 is used as a cautious floor",
+  "weekly": "0 of 7 weekly intervals moved: p_weekly < 0.29 pts/session (upper, +-1 step per boundary)"
+ },
+ "tiers": {
+  "tier1_detect_50pct": {
+   "blocks_per_arm": 5,
+   "sessions_per_block": 5,
+   "total_sessions": 50,
+   "sessions_including_warmup": 51,
+   "expected_cost_usd": 3.6,
+   "budget_cap_usd": 5.3,
+   "expected_5h_points_if_no_effect": 29.1,
+   "expected_5h_points_if_effect": 22.0,
+   "mde_at_p_hat": 0.496,
+   "mde_at_p_low_high": [
+    0.763,
+    0.429
+   ]
+  },
+  "tier2_detect_30pct": {
+   "blocks_per_arm": 6,
+   "sessions_per_block": 9,
+   "total_sessions": 108,
+   "sessions_including_warmup": 109,
+   "expected_cost_usd": 7.68,
+   "budget_cap_usd": 11.1,
+   "expected_5h_points_if_no_effect": 62.3,
+   "expected_5h_points_if_effect": 53.0,
+   "mde_at_p_hat": 0.293,
+   "mde_at_p_low_high": [
+    0.409,
+    0.266
+   ]
+  }
+ },
+ "statistical_limitations": [
+  "p and CV rest on 7 one-point-quantized intervals",
+  "tier 1 can only detect an effect of about 50% or more; a 30% effect will usually be inconclusive",
+  "block-level inference has few degrees of freedom",
+  "account-wide readings: undetected concurrent use inflates one block and is not corrected",
+  "ABBA balances linear drift, not bursts",
+  "weekly consumption is likely too small to resolve; it is analysed on its own readings and reported UNMEASURABLE when its total is < 3 pts",
+  "a significant result would apply to this workload and conditions only"
+ ],
+ "protocol_sha256": "c6da12356e9a194d6aec2325524084bde0c257e840cb3fe16f2533d684ee88f9"
+}
