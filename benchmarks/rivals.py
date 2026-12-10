@@ -5,6 +5,7 @@ D2 Context Mode v2.2.12 (commit 5c27a9d7): hooks + one MCP server loaded only th
    state and caches redirected to a per-trial directory outside the workspace and hidden from the agent's file tools and sandbox.
 """
 import json
+import shlex
 from pathlib import Path
 
 CM_VERSION, CM_COMMIT = "2.2.12", "5c27a9d733b99c6bf13b3ecb467cd19214166d0b"
@@ -22,10 +23,35 @@ def state(project):
     return Path(project).resolve().parent / "cm-state"
 
 
+_HOME_SECRETS = (".ssh", ".aws", ".gnupg", ".config", ".claude", ".claude.json", ".netrc", "Library/Keychains", ".npmrc", ".docker")
+
+
+def profile(plan, project):
+    """macOS sandbox-exec profile for every competitor process (hooks and MCP server): no network, no credential reads, writes only to
+    its own state dir and temp. Written next to (not inside) the workspace."""
+    home, s = str(Path.home()), state(project)
+    s.mkdir(parents=True, exist_ok=True)
+    reads = " ".join(f'(subpath "{home}/{p}")' for p in _HOME_SECRETS)
+    text = (f'(version 1)(allow default)(deny network*)(deny file-read* {reads})(deny file-write*)'
+            f'(allow file-write* (subpath "{s}") (subpath "/private/tmp") (subpath "/private/var/folders") (subpath "/dev"))\n')
+    f = s.parent / "cm.sb"
+    f.write_text(text)
+    return f
+
+
+def wrap(argv, plan, project):
+    return ["sandbox-exec", "-f", str(profile(plan, project)), *argv]
+
+
 def settings(cfg, plan, project):
     r, s = root(plan), state(project)
     hooks = json.loads((r / "hooks" / "claude-code.json").read_text())["hooks"]
     cfg["hooks"] = json.loads(json.dumps(hooks).replace("${CLAUDE_PLUGIN_ROOT}", str(r)))
+    pre = shlex.join(wrap([], plan, project))
+    for groups in cfg["hooks"].values():
+        for g in groups:
+            for h in g["hooks"]:
+                h["command"] = pre + " " + h["command"]
     cfg["env"] = {"CONTEXT_MODE_DATA_DIR": str(s), "CLAUDE_PLUGIN_ROOT": str(r), "XDG_CACHE_HOME": str(s / "cache")}
     cfg["permissions"]["deny"] = sorted({*cfg["permissions"]["deny"], *(f"{t}({p}/**)" for p in (r, s) for t in ("Read", "Edit"))})
     fs = cfg.setdefault("sandbox", {}).setdefault("filesystem", {})
@@ -35,7 +61,7 @@ def settings(cfg, plan, project):
 
 def mcp_config(plan, project):
     r, s = root(plan), state(project)
-    return json.dumps({"mcpServers": {SERVER: {"command": "node", "args": [str(r / "server.mjs"), "--agent", "claude-code"],
+    return json.dumps({"mcpServers": {SERVER: {"command": "sandbox-exec", "args": [*wrap([], plan, project)[1:], "node", str(r / "server.mjs"), "--agent", "claude-code"],
                                                "env": {"CONTEXT_MODE_DATA_DIR": str(s), "CLAUDE_PLUGIN_ROOT": str(r), "XDG_CACHE_HOME": str(s / "cache")}}}})
 
 

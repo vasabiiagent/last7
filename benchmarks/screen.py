@@ -17,7 +17,7 @@ PER_SESSION = {"max_turns": 12, "timeout_s": 240, "budget_usd": 0.40}
 BASH_ALLOW = "Bash(python3 check.py),Bash(python3 -m unittest:*)"
 
 
-ROWS = [("A", "N", "D2", "R"), ("N", "R", "A", "D2"), ("R", "D2", "N", "A"), ("D2", "A", "R", "N")]
+ROWS = [("D2", "A", "R", "N"), ("A", "N", "D2", "R"), ("N", "R", "A", "D2"), ("R", "D2", "N", "A")]   # D2-first row runs first (integration check)
 
 
 def balance(orders=ROWS):
