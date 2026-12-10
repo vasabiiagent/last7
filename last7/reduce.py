@@ -3,6 +3,7 @@
 A bounded preview, never lossless compression: the caller must keep the full text recoverable.
 """
 import re
+from collections import Counter
 
 HEAD, TAIL = 900, 700
 _DIAG = re.compile(
@@ -10,11 +11,99 @@ _DIAG = re.compile(
     r"deprecat|vulnerab|secret|token|passed|skipped|\bexit\b|\d+ (?:tests?|errors?|files?)|^\s*(?:E|F)\s", re.I)
 
 
-def reduce(text, ref, limit=4000):
+_KV = re.compile(r"[A-Za-z_][\w.-]*=\S*")
+_TESTLINE = re.compile(r"\.\.\. (\w+)\s*$")
+_FOLD_NOTE = "[folded %d '%s' %s with no exceptional content; line numbers are original]"
+
+
+def _row(line):
+    """(lead tokens, [(key, value)]) for a clean 'lead... k=v k=v ...' record line, else None."""
+    t = re.sub(r"=\s+(?=\S)", "=", line).split()
+    i = next((j for j, x in enumerate(t) if _KV.fullmatch(x)), None)
+    if i is None or len(t) - i < 3 or not all(_KV.fullmatch(x) for x in t[i:]):
+        return None
+    return t[:i], [tuple(x.split("=", 1)) for x in t[i:]]
+
+
+def _table(ls):
+    """Columnar view of repeated key=value records: every record outside the dominant class (and any with diagnostic words or
+    a rare value of a low-cardinality field) is kept in full, in order, as one table; the dominant class is counted. None if the
+    output is not clearly such a report. Lossless for the shown rows (whitespace aside); the full text stays in the spill."""
+    rows = [_row(l) for l in ls]
+    shape = lambda r: (len(r[0]), tuple(k for k, _ in r[1]))  # noqa: E731
+    modal = Counter(shape(r) for r in rows if r).most_common(1)
+    if not modal or modal[0][1] < 20 or modal[0][1] < 0.6 * sum(1 for l in ls if l.strip()):
+        return None
+    recs = {i: r for i, r in enumerate(rows) if r and shape(r) == modal[0][0] and r[0]}
+    cls = Counter(r[0][0] for r in recs.values())
+    top, n_top = cls.most_common(1)[0]
+    if len(recs) < 20 or len(cls) > 8 or n_top < 0.5 * len(recs) or n_top == len(recs):
+        return None
+    keys = modal[0][0][1]
+    rare = set()
+    for c in range(len(keys)):
+        cnt = Counter(r[1][c][1] for r in recs.values())
+        if 2 <= len(cnt) <= 12:
+            rare |= {(c, v) for v, n in cnt.items() if n <= 2}
+    keep = {i for i, r in recs.items() if r[0][0] != top or _DIAG.search(ls[i]) or any((c, v) in rare for c, (_, v) in enumerate(r[1]))}
+    others = [i for i, l in enumerate(ls) if i not in recs and l.strip()]
+    if len(others) > 40:
+        return None
+    shown = [recs[i] for i in sorted(keep)]
+    const = {c: shown[0][1][c][1] for c in range(len(keys)) if all(r[1][c][1] == shown[0][1][c][1] for r in shown)} if shown else {}
+    cols = [f"_{j + 1}" for j in range(modal[0][0][0])] + [k for c, k in enumerate(keys) if c not in const]
+    out, head = [], False
+    for i in sorted(keep | set(others)):
+        if i in recs:
+            if not head:
+                out.append("[table: n %s%s]" % (" ".join(cols), "; same in every row: " + " ".join(f"{keys[c]}={v}" for c, v in const.items()) if const else ""))
+                head = True
+            out.append(" ".join([str(i + 1), *recs[i][0], *(v for c, (_, v) in enumerate(recs[i][1]) if c not in const)]))
+        else:
+            out.append(ls[i])
+    out.insert(0, _FOLD_NOTE % (len(recs) - len(keep), top, "rows") + " Shown rows are listed by line number n.")
+    return out
+
+
+def _fold_tests(ls):
+    """Verbose test reports ('name ... ok'): runs of passing test lines are counted, everything else is kept."""
+    cls = [(_TESTLINE.search(l) or [None, None])[1] for l in ls]
+    top = Counter(c for c in cls if c).most_common(1)
+    if not top or sum(1 for c in cls if c) < 30 or top[0][1] < 0.5 * sum(1 for c in cls if c):
+        return None
+    out, run = [], 0
+    for l, c in zip(ls, cls):
+        if c == top[0][0] and not _DIAG.search(l.rsplit("...", 1)[0]):
+            run += 1
+            continue
+        if run:
+            out.append("[... %d '%s' test lines omitted ...]" % (run, top[0][0]))
+            run = 0
+        out.append(l)
+    if run:
+        out.append("[... %d '%s' test lines omitted ...]" % (run, top[0][0]))
+    return out
+
+
+def _structured_view(text, ls, ref):
+    out = _table(ls) or _fold_tests(ls)
+    if not out:
+        return None
+    body = "\n".join(out)
+    if len(body) > 0.4 * len(text):
+        return None   # not worth a different view: the generic preview applies
+    return body + "\n[LAST7 reduced successful output: %d of %d chars shown, %d of %d lines. Full output: %s]" % (len(body), len(text), len(out), len(ls), ref)
+
+
+def reduce(text, ref, limit=4000, structured=True):
     """Return the model-facing view of `text`, or None to leave it untouched."""
     if len(text) <= limit or "\x00" in text[:4096]:
         return None
     ls = text.split("\n")
+    if structured:
+        v = _structured_view(text, ls, ref)
+        if v:
+            return v
     n, keep, used = len(ls), set(), 0
     for rng in (range(n), range(n - 1, -1, -1)):
         used = 0

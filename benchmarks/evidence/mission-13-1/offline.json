@@ -1,0 +1,401 @@
+{
+ "rows": {
+  "audit-report (12.1.4)": {
+   "orig_bytes": 18911,
+   "eligible_for_hook": true,
+   "required_lines": 8,
+   "methods": {
+    "native_default": {
+     "bytes": 18911,
+     "reduction_pct": 0.0,
+     "required_preserved": "8/8",
+     "needs_recovery": false,
+     "bytes_with_targeted_recovery": 18911,
+     "bytes_with_full_readback": 18911,
+     "extra_turns_if_recovery": 0
+    },
+    "native_optimized_8000": {
+     "bytes": 2250,
+     "reduction_pct": 88.1,
+     "required_preserved": "0/8",
+     "needs_recovery": true,
+     "bytes_with_targeted_recovery": 3668,
+     "bytes_with_full_readback": 21161,
+     "extra_turns_if_recovery": 1
+    },
+    "last7_generic": {
+     "bytes": 2344,
+     "reduction_pct": 87.6,
+     "required_preserved": "8/8",
+     "needs_recovery": false,
+     "bytes_with_targeted_recovery": 2344,
+     "bytes_with_full_readback": 2344,
+     "extra_turns_if_recovery": 0
+    },
+    "last7_structured": {
+     "bytes": 770,
+     "reduction_pct": 95.9,
+     "required_preserved": "8/8",
+     "needs_recovery": false,
+     "bytes_with_targeted_recovery": 770,
+     "bytes_with_full_readback": 770,
+     "extra_turns_if_recovery": 0
+    },
+    "context_mode_hook": {
+     "bytes": 340,
+     "reduction_pct": 98.2,
+     "required_preserved": "0/8",
+     "needs_recovery": true,
+     "bytes_with_targeted_recovery": 1758,
+     "bytes_with_full_readback": 19251,
+     "extra_turns_if_recovery": 1
+    }
+   },
+   "structured_changed_view": true,
+   "local_latency_ms_median_p95": [
+    4.11,
+    4.5
+   ]
+  },
+  "replay-report (12.4.2)": {
+   "orig_bytes": 27820,
+   "eligible_for_hook": true,
+   "required_lines": 50,
+   "methods": {
+    "native_default": {
+     "bytes": 27820,
+     "reduction_pct": 0.0,
+     "required_preserved": "50/50",
+     "needs_recovery": false,
+     "bytes_with_targeted_recovery": 27820,
+     "bytes_with_full_readback": 27820,
+     "extra_turns_if_recovery": 0
+    },
+    "native_optimized_8000": {
+     "bytes": 2250,
+     "reduction_pct": 91.9,
+     "required_preserved": "2/50",
+     "needs_recovery": true,
+     "bytes_with_targeted_recovery": 9756,
+     "bytes_with_full_readback": 30070,
+     "extra_turns_if_recovery": 1
+    },
+    "last7_generic": {
+     "bytes": 1677,
+     "reduction_pct": 94.0,
+     "required_preserved": "3/50",
+     "needs_recovery": true,
+     "bytes_with_targeted_recovery": 9139,
+     "bytes_with_full_readback": 29497,
+     "extra_turns_if_recovery": 1
+    },
+    "last7_structured": {
+     "bytes": 4569,
+     "reduction_pct": 83.6,
+     "required_preserved": "50/50",
+     "needs_recovery": false,
+     "bytes_with_targeted_recovery": 4569,
+     "bytes_with_full_readback": 4569,
+     "extra_turns_if_recovery": 0
+    },
+    "context_mode_hook": {
+     "bytes": 340,
+     "reduction_pct": 98.8,
+     "required_preserved": "0/50",
+     "needs_recovery": true,
+     "bytes_with_targeted_recovery": 8138,
+     "bytes_with_full_readback": 28160,
+     "extra_turns_if_recovery": 1
+    }
+   },
+   "structured_changed_view": true,
+   "local_latency_ms_median_p95": [
+    4.56,
+    4.78
+   ]
+  },
+  "suite-pass-report (12.3)": {
+   "orig_bytes": 26802,
+   "eligible_for_hook": true,
+   "required_lines": 1,
+   "methods": {
+    "native_default": {
+     "bytes": 26802,
+     "reduction_pct": 0.0,
+     "required_preserved": "1/1",
+     "needs_recovery": false,
+     "bytes_with_targeted_recovery": 26802,
+     "bytes_with_full_readback": 26802,
+     "extra_turns_if_recovery": 0
+    },
+    "native_optimized_8000": {
+     "bytes": 2250,
+     "reduction_pct": 91.6,
+     "required_preserved": "0/1",
+     "needs_recovery": true,
+     "bytes_with_targeted_recovery": 2853,
+     "bytes_with_full_readback": 29052,
+     "extra_turns_if_recovery": 1
+    },
+    "last7_generic": {
+     "bytes": 1694,
+     "reduction_pct": 93.7,
+     "required_preserved": "1/1",
+     "needs_recovery": false,
+     "bytes_with_targeted_recovery": 1694,
+     "bytes_with_full_readback": 1694,
+     "extra_turns_if_recovery": 0
+    },
+    "last7_structured": {
+     "bytes": 281,
+     "reduction_pct": 99.0,
+     "required_preserved": "1/1",
+     "needs_recovery": false,
+     "bytes_with_targeted_recovery": 281,
+     "bytes_with_full_readback": 281,
+     "extra_turns_if_recovery": 0
+    },
+    "context_mode_hook": {
+     "bytes": 367,
+     "reduction_pct": 98.6,
+     "required_preserved": "1/1",
+     "needs_recovery": false,
+     "bytes_with_targeted_recovery": 367,
+     "bytes_with_full_readback": 367,
+     "extra_turns_if_recovery": 0
+    }
+   },
+   "structured_changed_view": true,
+   "local_latency_ms_median_p95": [
+    3.97,
+    4.27
+   ]
+  },
+  "suite-fail-report (12.3, exit 1: never hooked)": {
+   "orig_bytes": 42304,
+   "eligible_for_hook": false,
+   "required_lines": 30,
+   "methods": {
+    "native_default": {
+     "bytes": 42304,
+     "reduction_pct": 0.0,
+     "required_preserved": "30/30",
+     "needs_recovery": false,
+     "bytes_with_targeted_recovery": 42304,
+     "bytes_with_full_readback": 42304,
+     "extra_turns_if_recovery": 0
+    },
+    "native_optimized_8000": {
+     "bytes": 2250,
+     "reduction_pct": 94.7,
+     "required_preserved": "14/30",
+     "needs_recovery": true,
+     "bytes_with_targeted_recovery": 4400,
+     "bytes_with_full_readback": 44554,
+     "extra_turns_if_recovery": 1
+    },
+    "last7_generic": {
+     "bytes": 12421,
+     "reduction_pct": 70.6,
+     "required_preserved": "30/30",
+     "needs_recovery": false,
+     "bytes_with_targeted_recovery": 12421,
+     "bytes_with_full_readback": 12421,
+     "extra_turns_if_recovery": 0
+    },
+    "last7_structured": {
+     "bytes": 12421,
+     "reduction_pct": 70.6,
+     "required_preserved": "30/30",
+     "needs_recovery": false,
+     "bytes_with_targeted_recovery": 12421,
+     "bytes_with_full_readback": 12421,
+     "extra_turns_if_recovery": 0
+    },
+    "context_mode_hook": {
+     "bytes": 361,
+     "reduction_pct": 99.1,
+     "required_preserved": "1/30",
+     "needs_recovery": true,
+     "bytes_with_targeted_recovery": 3498,
+     "bytes_with_full_readback": 42665,
+     "extra_turns_if_recovery": 1
+    }
+   },
+   "structured_changed_view": false,
+   "local_latency_ms_median_p95": [
+    9.36,
+    9.83
+   ]
+  },
+  "git-log (unsupported prose)": {
+   "orig_bytes": 37612,
+   "eligible_for_hook": true,
+   "required_lines": 1,
+   "methods": {
+    "native_default": {
+     "bytes": 37612,
+     "reduction_pct": 0.0,
+     "required_preserved": "1/1",
+     "needs_recovery": false,
+     "bytes_with_targeted_recovery": 37612,
+     "bytes_with_full_readback": 37612,
+     "extra_turns_if_recovery": 0
+    },
+    "native_optimized_8000": {
+     "bytes": 2250,
+     "reduction_pct": 94.0,
+     "required_preserved": "0/1",
+     "needs_recovery": true,
+     "bytes_with_targeted_recovery": 2899,
+     "bytes_with_full_readback": 39862,
+     "extra_turns_if_recovery": 1
+    },
+    "last7_generic": {
+     "bytes": 6540,
+     "reduction_pct": 82.6,
+     "required_preserved": "1/1",
+     "needs_recovery": false,
+     "bytes_with_targeted_recovery": 6540,
+     "bytes_with_full_readback": 6540,
+     "extra_turns_if_recovery": 0
+    },
+    "last7_structured": {
+     "bytes": 6540,
+     "reduction_pct": 82.6,
+     "required_preserved": "1/1",
+     "needs_recovery": false,
+     "bytes_with_targeted_recovery": 6540,
+     "bytes_with_full_readback": 6540,
+     "extra_turns_if_recovery": 0
+    },
+    "context_mode_hook": {
+     "bytes": 364,
+     "reduction_pct": 99.0,
+     "required_preserved": "0/1",
+     "needs_recovery": true,
+     "bytes_with_targeted_recovery": 1013,
+     "bytes_with_full_readback": 37976,
+     "extra_turns_if_recovery": 1
+    }
+   },
+   "structured_changed_view": false,
+   "local_latency_ms_median_p95": [
+    5.89,
+    6.32
+   ]
+  },
+  "uniform-records (no exceptional class)": {
+   "orig_bytes": 9936,
+   "eligible_for_hook": true,
+   "required_lines": 1,
+   "methods": {
+    "native_default": {
+     "bytes": 9936,
+     "reduction_pct": 0.0,
+     "required_preserved": "1/1",
+     "needs_recovery": false,
+     "bytes_with_targeted_recovery": 9936,
+     "bytes_with_full_readback": 9936,
+     "extra_turns_if_recovery": 0
+    },
+    "native_optimized_8000": {
+     "bytes": 2250,
+     "reduction_pct": 77.4,
+     "required_preserved": "0/1",
+     "needs_recovery": true,
+     "bytes_with_targeted_recovery": 2868,
+     "bytes_with_full_readback": 12186,
+     "extra_turns_if_recovery": 1
+    },
+    "last7_generic": {
+     "bytes": 1754,
+     "reduction_pct": 82.3,
+     "required_preserved": "1/1",
+     "needs_recovery": false,
+     "bytes_with_targeted_recovery": 1754,
+     "bytes_with_full_readback": 1754,
+     "extra_turns_if_recovery": 0
+    },
+    "last7_structured": {
+     "bytes": 1754,
+     "reduction_pct": 82.3,
+     "required_preserved": "1/1",
+     "needs_recovery": false,
+     "bytes_with_targeted_recovery": 1754,
+     "bytes_with_full_readback": 1754,
+     "extra_turns_if_recovery": 0
+    },
+    "context_mode_hook": {
+     "bytes": 366,
+     "reduction_pct": 96.3,
+     "required_preserved": "0/1",
+     "needs_recovery": true,
+     "bytes_with_targeted_recovery": 984,
+     "bytes_with_full_readback": 10302,
+     "extra_turns_if_recovery": 1
+    }
+   },
+   "structured_changed_view": false,
+   "local_latency_ms_median_p95": [
+    2.53,
+    2.65
+   ]
+  }
+ },
+ "exact_recovery": {
+  "reduced": 6,
+  "byte_exact": 6
+ },
+ "note": "estimates only (bytes/4); no provider-measured savings; native_default equals the original while output <= Claude Code's 30000-char limit",
+ "mission": "13.1",
+ "verdict": "PARTIAL",
+ "mechanisms": [
+  "_table: repeated key=value records -> every record outside the dominant class (or with a diagnostic word, or a rare value of a low-cardinality field) kept complete in one columnar table with original line numbers, constant columns hoisted, dominant class counted; adaptive gate: used only if the view is <=40% of the original and the output is clearly such a report",
+  "_fold_tests: verbose test reports -> runs of passing lines counted, failures/tracebacks/summary kept",
+  "unchanged generic head/tail reducer for everything else; same spill, footer, hook, permissions, kill switch and fail-open path (exceptions already return the original)"
+ ],
+ "summary": {
+  "audit-report": {
+   "original": 18911,
+   "generic_last7": 2344,
+   "structured": 770,
+   "reduction_pct": 95.9,
+   "required": "8/8 preserved, no recovery"
+  },
+  "replay-report": {
+   "original": 27820,
+   "generic_last7": 1677,
+   "structured": 4569,
+   "reduction_pct": 83.6,
+   "required": "50/50 preserved (generic 3/50), no recovery turn; with targeted recovery generic costs 9,139 B plus a turn vs 4,569 B: 50% fewer delivered bytes incl. recovery"
+  },
+  "suite-pass-report": {
+   "original": 26802,
+   "generic_last7": 1694,
+   "structured": 281,
+   "reduction_pct": 99.0,
+   "required": "1/1"
+  },
+  "unsupported_or_uniform": "git-log, uniform records, failing report: identical to the existing reducer (no incremental change, by design)"
+ },
+ "hook_latency_ms": "median 2.5-9.4, p95 2.7-9.8 for the pure reduce call on 10-42 KB (process start excluded; earlier full-wrapper medians were ~30 ms)",
+ "tests": {
+  "new": "tests/test_reduce_structured.py 8",
+  "final_regression": "tests/ 323 OK; benchmarks.test_harness 17 OK"
+ },
+ "targets_vs_offline": {
+  "95pct_output_reduction": "met on 2 of 3 eligible workloads (95.9%, 99.0%); 83.6% on the replay report because 49 exceptional records are irreducible information",
+  "exact_recoverability": "6/6 reduced outputs byte-exact",
+  "quality_regression": "none offline (all required information preserved on eligible workloads)",
+  "tokens_cost_time_redundant_ops": "UNMEASURED: no live session; estimated only"
+ },
+ "limitations": [
+  "offline; token figures are bytes/4 estimates, provider-measured effect on total tokens/time is unknown (12.4.4: generic reduction raised tokens 34% because of extra retrieval turns; this change removes that turn only on structured reports)",
+  "whether the model actually answers from the table without retrieval is untested live",
+  "only whitespace-separated key=value records and 'name ... status' test lines are recognised; JSON, prose, columns without keys are untouched",
+  "exceptional = outside the dominant first-token class; reports whose important records share the dominant class are only caught by diagnostic words or rare values",
+  "failing runs (exit != 0) are not hooked at all",
+  "Context Mode and RTK numbers are the offline hook output sizes only"
+ ]
+}
