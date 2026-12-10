@@ -35,6 +35,10 @@ class Env(unittest.TestCase):
         for k in (gateway.KILL_ENV, gateway.ACTIVE_ENV, "RC"):
             os.environ.pop(k, None)
         self.addCleanup(self.env.stop)
+        self.cmdlines = []
+        patch = mock.patch.object(gateway, "_ancestor_cmdlines", lambda: self.cmdlines)
+        patch.start()
+        self.addCleanup(patch.stop)
 
     def shim(self, name):
         f = self.bin / name
@@ -43,6 +47,10 @@ class Env(unittest.TestCase):
 
     def settings(self, **perms):
         (self.proj / ".claude" / "settings.local.json").write_text(json.dumps({"permissions": perms}))
+
+    def both(self, **extra):
+        """Allow rules for the original AND the rewritten form (the host authorizes each separately)."""
+        self.settings(allow=["Bash(git diff:*)", f"Bash({gateway.launcher()} git diff:*)"], **extra)
 
     def go(self, cmd, payload="", rc=0):
         self.payload.write_text(payload)
@@ -76,7 +84,7 @@ class Rewrite(Env):
         return {"tool_name": "Bash", "tool_input": {"command": cmd, "timeout": 5000, "description": "d", **extra}, "cwd": str(self.proj)}
 
     def test_rewrites_only_with_a_visible_allow_rule_and_keeps_input_fields(self):
-        self.settings(allow=["Bash(git diff:*)"])
+        self.both()
         r = gateway.rewrite(self.pl(), self.proj)
         ti = r["hookSpecificOutput"]["updatedInput"]
         self.assertTrue(ti["command"].endswith(" guard exec -- git diff a b"))
@@ -84,12 +92,14 @@ class Rewrite(Env):
         self.assertNotIn("permissionDecision", r["hookSpecificOutput"])   # grants nothing
 
     def test_stand_down_cases(self):
-        for name, perms in (("no allow", {}), ("deny", {"allow": ["Bash(git diff:*)"], "deny": ["Bash(git diff:*)"]}), ("deny all", {"allow": ["Bash(git diff:*)"], "deny": ["Bash"]}),
-                            ("ask", {"allow": ["Bash(git diff:*)"], "ask": ["Bash(git diff a b)"]}), ("wildcard deny", {"allow": ["Bash(git diff:*)"], "deny": ["Bash(git * b)"]}),
-                            ("other allow", {"allow": ["Bash(ls:*)"]})):
+        W = f"Bash({gateway.launcher()} git diff:*)"
+        for name, perms in (("no allow", {}), ("deny", {"allow": ["Bash(git diff:*)", W], "deny": ["Bash(git diff:*)"]}), ("deny all", {"allow": ["Bash(git diff:*)", W], "deny": ["Bash"]}),
+                            ("ask", {"allow": ["Bash(git diff:*)", W], "ask": ["Bash(git diff a b)"]}), ("wildcard deny", {"allow": ["Bash(git diff:*)", W], "deny": ["Bash(git * b)"]}),
+                            ("other allow", {"allow": ["Bash(ls:*)"]}), ("original only", {"allow": ["Bash(git diff:*)"]}), ("wrapper only", {"allow": [W]}),
+                            ("wrapper denied", {"allow": ["Bash(git diff:*)", W], "deny": [W]})):
             self.settings(**perms)
             self.assertIsNone(gateway.rewrite(self.pl(), self.proj), name)
-        self.settings(allow=["Bash(git diff:*)"])
+        self.both()
         for name, p in (("background", self.pl(run_in_background=True)), ("unsandboxed", self.pl(dangerouslyDisableSandbox=True)), ("unsupported", self.pl("git status")),
                         ("pipeline", self.pl("git diff a | cat")), ("not bash", {**self.pl(), "tool_name": "Read"}), ("bypass", {**self.pl(), "permission_mode": "bypassPermissions"})):
             self.assertIsNone(gateway.rewrite(p, self.proj), name)
@@ -105,16 +115,37 @@ class Rewrite(Env):
         f = self.proj / ".claude" / "settings.local.json"
         for hooks in ({"PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command", "command": "rtk-rewrite.sh"}]}]},
                       {"PostToolUse": [{"matcher": "*", "hooks": [{"type": "command", "command": "other.sh"}]}]}):
-            f.write_text(json.dumps({"permissions": {"allow": ["Bash(git diff:*)"]}, "hooks": hooks}))
+            f.write_text(json.dumps({"permissions": {"allow": ["Bash(git diff:*)", f"Bash({gateway.launcher()} git diff:*)"]}, "hooks": hooks}))
             self.assertIsNone(gateway.rewrite(self.pl(), self.proj))
         f.write_text("{not json")
         self.assertIsNone(gateway.rewrite(self.pl(), self.proj))
-        f.write_text(json.dumps({"permissions": {"allow": ["Bash(git diff:*)"]}, "hooks": {"PreToolUse": [{"matcher": "Read", "hooks": [{"type": "command", "command": "x"}]}]}}))
+        f.write_text(json.dumps({"permissions": {"allow": ["Bash(git diff:*)", f"Bash({gateway.launcher()} git diff:*)"]}, "hooks": {"PreToolUse": [{"matcher": "Read", "hooks": [{"type": "command", "command": "x"}]}]}}))
         self.assertIsNotNone(gateway.rewrite(self.pl(), self.proj))
+
+    def test_host_command_line_rules_are_part_of_the_decision(self):
+        W = f"Bash({gateway.launcher()} git diff a b)"
+        ok = f"claude --print --allowedTools Read,Bash(git diff a b),{W},Edit --model x"
+        self.cmdlines = ["sh -c hook", ok]
+        self.assertIsNotNone(gateway.rewrite(self.pl(), self.proj))                                    # allow rules supplied only on the command line
+        for name, c in (("deny flag", ok + " --disallowedTools Bash(git diff:*)"), ("deny flag all", ok + " --disallowed-tools Bash"),
+                        ("empty deny flag", ok + " --disallowedTools"), ("bypass", ok + " --dangerously-skip-permissions"),
+                        ("bypass mode", ok + " --permission-mode bypassPermissions"), ("inline settings", ok + " --settings {\"permissions\":{}}")):
+            self.cmdlines = [c]
+            self.assertIsNone(gateway.rewrite(self.pl(), self.proj), name)
+        self.cmdlines = None                                                                          # ancestors unreadable: uncertain
+        self.assertIsNone(gateway.rewrite(self.pl(), self.proj))
+        f = self.d / "cli-settings.json"
+        f.write_text(json.dumps({"permissions": {"deny": ["Bash(git diff a b)"]}}))
+        self.cmdlines = [ok + f" --settings {f}"]
+        self.assertIsNone(gateway.rewrite(self.pl(), self.proj))                                       # deny in a --settings file
+        f.write_text("{bad")
+        self.assertIsNone(gateway.rewrite(self.pl(), self.proj))
+        f.write_text(json.dumps({"permissions": {"deny": ["Read(.last7)"]}}))
+        self.assertIsNotNone(gateway.rewrite(self.pl(), self.proj))                                    # unrelated rules do not block
 
     def test_guard_hook_flag_routes_to_the_gateway(self):
         from last7 import guard
-        self.settings(allow=["Bash(git diff:*)"])
+        self.both()
         raw = json.dumps({"hook_event_name": "PreToolUse", "session_id": "s", **self.pl()})
         self.assertIn("updatedInput", guard.handle_hook(raw, gateway=True))
         self.assertEqual(guard.handle_hook(raw, gateway=False), guard.handle_hook(raw))   # without the flag: unchanged behaviour

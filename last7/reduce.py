@@ -135,39 +135,58 @@ DIFF_FILE_BUDGET, NEWFILE_HEAD, LOG_STAT_KEEP = 12, 6, 6
 
 
 _SIG = re.compile(r"^[+-]\s*(?:async\s+)?(?:def|class|function|fn|func|interface|struct|enum|impl|export|public|private|protected)\b")
-DIFF_BUDGET, NEW_HEAD = 32000, 4
+_SHAPE_STR, _SHAPE_NUM, _NOISE = re.compile(r"\"[^\"]*\"|'[^']*'"), re.compile(r"\d+"), re.compile(r"^(?:#|//|\*|/\*|--)")
+DIFF_BUDGET, NEW_HEAD, SHAPE_REPEATS, HOST_LIMIT = 32000, 4, 3, 30000
+
+
+def _shape(line):
+    return _SHAPE_NUM.sub("N", _SHAPE_STR.sub("S", line.strip()))
 
 
 def _git_diff(ls):
     """Format-aware `git diff`. Every file header, hunk header (with its function context), deletion, signature line and relation line is kept.
-    Changes in modified files are kept first and in full; bodies of new files are reduced to a head plus signatures; context lines are folded.
-    One char budget is shared by all files (smallest first), so small changes are never cut for the sake of big ones.
-    Fails open (False: the caller leaves the output untouched, no generic preview) when it would cut more than half of the changed lines
-    of modified files; None when the text is not a diff or a header would be lost."""
+    Changes in modified files come first and in full; new files keep their meaningful lines (blank and comment-only lines and the 4th+ repeat
+    of a line shape are folded). One char budget is shared by all files, smallest first. Each omission names the exact line range of the full
+    output that holds it, so the model can read just that range. Fails open (False: deliver untouched) when more than half of the changed
+    lines of modified files would be cut, unless the output is larger than the host's native limit, where an untouched output would only be
+    replaced by the host's preview (then the budgeted view is delivered); None when the text is not a diff or a header would be lost."""
     starts = [i for i, l in enumerate(ls) if _DIFFHDR.match(l)]
     if len(starts) < 2 or any(ls[i].strip() for i in range(starts[0])):
         return None
     secs = []
     for k, a in enumerate(starts):
-        sec = ls[a:starts[k + 1] if k + 1 < len(starts) else len(ls)]
+        end = starts[k + 1] if k + 1 < len(starts) else len(ls)
+        sec = ls[a:end]
         h = next((i for i, l in enumerate(sec) if l.startswith("@@")), len(sec))
-        new = any(l.startswith("new file mode") for l in sec[:h])
+        new = any(l.startswith(("new file mode", "deleted file mode")) for l in sec[:h])   # a whole file added or removed: bulk content
         body = sec[h:]
-        mand = [x for x, l in enumerate(body) if l.startswith(("@@", "\\")) or (l[:1] == "-" and new is False) or _SIG.match(l)]
+        mand = [x for x, l in enumerate(body) if l.startswith(("@@", "\\")) or (not new and (l[:1] == "-" or _SIG.match(l)))]
         chg = [x for x, l in enumerate(body) if l[:1] in "+-" and x not in mand]
         if new:
-            first = [x for x in chg if body[x][:1] == "+"][:NEW_HEAD]
-            secs.append((sec[:h], body, set(mand) | set(first), [], new))
+            seen, cand = {}, []
+            for x in chg:
+                t = body[x][1:].strip()
+                if not t or _NOISE.match(t):
+                    continue
+                sh = _shape(t)
+                seen[sh] = seen.get(sh, 0) + 1
+                if seen[sh] <= SHAPE_REPEATS:
+                    cand.append(x)
+            cand = [x for x in cand if _SIG.match(body[x])] + [x for x in cand if not _SIG.match(body[x])]   # signatures are taken first
+            secs.append((sec[:h], body, set(mand), cand, new, a + h, end))
         else:
-            secs.append((sec[:h], body, set(mand), chg, new))
-    budget = DIFF_BUDGET - sum(len(secs[k][1][x]) + 1 for k in range(len(secs)) for x in secs[k][2])
-    want = sorted(((sum(len(secs[k][1][x]) + 1 for x in secs[k][3]), k) for k in range(len(secs)) if secs[k][3]))
-    cut = 0
-    for cost, k in want:
-        if cost <= budget:
-            secs[k][2].update(secs[k][3])
-            budget -= cost
-        else:
+            secs.append((sec[:h], body, set(mand), chg, new, a + h, end))
+    budget = DIFF_BUDGET - sum(len(sc[1][x]) + 1 for sc in secs for x in sc[2])
+    want = sorted((sum(len(secs[k][1][x]) + 1 for x in secs[k][3]), k) for k in range(len(secs)) if secs[k][3])
+    for pass_new in (False, True):   # modified files first, then new files, each smallest first
+        cut = 0
+        for cost, k in want:
+            if secs[k][4] != pass_new:
+                continue
+            if cost <= budget:
+                secs[k][2].update(secs[k][3])
+                budget -= cost
+                continue
             take = 0
             for x in secs[k][3]:   # the remainder of an over-budget file: its first lines in order
                 if len(secs[k][1][x]) + 1 > budget:
@@ -176,16 +195,17 @@ def _git_diff(ls):
                 budget -= len(secs[k][1][x]) + 1
                 take += 1
             cut += len(secs[k][3]) - take
-    if cut > 0.5 * sum(len(sc[3]) for sc in secs):
-        return False
+        if not pass_new and cut > 0.5 * sum(len(sc[3]) for sc in secs if not sc[4]) and sum(len(l) + 1 for l in ls) <= HOST_LIMIT:
+            return False
     out = []
-    for head, body, keep, _chg, new in secs:
+    for head, body, keep, _chg, new, b0, end in secs:
         if not new:   # the unchanged line next to a change often carries its meaning (a reordered check, a moved guard)
             keep.update(y for x in list(keep) for y in (x - 1, x + 1) if 0 <= y < len(body) and body[y][:1] == " ")
         out += head + [body[x] for x in sorted(keep)]
         n = len(body) - len(keep)
         if n:
-            out.append("[... %d context%s lines omitted in this file ...]" % (n, " and added" if new else ""))
+            out.append("[... %d lines omitted in this file (context, blank or comment-only, repeated shape, over budget); the file is lines %d-%d of the full output ...]"
+                       % (n, b0 - len(head) + 1, end))
     if sum(1 for l in out if _DIFFHDR.match(l)) != len(starts):
         return None
     return out
@@ -232,12 +252,12 @@ def _structured_view(text, ls, ref):
         d = _git_diff(ls)
         if d is False:
             return False   # information-dense diff: the generic head/tail preview would drop file names, so deliver it untouched
-        out, share = d or _git_log(ls), 0.5   # identifiers survive here, unlike the generic head/tail preview
+        out, share = d or _git_log(ls), 0.5 if len(text) <= HOST_LIMIT else 0.9   # identifiers survive here, unlike the generic head/tail preview; above the host limit any real saving beats the host's own preview
     if not out:
         return None
     body = "\n".join(out)
     if len(body) > share * len(text):
-        return False if share == 0.5 else None   # git views that do not shrink enough are delivered untouched (the generic preview drops identifiers)
+        return False if share >= 0.5 else None   # git views that do not shrink enough are delivered untouched (the generic preview drops identifiers)
     return body + "\n[LAST7 reduced successful output: %d of %d chars shown, %d of %d lines. Full output: %s]" % (len(body), len(text), len(out), len(ls), ref)
 
 

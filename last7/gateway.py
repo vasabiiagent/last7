@@ -87,24 +87,86 @@ def _match(rule, command, *, conservative):
     return p == command
 
 
-def _permissions(root, command):
-    """True only when an allow rule for the ORIGINAL command is visible, no deny/ask rule could match it, and every settings file was readable."""
-    files = (Path(os.path.expanduser("~")) / ".claude" / "settings.json", root / ".claude" / "settings.json", root / ".claude" / "settings.local.json")
-    allowed = False
-    for f in files:
+def _ancestor_cmdlines():
+    """Command lines of this hook's ancestors (the host's own flags), or None when they cannot be read."""
+    out, pid = [], os.getppid()
+    for _ in range(6):
+        if pid <= 1:
+            break
+        try:
+            r = subprocess.run(["ps", "-ww", "-o", "ppid=,command=", "-p", str(pid)], capture_output=True, text=True, timeout=2)
+        except (OSError, subprocess.SubprocessError):
+            return None
+        parts = r.stdout.strip().split(None, 1)
+        if r.returncode or len(parts) != 2 or not parts[0].isdigit():
+            return None
+        out.append(parts[1])
+        pid = int(parts[0])
+    return out
+
+
+_CLI = {"allow": re.compile(r"(?:^|\s)--allowed-?[tT]ools(?:[= ](.*?))?(?=\s--[A-Za-z]|$)"), "deny": re.compile(r"(?:^|\s)--disallowed-?[tT]ools(?:[= ](.*?))?(?=\s--[A-Za-z]|$)"),
+        "settings": re.compile(r"(?:^|\s)--settings[= ](\S+)"), "bypass": re.compile(r"--dangerously-skip-permissions|--permission-mode[= ](?:bypassPermissions|dontAsk)")}
+
+
+def _split_rules(value):
+    items, depth, cur = [], 0, ""
+    for ch in value:
+        depth += (ch == "(") - (ch == ")")
+        if ch in ", " and depth == 0:
+            if cur:
+                items.append(cur)
+            cur = ""
+        else:
+            cur += ch
+    return [*items, *([cur] if cur else [])]
+
+
+def _collect(root):
+    """(allow, deny, ask) Bash rules the host will apply: the settings files AND the host's own command-line flags (--allowedTools, --disallowedTools,
+    --settings FILE). None when anything that could carry a rule cannot be read or parsed."""
+    allow, deny, ask = [], [], []
+
+    def take(data):
+        got = [_bash_rules(data, k) for k in ("allow", "deny", "ask")]
+        if any(g is None for g in got):
+            return False
+        allow.extend(got[0]), deny.extend(got[1]), ask.extend(got[2])
+        return True
+    for f in (Path(os.path.expanduser("~")) / ".claude" / "settings.json", root / ".claude" / "settings.json", root / ".claude" / "settings.local.json"):
         try:
             data = json.loads(f.read_text())
         except FileNotFoundError:
             continue
         except (OSError, ValueError):
-            return False
-        allow, deny, ask = (_bash_rules(data, k) for k in ("allow", "deny", "ask"))
-        if allow is None or deny is None or ask is None:
-            return False
-        if any(_match(r, command, conservative=True) for r in (*deny, *ask)):
-            return False
-        allowed = allowed or any(_match(r, command, conservative=False) for r in allow)
-    return allowed
+            return None
+        if not take(data):
+            return None
+    cmds = _ancestor_cmdlines()
+    if cmds is None:
+        return None
+    for c in cmds:
+        if _CLI["bypass"].search(c):
+            return None
+        for kind, bucket in (("allow", allow), ("deny", deny)):
+            for m in _CLI[kind].finditer(c):
+                rules = _split_rules((m.group(1) or "").strip())
+                if not rules and kind == "deny":
+                    return None
+                bucket.extend(r for r in rules if r == "Bash" or r.startswith("Bash("))
+        for m in _CLI["settings"].finditer(c):
+            v = m.group(1).strip("'\"")
+            try:
+                if v.startswith("{") or not take(json.loads(Path(v).read_text())):
+                    return None
+            except (OSError, ValueError):
+                return None
+    return allow, deny, ask
+
+
+def _authorized(rules, command):
+    allow, deny, ask = rules
+    return not any(_match(r, command, conservative=True) for r in (*deny, *ask)) and any(_match(r, command, conservative=False) for r in allow)
 
 
 def _foreign_pre_hook(root):
@@ -142,9 +204,13 @@ def rewrite(payload, root):
             return None
         if ti.get("run_in_background") or ti.get("dangerouslyDisableSandbox") or payload.get("permission_mode") in ("bypassPermissions", "dontAsk"):
             return None
-        if not parse(ti["command"]) or not _permissions(root, ti["command"]) or _foreign_pre_hook(root) or reduce._foreign_rewriter_possible(root):
+        if not parse(ti["command"]) or _foreign_pre_hook(root) or reduce._foreign_rewriter_possible(root):
             return None
-        return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "updatedInput": {**ti, "command": f"{launcher()} {ti['command']}"}}}
+        wrapped = f"{launcher()} {ti['command']}"
+        rules = _collect(root)   # both the ORIGINAL and the REWRITTEN command must be visibly authorized and visibly not denied
+        if rules is None or not _authorized(rules, ti["command"]) or not _authorized(rules, wrapped):
+            return None
+        return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "updatedInput": {**ti, "command": wrapped}}}
     except Exception:  # noqa: BLE001 - fail open: the original command runs unchanged
         return None
 

@@ -23,20 +23,15 @@ ORDERS = [("D1", "G"), ("G", "D1")]
 IMAGE = "python@sha256:f78d4aeebc7903c6a445e7480e2d765dc0f67e6d235564e66f1f556172e60612"
 
 
-def prepare(rival_root):
+def prepare(rival_root, orders=None):
     os.environ.setdefault("LAST7_GRADER_IMAGE", IMAGE)
     root = run.prepare([TASK], 2, "A", competitive.LIMITS["model"], competitive.LIMITS["effort"], "2.1.311", LIMITS["max_turns"],
                        LIMITS["budget_usd"], LIMITS["timeout_s"], tools=(*measure.TOOLS, "Bash"), optimize=False, sandbox=True,
-                       orders={TASK: ORDERS}, bash_allow=f"Bash({CMD})", rival_root=rival_root, gate=(CMD,))
+                       orders={TASK: orders or ORDERS}, bash_allow=f"Bash({CMD})", rival_root=rival_root, gate=(CMD,))
     plan = run.load_json(root / "plan.json")
     plan["rtk_allow"] = [f"Bash(rtk {CMD})"]
     from last7 import gateway
     plan["gateway_allow"] = [f"Bash({gateway.launcher()} {CMD})"]   # the host must authorize the rewritten form itself; nothing is auto-approved
-    for sd in plan["schedule"]:
-        if sd["arm"] == "G":   # the gateway only rewrites when an allow rule for the ORIGINAL command is visible in the project's settings
-            c = root / sd["id"] / "project" / ".claude"
-            c.mkdir(exist_ok=True)
-            (c / "settings.local.json").write_text(json.dumps({"permissions": {"allow": [f"Bash({CMD})"]}}))
     run.write_json(root / "plan.json", plan)
     return root
 
@@ -97,7 +92,12 @@ def preflight(rival_root, out=None):
     pre = {"hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {"command": CMD}, "cwd": str(proj["G"]), "session_id": "s"}
     hook_cmd = cfg["G"]["hooks"]["PreToolUse"][-1]["hooks"][0]["command"]
     henv = {**os.environ, "CLAUDE_PROJECT_DIR": str(proj["G"]), "HOME": str(root)}
-    h = subprocess.run(shlex.split(hook_cmd), input=json.dumps(pre), capture_output=True, text=True, cwd=proj["G"], env=henv)
+    # the hook is run under a stand-in parent that carries the host's real command-line flags (--allowedTools ...), as the host does
+    (root / "settings.json").write_text(json.dumps(cfg["G"]))
+    host_argv = run.claude_command("claude", {**plan, "_arm": "G"}, str(root / "settings.json"))
+    h = subprocess.run(["bash", "-c", hook_cmd + "; true", "claude-sim", *host_argv[1:]], input=json.dumps(pre), capture_output=True, text=True, cwd=proj["G"], env=henv)
+    h0 = subprocess.run(shlex.split(hook_cmd), input=json.dumps(pre), capture_output=True, text=True, cwd=proj["G"], env=henv)
+    ck["gateway_stands_down_without_visible_authorization"] = not h0.stdout.strip()
     wrapped = (json.loads(h.stdout)["hookSpecificOutput"]["updatedInput"]["command"]) if h.stdout.strip() else ""
     ck["gateway_rewrite_through_real_hook_chain"] = bool(wrapped) and wrapped.endswith(f" guard exec -- {CMD}")
     ck["rewritten_command_equals_the_pinned_allow_rule"] = f"Bash({wrapped})" in plan["gateway_allow"]
@@ -157,9 +157,38 @@ def execute(root):
     return {"done": out, "spent_usd": round(cost_of(root), 4)}
 
 
+def canary(rival_root):
+    """ONE bounded gateway session (arm G) on the frozen 35.6 KB review; validates host authorization, sandbox, activation before host
+    persistence, exact recovery and acceptance from optimizer-specific evidence. Returns the sanitized evidence; nothing is retried."""
+    import hashlib
+    root = prepare(rival_root, [("G",)])
+    plan = run.load_json(root / "plan.json")
+    sid = plan["schedule"][0]["id"]
+    r = run.run_trial(root, sid)
+    project = root / sid / "project"
+    t = r.get("trace") or {}
+    native = subprocess.run(CMD.split(), cwd=project, capture_output=True).stdout
+    spills = sorted((project / ".last7" / "runtime" / "spill").glob("*.txt")) if (project / ".last7" / "runtime" / "spill").is_dir() else []
+    exact = any(hashlib.sha256(f.read_bytes()).hexdigest() == hashlib.sha256(native).hexdigest() for f in spills)
+    sizes = t.get("diff_result_bytes") or []
+    v = {"status_complete": r["status"] == "complete", "accepted_7_of_7": r["acceptance"].get("status") == "passed" and r["acceptance"].get("run") == 7,
+         "gateway_activated_before_host_persistence": bool(t.get("last7_marker")) and not t.get("host_persisted_marker") and bool(sizes) and sizes[0] < 12000,
+         "wrapper_ran_under_host_authorization_and_sandbox": bool(sizes) and not t.get("harness_rejects", 0) > 1,
+         "spill_written_inside_sandbox_and_exact": exact, "provider_setup_confirmed": r.get("provider_setup_confirmed"),
+         "guard_setup_confirmed": r.get("guard_setup_confirmed")}
+    ev = {"validation": v, "ALL_VALID": all(bool(x) for x in v.values()), "native_bytes": len(native), "trace": t, "delivered": r.get("delivered"), "status": r["status"],
+          "acceptance": r["acceptance"], "provider_checks": r.get("provider_checks"), "metrics": r["metrics"], "init_meta": r.get("init_meta"), "gate": r.get("gate"),
+          "spill_files": len(spills)}
+    return ev
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "prepare":
         print(prepare(sys.argv[2]))
+    elif sys.argv[1] == "canary":
+        e = canary(sys.argv[2])
+        Path(sys.argv[3]).write_text(json.dumps(e, indent=1, default=str).replace(str(Path.home()), "~"))
+        print(json.dumps({"ALL_VALID": e["ALL_VALID"], "validation": e["validation"], "cost": e["metrics"].get("estimated_cost_usd")}, default=str))
     elif sys.argv[1] == "preflight":
         r, c = preflight(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None)
         print(r)

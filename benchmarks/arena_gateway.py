@@ -67,7 +67,7 @@ def main(rtk, out):
         sf = s / "settings.local.json"
         had = sf.exists()
         old = sf.read_text() if had else None
-        sf.write_text(json.dumps({"permissions": {"allow": [f"Bash({cmd})"]}}))
+        sf.write_text(json.dumps({"permissions": {"allow": [f"Bash({cmd})", f"Bash({gateway.launcher()} {cmd})"]}}))
         try:
             native, nerr, nrc, nsec = sh(cmd, cwd, env)
             text = native.decode("utf-8", "surrogateescape")

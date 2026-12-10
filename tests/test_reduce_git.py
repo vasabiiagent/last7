@@ -45,6 +45,28 @@ class Git(unittest.TestCase):
         self.assertIn("diff --git a/big.go b/big.go", v)
         self.assertIn(REF, v)
 
+    def test_new_file_keeps_meaningful_lines_folds_repeats_and_names_the_range(self):
+        code = ["+def handle(x):", "+    if x < 0:", "+        raise ValueError(x)", "+    total = x * 7 + offset", "+    return total"]
+        body = code[:2] + ["+", "+# a comment"] * 20 + ["+    {\"id\": %d, \"name\": \"n%d\"}," % (i, i) for i in range(150)] + code[2:]
+        new = ["diff --git a/new.py b/new.py", "new file mode 100644", "--- /dev/null", "+++ b/new.py", "@@ -0,0 +1,%d @@" % len(body)] + body
+        mod = diff(2, 2)
+        t = mod + "\n".join(new) + "\n" + "".join("diff --git a/pad%d b/pad%d\nnew file mode 100644\n@@ -0,0 +1,40 @@\n" % (i, i) + "".join("+pad %d %d %s\n" % (i, k, "p" * 90) for k in range(40)) for i in range(4))
+        v = reduce.reduce(t, REF, 0)
+        self.assertIsNotNone(v)
+        for line in code:
+            self.assertIn(line, v)
+        self.assertLessEqual(v.count('{"id"'), reduce.SHAPE_REPEATS)
+        self.assertRegex(v, r"the file is lines \d+-\d+ of the full output")
+
+    def test_output_over_the_host_limit_gets_a_budgeted_view_instead_of_fail_open(self):
+        t = diff(40, 60)
+        self.assertGreater(len(t), reduce.HOST_LIMIT)
+        v = reduce.reduce(t, REF, 0)
+        self.assertIsNotNone(v)
+        for f in range(40):
+            self.assertIn(f"diff --git a/src/m{f}.py b/src/m{f}.py", v)
+            self.assertIn(f"-removed_{f}_marker", v)
+
     def test_hook_spill_recovers_the_original_exactly(self):
         import tempfile
         from pathlib import Path
