@@ -1,0 +1,349 @@
+{
+ "mission": "13.2.1",
+ "order": "N R R N",
+ "sessions": [
+  {
+   "id": "incident-triage-01-N",
+   "arm": "N",
+   "status": "complete",
+   "acceptance": "passed",
+   "tokens": {
+    "input_tokens": 16,
+    "output_tokens": 2458,
+    "cache_read_input_tokens": 108339,
+    "cache_creation_input_tokens": 13630
+   },
+   "total": 124443,
+   "uncached": 16104,
+   "cost_usd": 0.09,
+   "wall_s": 23.3,
+   "tool_calls": 9,
+   "failed_ops": 3,
+   "harness_rejections": 3,
+   "reduction": {
+    "tool_result_bytes": 12838,
+    "reduced_results": 0,
+    "native_spills": 2,
+    "recovery_reads": 2
+   },
+   "delivered": [
+    [
+     "Bash",
+     117,
+     true
+    ],
+    [
+     "Read",
+     445,
+     false
+    ],
+    [
+     "Bash",
+     2218,
+     false
+    ],
+    [
+     "Bash",
+     117,
+     true
+    ],
+    [
+     "Grep",
+     7326,
+     false
+    ],
+    [
+     "Bash",
+     117,
+     true
+    ],
+    [
+     "Write",
+     229,
+     false
+    ],
+    [
+     "Bash",
+     2210,
+     false
+    ],
+    [
+     "Grep",
+     59,
+     false
+    ]
+   ],
+   "integrity": [],
+   "provider_checks": true
+  },
+  {
+   "id": "incident-triage-01-R",
+   "arm": "R",
+   "status": "complete",
+   "acceptance": "passed",
+   "tokens": {
+    "input_tokens": 10,
+    "output_tokens": 1969,
+    "cache_read_input_tokens": 56741,
+    "cache_creation_input_tokens": 9152
+   },
+   "total": 67872,
+   "uncached": 11131,
+   "cost_usd": 0.062,
+   "wall_s": 17.5,
+   "tool_calls": 6,
+   "failed_ops": 2,
+   "harness_rejections": 2,
+   "reduction": {
+    "tool_result_bytes": 6336,
+    "reduced_results": 2,
+    "native_spills": 0,
+    "recovery_reads": 0
+   },
+   "delivered": [
+    [
+     "Bash",
+     117,
+     true
+    ],
+    [
+     "Bash",
+     3652,
+     false
+    ],
+    [
+     "Read",
+     445,
+     false
+    ],
+    [
+     "Bash",
+     117,
+     true
+    ],
+    [
+     "Edit",
+     229,
+     false
+    ],
+    [
+     "Bash",
+     1776,
+     false
+    ]
+   ],
+   "integrity": [
+    {
+     "orig_bytes": 27819,
+     "view_bytes": 3652,
+     "recovered_identical": true,
+     "model_facing_contains_expected_view": true
+    },
+    {
+     "orig_bytes": 27731,
+     "view_bytes": 1776,
+     "recovered_identical": true,
+     "model_facing_contains_expected_view": true
+    }
+   ],
+   "provider_checks": true
+  },
+  {
+   "id": "incident-triage-02-R",
+   "arm": "R",
+   "status": "complete",
+   "acceptance": "passed",
+   "tokens": {
+    "input_tokens": 10,
+    "output_tokens": 1734,
+    "cache_read_input_tokens": 56491,
+    "cache_creation_input_tokens": 8940
+   },
+   "total": 67175,
+   "uncached": 10684,
+   "cost_usd": 0.0588,
+   "wall_s": 15.8,
+   "tool_calls": 6,
+   "failed_ops": 2,
+   "harness_rejections": 2,
+   "reduction": {
+    "tool_result_bytes": 6336,
+    "reduced_results": 2,
+    "native_spills": 0,
+    "recovery_reads": 0
+   },
+   "delivered": [
+    [
+     "Bash",
+     117,
+     true
+    ],
+    [
+     "Bash",
+     3652,
+     false
+    ],
+    [
+     "Read",
+     445,
+     false
+    ],
+    [
+     "Bash",
+     117,
+     true
+    ],
+    [
+     "Edit",
+     229,
+     false
+    ],
+    [
+     "Bash",
+     1776,
+     false
+    ]
+   ],
+   "integrity": [
+    {
+     "orig_bytes": 27819,
+     "view_bytes": 3652,
+     "recovered_identical": true,
+     "model_facing_contains_expected_view": true
+    },
+    {
+     "orig_bytes": 27731,
+     "view_bytes": 1776,
+     "recovered_identical": true,
+     "model_facing_contains_expected_view": true
+    }
+   ],
+   "provider_checks": true
+  },
+  {
+   "id": "incident-triage-02-N",
+   "arm": "N",
+   "status": "provider_failure",
+   "acceptance": "passed",
+   "tokens": {
+    "input_tokens": 16,
+    "output_tokens": 2342,
+    "cache_read_input_tokens": 114026,
+    "cache_creation_input_tokens": 14380
+   },
+   "total": 130764,
+   "uncached": 16738,
+   "cost_usd": 0.0924,
+   "wall_s": 20.6,
+   "tool_calls": 10,
+   "failed_ops": 3,
+   "harness_rejections": 3,
+   "reduction": {
+    "tool_result_bytes": 15125,
+    "reduced_results": 0,
+    "native_spills": 2,
+    "recovery_reads": 3
+   },
+   "delivered": [
+    [
+     "Bash",
+     117,
+     true
+    ],
+    [
+     "Bash",
+     2218,
+     false
+    ],
+    [
+     "Read",
+     445,
+     false
+    ],
+    [
+     "Grep",
+     7326,
+     false
+    ],
+    [
+     "Bash",
+     117,
+     true
+    ],
+    [
+     "Grep",
+     2287,
+     false
+    ],
+    [
+     "Bash",
+     117,
+     true
+    ],
+    [
+     "Write",
+     229,
+     false
+    ],
+    [
+     "Bash",
+     2210,
+     false
+    ],
+    [
+     "Grep",
+     59,
+     false
+    ]
+   ],
+   "integrity": [],
+   "provider_checks": true
+  }
+ ],
+ "aggregate": {
+  "N": {
+   "sessions": 2,
+   "total": 255207,
+   "uncached": 32842,
+   "spend": 0.1824,
+   "accepted_strict": 1,
+   "accepted_independent_only": 2,
+   "cost_per_accepted_strict": 0.1824,
+   "cost_per_accepted_independent": 0.0912,
+   "wall": 43.9,
+   "calls": 19,
+   "cache_read": 222365,
+   "cache_creation": 28010
+  },
+  "R": {
+   "sessions": 2,
+   "total": 135047,
+   "uncached": 21815,
+   "spend": 0.1208,
+   "accepted_strict": 2,
+   "accepted_independent_only": 2,
+   "cost_per_accepted_strict": 0.0604,
+   "cost_per_accepted_independent": 0.0604,
+   "wall": 33.3,
+   "calls": 12,
+   "cache_read": 113232,
+   "cache_creation": 18092
+  }
+ },
+ "spent_usd": 0.3032,
+ "cap_usd": 0.8,
+ "interpretation": {
+  "reducer_engaged": "yes: reduced_results=2 in each R session, spill SHA-256/bytes/lines identical to the original, model-facing text equal to the expected view; first view 3,652 B of 27,819 B (86.9% less), second (post-fix, mostly clean) 1,776 B of 27,731 B",
+  "table_understood": "yes in both R sessions: no recovery reads, no Grep/Read of the spill, the fix passed independent acceptance; the model read the factored table correctly",
+  "N": "native spill 2 per session; delivered 2,218/2,210 B; 2-3 recovery reads (Grep returned 7,326 B and more) plus extra turns",
+  "one_N_session_status": "incident-triage-02-N hit the 8-turn limit after writing a correct fix (provider_failure, no final message); independent acceptance passed. Reported both ways: strict (needs a completed session) and independent-only",
+  "harness": "the exact-command gate rejected compound/piped commands in all four sessions (2-3 each); identical restriction in both arms"
+ },
+ "limitations": [
+  "2 sessions per arm, one task, one model: no statistical claim; per-session spread is visible (N total 124k vs 131k, R 68k vs 67k)",
+  "counterbalanced order but caching in the same 5-minute window is not controlled; cache read/creation recorded above",
+  "N spent turns on retrieval that R did not need on this workload; this does not show R helps where important records fall in the dominant class or on other formats",
+  "no subscription quota claim; token and API-equivalent figures only",
+  "R's improvement is attributable to the delivered view carrying all exceptional records (no recovery), not to compression alone: the generic reducer already compressed more in 12.4.4 and used more tokens"
+ ]
+}
