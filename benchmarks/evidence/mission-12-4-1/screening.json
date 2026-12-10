@@ -1,0 +1,470 @@
+{
+ "arms": {
+  "D2": {
+   "attempts": 4,
+   "accepted": 4,
+   "spend_usd": 0.2987,
+   "tokens_total": 484288,
+   "tokens_uncached": 54572,
+   "wall_s": 77.8,
+   "sessions": [
+    {
+     "id": "suite-triage-01-D2",
+     "accepted": true,
+     "tokens_total": 68818,
+     "cost": 0.09054510000000002,
+     "reduced": 0,
+     "spills": 0,
+     "recovery_reads": 0,
+     "cache_read": 48971,
+     "cache_creation": 18793
+    },
+    {
+     "id": "suite-triage-02-D2",
+     "accepted": true,
+     "tokens_total": 124296,
+     "cost": 0.06365420000000001,
+     "reduced": 0,
+     "spills": 0,
+     "recovery_reads": 0,
+     "cache_read": 113522,
+     "cache_creation": 9221
+    },
+    {
+     "id": "suite-triage-03-D2",
+     "accepted": true,
+     "tokens_total": 145650,
+     "cost": 0.07022410000000001,
+     "reduced": 0,
+     "spills": 0,
+     "recovery_reads": 0,
+     "cache_read": 134001,
+     "cache_creation": 9923
+    },
+    {
+     "id": "suite-triage-04-D2",
+     "accepted": true,
+     "tokens_total": 145524,
+     "cost": 0.0742822,
+     "reduced": 0,
+     "spills": 0,
+     "recovery_reads": 0,
+     "cache_read": 133222,
+     "cache_creation": 10322
+    }
+   ],
+   "cost_per_accepted_usd": 0.0747
+  },
+  "A": {
+   "attempts": 4,
+   "accepted": 4,
+   "spend_usd": 0.2472,
+   "tokens_total": 350758,
+   "tokens_uncached": 44758,
+   "wall_s": 71.1,
+   "sessions": [
+    {
+     "id": "suite-triage-01-A",
+     "accepted": true,
+     "tokens_total": 101065,
+     "cost": 0.0635595,
+     "reduced": 0,
+     "spills": 0,
+     "recovery_reads": 0,
+     "cache_read": 89795,
+     "cache_creation": 9668
+    },
+    {
+     "id": "suite-triage-02-A",
+     "accepted": true,
+     "tokens_total": 83931,
+     "cost": 0.0557277,
+     "reduced": 0,
+     "spills": 0,
+     "recovery_reads": 0,
+     "cache_read": 74137,
+     "cache_creation": 8255
+    },
+    {
+     "id": "suite-triage-03-A",
+     "accepted": true,
+     "tokens_total": 54155,
+     "cost": 0.0481513,
+     "reduced": 0,
+     "spills": 0,
+     "recovery_reads": 0,
+     "cache_read": 44653,
+     "cache_creation": 8545
+    },
+    {
+     "id": "suite-triage-04-A",
+     "accepted": true,
+     "tokens_total": 111607,
+     "cost": 0.0797235,
+     "reduced": 0,
+     "spills": 0,
+     "recovery_reads": 0,
+     "cache_read": 97415,
+     "cache_creation": 11971
+    }
+   ],
+   "cost_per_accepted_usd": 0.0618
+  },
+  "R": {
+   "attempts": 4,
+   "accepted": 4,
+   "spend_usd": 0.2786,
+   "tokens_total": 393454,
+   "tokens_uncached": 50033,
+   "wall_s": 82.2,
+   "sessions": [
+    {
+     "id": "suite-triage-01-R",
+     "accepted": true,
+     "tokens_total": 104233,
+     "cost": 0.0712272,
+     "reduced": 0,
+     "spills": 0,
+     "recovery_reads": 0,
+     "cache_read": 91912,
+     "cache_creation": 10177
+    },
+    {
+     "id": "suite-triage-02-R",
+     "accepted": true,
+     "tokens_total": 97046,
+     "cost": 0.07695559999999999,
+     "reduced": 0,
+     "spills": 0,
+     "recovery_reads": 0,
+     "cache_read": 82836,
+     "cache_creation": 12222
+    },
+    {
+     "id": "suite-triage-03-R",
+     "accepted": true,
+     "tokens_total": 92816,
+     "cost": 0.0692285,
+     "reduced": 0,
+     "spills": 0,
+     "recovery_reads": 0,
+     "cache_read": 79985,
+     "cache_creation": 11164
+    },
+    {
+     "id": "suite-triage-04-R",
+     "accepted": true,
+     "tokens_total": 99359,
+     "cost": 0.06116680000000001,
+     "reduced": 0,
+     "spills": 0,
+     "recovery_reads": 0,
+     "cache_read": 88688,
+     "cache_creation": 9050
+    }
+   ],
+   "cost_per_accepted_usd": 0.0697
+  },
+  "N": {
+   "attempts": 4,
+   "accepted": 3,
+   "spend_usd": 0.2863,
+   "tokens_total": 468559,
+   "tokens_uncached": 50166,
+   "wall_s": 82.9,
+   "sessions": [
+    {
+     "id": "suite-triage-01-N",
+     "accepted": false,
+     "tokens_total": 90804,
+     "cost": 0.0611457,
+     "reduced": 0,
+     "spills": 0,
+     "recovery_reads": 0,
+     "cache_read": 79557,
+     "cache_creation": 9864
+    },
+    {
+     "id": "suite-triage-02-N",
+     "accepted": true,
+     "tokens_total": 128203,
+     "cost": 0.07498969999999999,
+     "reduced": 0,
+     "spills": 0,
+     "recovery_reads": 0,
+     "cache_read": 115177,
+     "cache_creation": 11110
+    },
+    {
+     "id": "suite-triage-03-N",
+     "accepted": true,
+     "tokens_total": 146119,
+     "cost": 0.0823945,
+     "reduced": 0,
+     "spills": 0,
+     "recovery_reads": 0,
+     "cache_read": 132065,
+     "cache_creation": 11868
+    },
+    {
+     "id": "suite-triage-04-N",
+     "accepted": true,
+     "tokens_total": 103433,
+     "cost": 0.06777939999999999,
+     "reduced": 0,
+     "spills": 0,
+     "recovery_reads": 0,
+     "cache_read": 91594,
+     "cache_creation": 9943
+    }
+   ],
+   "cost_per_accepted_usd": 0.0954
+  }
+ },
+ "total_spend_usd": 1.1108,
+ "note": "cost per accepted task includes failed attempts",
+ "per_session_extra": {
+  "suite-triage-01-D2": {
+   "status": "complete",
+   "checks": true,
+   "acc": {
+    "status": "passed",
+    "run": 8,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+   },
+   "rival": {
+    "cut_results": 0,
+    "competitor_tool_calls": 0
+   },
+   "calls": 3,
+   "failed_ops": 0
+  },
+  "suite-triage-01-A": {
+   "status": "complete",
+   "checks": true,
+   "acc": {
+    "status": "passed",
+    "run": 8,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+   },
+   "rival": null,
+   "calls": 6,
+   "failed_ops": 2
+  },
+  "suite-triage-01-R": {
+   "status": "complete",
+   "checks": true,
+   "acc": {
+    "status": "passed",
+    "run": 8,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+   },
+   "rival": null,
+   "calls": 8,
+   "failed_ops": 1
+  },
+  "suite-triage-01-N": {
+   "status": "complete",
+   "checks": true,
+   "acc": {
+    "status": "failed",
+    "run": 8,
+    "failed": 1,
+    "errors": 0,
+    "skipped": 0
+   },
+   "rival": null,
+   "calls": 5,
+   "failed_ops": 2
+  },
+  "suite-triage-02-A": {
+   "status": "complete",
+   "checks": true,
+   "acc": {
+    "status": "passed",
+    "run": 8,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+   },
+   "rival": null,
+   "calls": 5,
+   "failed_ops": 1
+  },
+  "suite-triage-02-N": {
+   "status": "complete",
+   "checks": true,
+   "acc": {
+    "status": "passed",
+    "run": 8,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+   },
+   "rival": null,
+   "calls": 7,
+   "failed_ops": 1
+  },
+  "suite-triage-02-D2": {
+   "status": "complete",
+   "checks": true,
+   "acc": {
+    "status": "passed",
+    "run": 8,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+   },
+   "rival": {
+    "cut_results": 0,
+    "competitor_tool_calls": 0
+   },
+   "calls": 6,
+   "failed_ops": 1
+  },
+  "suite-triage-02-R": {
+   "status": "complete",
+   "checks": true,
+   "acc": {
+    "status": "passed",
+    "run": 8,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+   },
+   "rival": null,
+   "calls": 7,
+   "failed_ops": 1
+  },
+  "suite-triage-03-N": {
+   "status": "complete",
+   "checks": true,
+   "acc": {
+    "status": "passed",
+    "run": 8,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+   },
+   "rival": null,
+   "calls": 8,
+   "failed_ops": 2
+  },
+  "suite-triage-03-R": {
+   "status": "complete",
+   "checks": true,
+   "acc": {
+    "status": "passed",
+    "run": 8,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+   },
+   "rival": null,
+   "calls": 7,
+   "failed_ops": 1
+  },
+  "suite-triage-03-A": {
+   "status": "complete",
+   "checks": true,
+   "acc": {
+    "status": "passed",
+    "run": 8,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+   },
+   "rival": null,
+   "calls": 3,
+   "failed_ops": 0
+  },
+  "suite-triage-03-D2": {
+   "status": "complete",
+   "checks": true,
+   "acc": {
+    "status": "passed",
+    "run": 8,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+   },
+   "rival": {
+    "cut_results": 0,
+    "competitor_tool_calls": 0
+   },
+   "calls": 8,
+   "failed_ops": 1
+  },
+  "suite-triage-04-R": {
+   "status": "complete",
+   "checks": true,
+   "acc": {
+    "status": "passed",
+    "run": 8,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+   },
+   "rival": null,
+   "calls": 7,
+   "failed_ops": 1
+  },
+  "suite-triage-04-D2": {
+   "status": "complete",
+   "checks": true,
+   "acc": {
+    "status": "passed",
+    "run": 8,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+   },
+   "rival": {
+    "cut_results": 0,
+    "competitor_tool_calls": 0
+   },
+   "calls": 8,
+   "failed_ops": 1
+  },
+  "suite-triage-04-N": {
+   "status": "complete",
+   "checks": true,
+   "acc": {
+    "status": "passed",
+    "run": 8,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+   },
+   "rival": null,
+   "calls": 8,
+   "failed_ops": 1
+  },
+  "suite-triage-04-A": {
+   "status": "complete",
+   "checks": true,
+   "acc": {
+    "status": "passed",
+    "run": 8,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+   },
+   "rival": null,
+   "calls": 8,
+   "failed_ops": 1
+  }
+ },
+ "mission": "12.4.1",
+ "preflight": {
+  "context_mode": "hooks and MCP server run under sandbox-exec: network denied, credential dirs unreadable, writes only to its state dir/tmp; 9-tool inventory, index+search recovery round trip and hook verified under the profile; SHA256SUMS and commit 5c27a9d7 re-verified; live session confirmed MCP connected and all provider checks true"
+ },
+ "interpretation": "treatment never engaged: reduced_results=0 for all R sessions, native spills=0 for all N sessions, Context Mode cut_results=0 and competitor tool calls=0 for all D2 sessions (cut counter is a heuristic on tool_result text; raw streams are not persisted). All arms therefore behaved essentially as native; differences are run-to-run noise. Verbose output occurred only on failing runs, which are not reduced.",
+ "rtk": "NO-OP / NOT LIVE TESTED"
+}
