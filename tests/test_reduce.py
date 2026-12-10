@@ -119,5 +119,6 @@ class LiveProofPrep(unittest.TestCase):
         self.assertNotIn("bashOutputMaxChars", a)
         self.assertEqual(n["bashOutputMaxChars"], 8000)
         self.assertNotIn("hooks", n)
-        self.assertEqual(r["permissions"]["deny"], ["Edit(.last7)"])  # the spill must stay readable
+        self.assertIn("Edit(.last7)", r["permissions"]["deny"])
+        self.assertFalse({"Read(.last7)", "Read(.last7/**)", "Read(.last7/runtime/**)"} & set(r["permissions"]["deny"]))  # only the spill is readable
         self.assertIn("--reduce", json.dumps(r["hooks"]["PostToolUse"]))

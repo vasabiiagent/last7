@@ -27,8 +27,8 @@
     "e2e_exact_recovery": true,
     "e2e_reduction_pct": 87.2
   },
-  "canary_root": "/private/var/folders/cr/sr8bmvvs3mgf70vl7qggq4mh0000gn/T/last7-efficiency-i265jmd2",
-  "screening_root": "/private/var/folders/cr/sr8bmvvs3mgf70vl7qggq4mh0000gn/T/last7-efficiency-uwc_xkro",
+  "canary_root": "/private/var/folders/cr/sr8bmvvs3mgf70vl7qggq4mh0000gn/T/last7-efficiency-cm3_j9b0",
+  "screening_root": "/private/var/folders/cr/sr8bmvvs3mgf70vl7qggq4mh0000gn/T/last7-efficiency-q40hxs24",
   "canary_pass_criteria": [
     "acceptance passed",
     "provider checks all true",
@@ -39,46 +39,5 @@
   "worst_case_usd": {
     "canary": 0.4,
     "screening": 2.4
-  },
-  "missing_critical_line": {
-    "cause": "tail char budget (700) dropped a final summary line longer than the budget",
-    "fix": "last three non-blank lines are always kept",
-    "result": "969/969 on the 67-output corpus (was 968/969); regression-covered by the e2e check"
-  },
-  "compatibility": {
-    "verified_in_binary_2.1.311": [
-      "updatedToolOutput 'works for all tools' and is rejected when it does not match the tool's output shape",
-      "Bash output schema fields stdout, stderr, interrupted, isImage, persistedOutputPath, returnCodeInterpretation (reducer fails open on any other field)"
-    ],
-    "not_verifiable_offline": [
-      "whether the harness actually shows the rewritten stdout to the model",
-      "whether built-in plugins (cc-plugin-*) rewrite output",
-      "whether unittest/stderr output is merged into stdout in tool_response"
-    ],
-    "resolved_by": "the single canary session (reduced_results >= 1 in the stream)"
-  },
-  "independent_preservation": "audit-triage: the 7 WARN lines and the summary line are defined by the workload program, not by the reducer's regex; checked after the real wrapper run",
-  "arms": {
-    "A": "native default (bashOutputMaxChars unset = 30000)",
-    "N": "native bashOutputMaxChars=8000, no hooks (mission's 'B')",
-    "R": "LAST7 reducer via PostToolUse updatedToolOutput (mission's 'C')"
-  },
-  "schedule": {
-    "canary": [
-      "audit-triage-01-R"
-    ],
-    "screening": [
-      [
-        "audit-triage-01-A",
-        "audit-triage-01-N",
-        "audit-triage-01-R"
-      ],
-      [
-        "audit-triage-02-R",
-        "audit-triage-02-N",
-        "audit-triage-02-A"
-      ]
-    ]
-  },
-  "expected_effect": "roughly 2 x ~15 KB fewer tool-result bytes per R session (~7K tokens, mostly cache-written once then re-read); a 30% total-token reduction is not plausible, a few percent is within run-to-run noise, so two groups can only show direction"
+  }
 }

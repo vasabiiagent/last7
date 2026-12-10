@@ -57,7 +57,7 @@ def prepare(out):
             and pj(strip(base["N"], "bashOutputMaxChars")) == pj(base["A"]),
         "R_reducer_hook_no_limit": "bashOutputMaxChars" not in cfg["R"] and "--reduce" in pj(cfg["R"]["hooks"]["PostToolUse"]),
         "R_only_permission_difference_is_spill_readable": base["A"]["permissions"]["deny"] != base["R"]["permissions"]["deny"]
-            and not any("Read(.last7" in d for d in base["R"]["permissions"]["deny"]),
+            and "Read(.last7)" not in base["R"]["permissions"]["deny"] and "Read(.last7/runtime/events/**)" in base["R"]["permissions"]["deny"],
         "canary_is_single_R_session": [s["arm"] for s in plans["canary"][1]["schedule"]] == ["R"],
     }
     # end-to-end offline integration through the real wrapper with the frozen workload's own verbose output

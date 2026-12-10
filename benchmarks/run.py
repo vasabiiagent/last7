@@ -104,7 +104,8 @@ def settings(arm, log, *, optimize=False):
     if arm == "N":
         config["bashOutputMaxChars"] = 8000
     if arm == "R":  # the reducer's spill file lives in .last7/runtime/spill and must stay readable by the model
-        config["permissions"]["deny"] = ["Edit(.last7)"]
+        config["permissions"]["deny"] = ["Edit(.last7)", "Read(.last7/runtime/events/**)", "Read(.last7/runtime/state/**)",
+                                         "Read(.last7/runtime/salt)", "Read(.last7/runtime/*.json)", "Read(.last7/runtime/*.jsonl)"]
     if arm in HOOK_ARMS:
         command = shlex.join([sys.executable, "-I", "-B", str(HERE / "timed_hook.py"), str(log),
                               *(["--optimize"] if optimize else []), *(["--reduce"] if arm == "R" else [])])

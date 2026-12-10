@@ -1,0 +1,61 @@
+{
+ "mission": "12.1.5",
+ "kind": "single live integration canary, arm R (LAST7 reducer), audit-triage",
+ "status": "complete",
+ "acceptance": {
+  "status": "passed",
+  "run": 6,
+  "failed": 0,
+  "errors": 0,
+  "skipped": 0
+ },
+ "provider_checks_all_true": true,
+ "guard_setup_confirmed": true,
+ "provider_tokens": {
+  "input_tokens": 12,
+  "output_tokens": 1051,
+  "cache_read_input_tokens": 65526,
+  "cache_creation_input_tokens": 15171
+ },
+ "total_processed_tokens": 81760,
+ "cost_usd_api_equivalent": 0.0777706,
+ "tool_calls": 6,
+ "wall_seconds": 15.3,
+ "hook_calls": 6,
+ "hook_seconds_total": 0.19,
+ "reduction_counts": {
+  "tool_result_bytes": 7313,
+  "reduced_results": 1,
+  "native_spills": 0,
+  "recovery_reads": 0
+ },
+ "spill": {
+  "files": 1,
+  "bytes": 19181,
+  "mode": "0600",
+  "warn_lines": 7,
+  "sha256": "a52f3088d962a121"
+ },
+ "deterministic_replay_of_view": {
+  "view_chars": 2454,
+  "warn_kept": true,
+  "summary_kept": true
+ },
+ "not_verified": [
+  "original-vs-spill byte equality live (raw stream is not persisted; equality verified offline, 29/29)",
+  "the exact text the model saw (only the count of reduced tool results is recorded)",
+  "spill content includes 8 lines beyond the 171 report lines (a second source line block); origin not reconstructable from kept evidence"
+ ],
+ "quota_observed": {
+  "five_hour": {
+   "utilization": 0.1,
+   "resets_at": 1796924400.0
+  },
+  "seven_day": {
+   "utilization": 0.38,
+   "resets_at": 1797120000.0
+  },
+  "note": "unmeasurable at this resolution"
+ },
+ "paired_comparison": "none (single session): no token-saving claim"
+}

@@ -1,0 +1,96 @@
+{
+ "init_meta": {
+  "plugins": [
+   {
+    "name": "cc-plugin-agents-md",
+    "source": "cc-plugin-agents-md@builtin",
+    "builtin_path": true
+   },
+   {
+    "name": "cc-plugin-telemetry",
+    "source": "cc-plugin-telemetry@builtin",
+    "builtin_path": true
+   },
+   {
+    "name": "cc-plugin-plugin-authoring",
+    "source": "cc-plugin-plugin-authoring@builtin",
+    "builtin_path": true
+   }
+  ],
+  "plugin_errors": 0,
+  "plugin_warnings": 0,
+  "tools": [
+   "Bash",
+   "Edit",
+   "Glob",
+   "Grep",
+   "Read",
+   "Write"
+  ],
+  "mcp_servers": 0,
+  "claude_code_version": "2.1.311"
+ },
+ "quota": {
+  "source": "stream rate_limit_event",
+  "events": 1,
+  "unit_note": "utilization as reported (observed 0.23..0.32; scale unverified)",
+  "five_hour": {
+   "utilization": 0.1,
+   "resets_at": 1796924400.0
+  },
+  "seven_day": {
+   "utilization": 0.38,
+   "resets_at": 1797120000.0
+  }
+ },
+ "reduction": {
+  "tool_result_bytes": 7313,
+  "reduced_results": 1,
+  "native_spills": 0,
+  "recovery_reads": 0
+ },
+ "status": "complete",
+ "started_utc": "2026-12-10T13:22:32+00:00",
+ "exit_code": 0,
+ "provider_setup_confirmed": true,
+ "guard_setup_confirmed": true,
+ "provider_checks": {
+  "stream_integrity": true,
+  "model": true,
+  "effort": true,
+  "session": true,
+  "workspace": true,
+  "version": true,
+  "permission_mode": true,
+  "tools": true,
+  "mcp": true,
+  "plugins": true
+ },
+ "provider_builtin_plugins": [
+  "cc-plugin-agents-md",
+  "cc-plugin-plugin-authoring",
+  "cc-plugin-telemetry"
+ ],
+ "metrics": {
+  "input_tokens": 12,
+  "output_tokens": 1051,
+  "cache_read_input_tokens": 65526,
+  "cache_creation_input_tokens": 15171,
+  "estimated_cost_usd": 0.0777706,
+  "tool_calls": 6,
+  "repeated_operations": 0,
+  "failed_operations": 1,
+  "guard_calls": 6,
+  "guard_seconds": 0.18965045898221433,
+  "guard_advisories": 0,
+  "guard_context_bytes": 0,
+  "wall_seconds": 15.323552125017159
+ },
+ "acceptance": {
+  "status": "passed",
+  "run": 6,
+  "failed": 0,
+  "errors": 0,
+  "skipped": 0
+ }
+}
