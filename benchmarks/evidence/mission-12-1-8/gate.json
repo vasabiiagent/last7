@@ -1,0 +1,5 @@
+{"mission":"12.1.8","live_sessions_run":0,"decision":"STOPPED before live execution",
+ "error_strings":"both benign: plugin_errors=0 (plugin summary) and acceptance errors=0; no hook error recorded; failed_operations=1 is a tool-call result flag, not a hook error",
+ "isolation":"Claude Code's sandbox only exists inside a live session; sandbox-exec exists locally but would test macOS, not Claude's settings translation. No deterministic local test of effective denyRead possible; live probe session was blocked by the starter-integrity check. UNVERIFIED",
+ "privacy_review":"not performed (stopped at first unmet gate)",
+ "permissions_accounting_equivalence":"offline checks from 12.1.4 only (A/N/R); not re-confirmed for arm B as 'native optimized' = N (bashOutputMaxChars=8000)"}
