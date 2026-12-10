@@ -60,12 +60,17 @@ SOLUTION = [{"file": "shop/pricing.py", "line": 17, "issue": "qty > threshold ex
             {"file": "shop/export.py", "line": 12, "issue": "mutable default argument shared across calls"}]
 
 
+def gateway_launcher(project):
+    from last7 import gateway
+    return gateway.launcher(project)
+
+
 def sandbox_simulation(project, plan, cfg, wrapped):
     """LOCAL SIMULATION (macOS sandbox-exec approximating the host sandbox: same read denies, writes only to the project/tmp, runtime read-only).
     It is not evidence that the host accepts, permits or sandboxes the wrapper."""
     import hashlib
     project = Path(project).resolve()   # seatbelt matches real paths only (/var -> /private/var)
-    __import__("shutil").rmtree(project / ".last7" / "runtime" / "spill", ignore_errors=True)   # an earlier unsandboxed run must not pre-create the spill
+    fresh = not (project / ".last7" / "runtime" / "spill").exists()   # never reuse a spill created by an earlier (unsandboxed) run
     sb = cfg["sandbox"]["filesystem"]
     q = lambda paths: " ".join(f'(subpath "{p}")' for p in paths)  # noqa: E731
     # the host merges Edit(...) deny rules into the sandbox's denyWrite (documented in the host's own settings schema); mirror that here
@@ -93,6 +98,8 @@ def sandbox_simulation(project, plan, cfg, wrapped):
            "SIM_runtime_read_only_to_the_candidate": run_(f"touch {plan['gateway_runtime']}/x").returncode != 0,
            "SIM_unrecognized_command_refused_nothing_ran": bad.returncode == 2 and not bad.stdout and (count.read_text().count("\n") if count.exists() else 0) == calls,
            "SIM_repo_source_unreadable_so_runtime_is_what_is_used": run_("cat /Users/fxteam/last7/last7/gateway.py").returncode != 0}
+    out["SIM_started_from_fresh_state_no_spill"] = fresh
+    out["SIM_no_fail_open_diagnostic"] = b"delivered unmodified" not in r.stderr
     out["SIM_stderr_of_wrapper"] = r.stderr.decode()[:200]
     return out
 
@@ -134,6 +141,7 @@ def preflight(rival_root, out=None):
     ck["same_model_effort_limits"] = True   # a single plan: one model, effort, turns, timeout and budget for every session
     ck["workspaces_identical_head"] = len({subprocess.run(["git", "rev-parse", "review-head", "review-base"], cwd=p, capture_output=True, text=True).stdout for p in proj.values()}) == 1
     ck["rtk_state_outside_workspace"] = not str(rivals.state(proj["D1"])).startswith(str(proj["D1"]))
+    ck.update(sandbox_simulation(proj["G"], plan, cfg["G"], f"{gateway_launcher(proj['G'])} {CMD}"))   # FIRST, on pristine state
     # engagement on the real diff: RTK's own hook+binary, and LAST7's REAL PreToolUse hook chain (timed_hook wrapper) followed by the wrapped command
     p = proj["D1"]
     native = subprocess.run(CMD.split(), cwd=p, capture_output=True, text=True).stdout
@@ -159,7 +167,6 @@ def preflight(rival_root, out=None):
     ck["gateway_processes_the_35k_output_before_host_persistence"] = len(native) > 30000 and ck["last7_engaged"] and len(upd) < 10000
     ck["last7_exact_recovery_via_real_wrapper"] = bool(spill) and Path(spill.group(1)).read_bytes().decode() == native
     ck["last7_spill_inside_project_runtime_spill"] = bool(spill) and f"{proj['G']}/.last7/runtime/spill/" in spill.group(1)
-    ck.update(sandbox_simulation(proj["G"], plan, cfg["G"], wrapped))
     truth = {"bulk": ("qty > BULK", "pricing"), "reserve": ("self._reserved[sku] = self._reserved.get(sku, 0) + qty", "inventory"), "round": ("total = round(subtotal + tax)", "orders"),
              "expiry": ("now > token", "auth"), "band": ("range(1, len", "shipping"), "mutable": ("seen=[]", "export")}
     view = {"native": native, "rtk": rtk, "last7_gateway": upd}
@@ -224,13 +231,16 @@ def canary(rival_root):
     exact = any(hashlib.sha256(f.read_bytes()).hexdigest() == hashlib.sha256(native).hexdigest() for f in spills)
     sizes = t.get("diff_result_bytes") or []
     v = {"status_complete": r["status"] == "complete", "accepted_7_of_7": r["acceptance"].get("status") == "passed" and r["acceptance"].get("run") == 7,
-         "gateway_activated_before_host_persistence": bool(t.get("last7_marker")) and not t.get("host_persisted_marker") and bool(sizes) and sizes[0] < 12000,
-         "wrapper_ran_under_host_authorization_and_sandbox": bool(sizes) and not t.get("harness_rejects", 0) > 1,
-         "spill_written_inside_sandbox_and_exact": exact, "provider_setup_confirmed": r.get("provider_setup_confirmed"),
+         "gateway_activated_before_host_persistence": bool(t.get("gateway_marker")) and bool(t.get("last7_marker")) and not t.get("host_persisted_marker") and bool(sizes) and sizes[0] < 12000,
+         "no_fail_open_diagnostic": not t.get("gateway_fail_open"),
+         "marker_hash_equals_native_sha256": any(hashlib.sha256(native).hexdigest() in g for g in t.get("gateway_lines") or []),
+         "wrapper_ran_under_host_authorization_and_sandbox": bool(t.get("gateway_marker")),
+         "hook_recorded_rewrite": "rewritten" in ((project / ".last7" / "runtime" / "gateway.diag").read_text() if (project / ".last7" / "runtime" / "gateway.diag").is_file() else ""),
+         "spill_written_inside_sandbox_and_exact": exact and len(spills) == 1, "provider_setup_confirmed": r.get("provider_setup_confirmed"),
          "guard_setup_confirmed": r.get("guard_setup_confirmed")}
     ev = {"validation": v, "ALL_VALID": all(bool(x) for x in v.values()), "native_bytes": len(native), "trace": t, "delivered": r.get("delivered"), "status": r["status"],
           "acceptance": r["acceptance"], "provider_checks": r.get("provider_checks"), "metrics": r["metrics"], "init_meta": r.get("init_meta"), "gate": r.get("gate"),
-          "spill_files": len(spills)}
+          "spill_files": len(spills), "hook_diag_codes": [l.split(" ", 1)[1] for l in (project / ".last7" / "runtime" / "gateway.diag").read_text().splitlines()] if (project / ".last7" / "runtime" / "gateway.diag").is_file() else []}
     return ev
 
 

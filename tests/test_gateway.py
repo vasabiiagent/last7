@@ -143,6 +143,18 @@ class Rewrite(Env):
         f.write_text(json.dumps({"permissions": {"deny": ["Read(.last7)"]}}))
         self.assertIsNotNone(gateway.rewrite(self.pl(), self.proj))                                    # unrelated rules do not block
 
+    def test_stand_down_reasons_are_recorded_as_codes_only(self):
+        diag = self.proj / ".last7" / "runtime" / "gateway.diag"
+        (self.proj / ".last7" / "runtime").mkdir(parents=True)
+        gateway.rewrite(self.pl("git status"), self.proj)
+        gateway.rewrite(self.pl(), self.proj)                                      # no allow rules
+        self.both()
+        gateway.rewrite(self.pl(), self.proj)
+        codes = [l.split(" ", 1)[1] for l in diag.read_text().splitlines()]
+        self.assertEqual(codes, ["not_recognized", "not_authorized", "rewritten"])
+        self.assertEqual(oct(diag.stat().st_mode & 0o777), "0o600")
+        self.assertNotIn(str(self.proj), diag.read_text())
+
     def test_configured_runtime_is_verified_before_every_rewrite(self):
         import shutil
         rt = self.d / "rt"
@@ -231,6 +243,47 @@ class Execution(Env):
         with mock.patch.object(gateway, "MAX_CAPTURE", 1000):
             code, out, _ = self.go("git diff a b", DIFF)
         self.assertEqual((code, out), (0, DIFF.encode()))
+
+    def test_view_carries_the_original_hash_and_keeps_the_notice_last(self):
+        import hashlib
+        _, out, _ = self.go("git diff a b", DIFF)
+        view = out.decode()
+        self.assertIn("[LAST7 gateway: original %d bytes, sha256 %s]" % (len(DIFF.encode()), hashlib.sha256(DIFF.encode()).hexdigest()), view)
+        self.assertTrue(view.rstrip().rsplit("\n", 1)[1].startswith("[LAST7 reduced"))
+
+    def test_fail_open_events_are_reported_with_a_code_and_never_change_stdout_or_status(self):
+        import hashlib
+        from last7 import store
+        raw = DIFF.encode()
+        spill = store._make(self.proj, "spill") / (hashlib.sha256(raw).hexdigest()[:24] + ".txt")
+        spill.write_bytes(b"x" * len(raw))                                          # candidate pre-plants a same-size fake at the recovery path
+        code, out, err = self.go("git diff a b", DIFF)
+        self.assertEqual((code, out), (0, raw))
+        self.assertIn(b"[LAST7 gateway: delivered unmodified (spill_mismatch)]", err)
+        spill.unlink()
+        victim = self.d / "victim"
+        victim.write_bytes(raw)                                                     # symlink to a same-size file the candidate controls
+        spill.symlink_to(victim)
+        code, out, err = self.go("git diff a b", DIFF)
+        self.assertEqual((code, out), (0, raw))
+        self.assertIn(b"spill_not_a_plain_file", err)
+        spill.unlink()
+        spill.symlink_to(self.d / "nowhere")                                        # dangling symlink: the write is refused
+        code, out, err = self.go("git diff a b", DIFF)
+        self.assertEqual(out, raw)
+        self.assertIn(b"delivered unmodified (", err)
+        spill.unlink()
+        (self.proj / ".last7" / "runtime" / "spill").rename(self.d / "moved")
+        (self.proj / ".last7" / "runtime" / "spill").symlink_to(self.d / "moved")   # spill directory replaced by a symlink
+        code, out, err = self.go("git diff a b", DIFF)
+        self.assertEqual(out, raw)
+        self.assertIn(b"delivered unmodified (", err)
+        self.assertNotIn(str(self.d).encode(), err)                                 # codes only: no paths
+
+    def test_ordinary_declines_are_silent(self):
+        with mock.patch.dict(os.environ, {gateway.KILL_ENV: "1"}):
+            self.assertEqual(self.go("git diff a b", DIFF)[2], b"oops\n")
+        self.assertEqual(self.go("git diff a b", "small\n")[2], b"oops\n")
 
     def test_unrecognized_command_is_refused_and_nothing_runs(self):
         o, e = io.BytesIO(), io.BytesIO()

@@ -216,23 +216,49 @@ def disabled(root):
     return bool(os.environ.get(KILL_ENV) or os.environ.get(ACTIVE_ENV) or (store.runtime_dir(root) / KILL_FILE).exists())
 
 
+def _diag(root, code):
+    """Append a reason code (never paths or content) to .last7/runtime/gateway.diag; bounded, owner-only, best effort."""
+    try:
+        f = store.runtime_dir(root) / "gateway.diag"
+        if f.is_symlink() or (f.exists() and f.stat().st_size > 2048):
+            return
+        fd = os.open(f, os.O_WRONLY | os.O_CREAT | os.O_APPEND | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(fd, "a") as fh:
+            fh.write("%d %s\n" % (time.time(), code))
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def rewrite(payload, root):
-    """PreToolUse output dict with updatedInput, or None (leave the command unchanged). Grants no permission."""
+    """PreToolUse output dict with updatedInput, or None (leave the command unchanged). Grants no permission. Stand-down reasons are recorded as codes."""
+    def stand(code):
+        _diag(root, code)
+        return None
     try:
         ti = payload.get("tool_input")
-        if payload.get("tool_name") != "Bash" or not isinstance(ti, dict) or not isinstance(ti.get("command"), str) or disabled(root):
+        if payload.get("tool_name") != "Bash" or not isinstance(ti, dict) or not isinstance(ti.get("command"), str):
             return None
+        if disabled(root):
+            return stand("disabled")
         if ti.get("run_in_background") or ti.get("dangerouslyDisableSandbox") or payload.get("permission_mode") in ("bypassPermissions", "dontAsk"):
-            return None
-        if not parse(ti["command"]) or _foreign_pre_hook(root) or reduce._foreign_rewriter_possible(root):
-            return None
-        wrapped = f"{launcher(root)} {ti['command']}"
+            return stand("mode_or_background")
+        if not parse(ti["command"]):
+            return stand("not_recognized")
+        if _foreign_pre_hook(root) or reduce._foreign_rewriter_possible(root):
+            return stand("conflicting_hook")
+        try:
+            wrapped = f"{launcher(root)} {ti['command']}"
+        except Exception:  # noqa: BLE001 - a configured runtime that fails verification
+            return stand("runtime_invalid")
         rules = _collect(root)   # both the ORIGINAL and the REWRITTEN command must be visibly authorized and visibly not denied
-        if rules is None or not _authorized(rules, ti["command"]) or not _authorized(rules, wrapped):
-            return None
+        if rules is None:
+            return stand("permissions_uncertain")
+        if not _authorized(rules, ti["command"]) or not _authorized(rules, wrapped):
+            return stand("not_authorized")
+        _diag(root, "rewritten")
         return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "updatedInput": {**ti, "command": wrapped}}}
     except Exception:  # noqa: BLE001 - fail open: the original command runs unchanged
-        return None
+        return stand("error")
 
 
 def _pump(fd, out, buf, st):
@@ -294,35 +320,47 @@ def run(tokens, out=None, err=None, cwd=None):
     proc.stderr.close()
     stdout, stderr = b"".join(bufs[0]), b"".join(bufs[1])
     code = 128 - rc if rc < 0 else rc
-    view = None if sts[0]["over"] else _view(root, stdout, rc)
+    view, why = (None, "overflow") if sts[0]["over"] else _view(root, stdout, rc)
     out.write(view if view is not None else stdout)
     err.write(stderr)
+    if why and why.startswith("fail:"):   # a reduction that should have happened did not: say so, with a code only (no paths, no content)
+        err.write(("[LAST7 gateway: delivered unmodified (%s)]\n" % why[5:]).encode())
     out.flush()
     err.flush()
     return code
 
 
 def _view(root, raw, rc):
-    """Reduced stdout bytes, or None to deliver the exact original."""
+    """(reduced stdout bytes, None) or (None, reason). Reasons starting with 'fail:' are fail-open EVENTS (storage or integrity problems) that are
+    reported; the others are ordinary declines (small, not reducible, kill switch)."""
     try:
         if (store.runtime_dir(root) / KILL_FILE).exists() or os.environ.get(KILL_ENV):
-            return None
+            return None, "killed"
         text = raw.decode("utf-8", "surrogateescape")
         if len(text) < reduce.MIN_CHARS or sum(c < " " and c not in "\n\r\t\x1b" for c in text[:2000]) > 20 or reduce._structured(text):
-            return None
+            return None, "not_eligible"
         ls = text.split("\n")
         probe = (lambda ref: reduce.reduce(text, ref, 0)) if rc == 0 else (lambda ref: reduce._structured_view(text, ls, ref) or None)
         if not probe(""):
-            return None
+            return None, "declined"
         path = reduce._spill(root, text, time.time())
-        view = path and probe(str(path))
-        if not view or path.read_bytes() != raw:
-            return None
+        if path is None:
+            return None, "fail:spill_unavailable"
+        if path.is_symlink() or path.parent.is_symlink() or not path.is_file():
+            return None, "fail:spill_not_a_plain_file"
+        view = probe(str(path))
+        if not view:
+            return None, "declined"
+        if path.read_bytes() != raw:
+            return None, "fail:spill_mismatch"
         if rc:
             view = view.replace("reduced successful output", "reduced output of a command that exited %d" % rc, 1)
-        return (view + ("" if view.endswith("\n") else "\n")).encode("utf-8", "surrogateescape")
-    except Exception:  # noqa: BLE001 - storage or reducer failure: deliver the original
-        return None
+        head, sep, notice = view.rpartition("\n[LAST7 reduced")   # the recovery notice stays the last line
+        line = "\n[LAST7 gateway: original %d bytes, sha256 %s]" % (len(raw), hashlib.sha256(raw).hexdigest())
+        view = head + line + sep + notice if sep else view + line
+        return (view + ("" if view.endswith("\n") else "\n")).encode("utf-8", "surrogateescape"), None
+    except Exception as exc:  # noqa: BLE001 - storage or reducer failure: deliver the original
+        return None, "fail:" + type(exc).__name__
 
 
 def main(argv):

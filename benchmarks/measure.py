@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import math
 from collections import Counter
 from pathlib import Path, PurePosixPath, PureWindowsPath
@@ -339,7 +340,9 @@ def trace(events):
             diffs.append(t)
         other += "HARNESS-REJECT" in t
     first = next((i for i, b in enumerate(uses) if b.get("name") == "Bash"), len(uses))
+    gw = [m for t in diffs for m in re.findall(r"\[LAST7 gateway: [^\]]*\]", t)]
     return {"diff_result_bytes": [len(t) for t in diffs], "last7_marker": any("[LAST7 reduced" in t for t in diffs),
+            "gateway_lines": gw[:4], "gateway_marker": any("[LAST7 gateway: original" in g for g in gw), "gateway_fail_open": [g for g in gw if "delivered unmodified" in g][:2],
             "rtk_marker": any("no-compact" in t or "more changes truncated" in t or "rtk git diff" in t for t in diffs),
             "host_persisted_marker": any("persisted-output" in t.lower() or "output too large" in t.lower() or "saved to" in t.lower() for t in diffs),
             "tool_calls": len(uses), "bash_calls": sum(b.get("name") == "Bash" for b in uses), "reads_after_diff": sum(b.get("name") == "Read" for b in uses[first + 1:]),
