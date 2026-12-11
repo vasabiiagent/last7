@@ -15,7 +15,7 @@ last7 doctor      # checks Python, PATH and your setup; prints the fix if anythi
 last7 demo        # see it work, offline, no setup
 ```
 
-The script is short and readable ([scripts/install.sh](scripts/install.sh)): it picks a compatible Python, makes a private environment in `~/.last7`, links `~/.local/bin/last7`, and never uses sudo or weakens TLS. Prefer to do it yourself? `pipx install git+https://github.com/vasabiiagent/last7.git@v0.8.2` or `uv tool install git+https://github.com/vasabiiagent/last7.git@v0.8.2` work when your pipx/uv is healthy.
+**Inspect first, then run:** `curl -fsSLO https://raw.githubusercontent.com/vasabiiagent/last7/v0.8.2/scripts/install.sh && less install.sh && sh install.sh`. The script is short and readable ([scripts/install.sh](scripts/install.sh)): it picks a compatible Python, makes a private environment in `~/.last7`, links `~/.local/bin/last7`, and never uses sudo or weakens TLS. Prefer to do it yourself? `pipx install git+https://github.com/vasabiiagent/last7.git@v0.8.2` or `uv tool install git+https://github.com/vasabiiagent/last7.git@v0.8.2` work when your pipx/uv is healthy.
 
 Then, in a project: `last7 guard install --claude --profile adaptive` · `last7 value` (what LAST7 did here) · `last7 buy` (optional, never required).
 
