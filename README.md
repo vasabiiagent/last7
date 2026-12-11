@@ -1,5 +1,5 @@
 <h1 align="center"><span style="color:#fb923c">[ LAST7 ]</span> Make your AI last longer</h1>
-<p align="center"><b>Free. Local-first. MIT. v0.8.2 Experimental Early Access.</b><br>Trims what your coding agent reads, keeps the exact original recoverable, makes no model calls of its own.</p>
+<p align="center"><b>Free. Local-first. MIT. v0.8.3 Experimental Early Access.</b><br>Trims what your coding agent reads, keeps the exact original recoverable, makes no model calls of its own.</p>
 <p align="center">
 <img alt="MIT" src="https://img.shields.io/badge/license-MIT-fb923c">
 <img alt="free forever" src="https://img.shields.io/badge/every%20feature-free-fb923c">
@@ -10,12 +10,12 @@
 ## Install (free, about 20 seconds)
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/vasabiiagent/last7/v0.8.2/scripts/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/vasabiiagent/last7/v0.8.3/scripts/install.sh | sh
 last7 doctor      # checks Python, PATH and your setup; prints the fix if anything is off
 last7 demo        # see it work, offline, no setup
 ```
 
-**Inspect first, then run:** `curl -fsSLO https://raw.githubusercontent.com/vasabiiagent/last7/v0.8.2/scripts/install.sh && less install.sh && sh install.sh`. The script is short and readable ([scripts/install.sh](scripts/install.sh)): it picks a compatible Python, makes a private environment in `~/.last7`, links `~/.local/bin/last7`, and never uses sudo or weakens TLS. Prefer to do it yourself? `pipx install git+https://github.com/vasabiiagent/last7.git@v0.8.2` or `uv tool install git+https://github.com/vasabiiagent/last7.git@v0.8.2` work when your pipx/uv is healthy.
+**Inspect first, then run:** `curl -fsSLO https://raw.githubusercontent.com/vasabiiagent/last7/v0.8.3/scripts/install.sh && less install.sh && sh install.sh`. The script is short and readable ([scripts/install.sh](scripts/install.sh)): it picks a compatible Python, makes a private environment in `~/.local/share/last7` (your data in `~/.last7` is never touched; a failed upgrade restores the previous install), links `~/.local/bin/last7`, and never uses sudo or weakens TLS. Prefer to do it yourself? `pipx install git+https://github.com/vasabiiagent/last7.git@v0.8.3` or `uv tool install git+https://github.com/vasabiiagent/last7.git@v0.8.3` work when your pipx/uv is healthy.
 
 Then, in a project: `last7 guard install --claude --profile adaptive` · `last7 value` (what LAST7 did here) · `last7 buy` (optional, never required).
 
@@ -23,7 +23,7 @@ Then, in a project: `last7 guard install --claude --profile adaptive` · `last7 
 
 **Needs:** Python 3.10+ (tested on python.org 3.14) and macOS (verified); Linux and Windows run the test suite in CI, but live Claude Code behavior there is unverified. **Known issue (macOS 26):** the Homebrew Pythons observed here (3.13.18 and 3.15.2) report an empty macOS version, so pip 26.2.2 (and therefore pipx) crashes before installing anything (`ValueError: invalid literal for int()` in pip's certificate store). It is not a LAST7 or certificate problem and TLS is never weakened. The install script skips such Pythons and uses another one (for example python.org 3.14); with pipx, point it at a working Python.
 
-**If something fails:** `last7: command not found` → add `~/.local/bin` to PATH (the installer prints the line; `last7 doctor` repeats it) or run `~/.last7/bin/last7 doctor`. "requires a different Python" → install Python 3.10+ from python.org. `last7 doctor` prints the fix for each problem, including a stale older install.
+**If something fails:** `last7: command not found` → add `~/.local/bin` to PATH (the installer prints the line; `last7 doctor` repeats it) or run `~/.local/share/last7/bin/last7 doctor`. "requires a different Python" → install Python 3.10+ from python.org. `last7 doctor` prints the fix for each problem, including a stale older install.
 
 **Roll back a release:** `LAST7_REF=v0.8.1 sh scripts/install.sh`. **Switch off instantly:** `LAST7_NO_REDUCE=1`, `LAST7_NO_GATEWAY=1`. Every optimizer fails open: when anything is uncertain, your output is delivered unchanged.
 
@@ -102,13 +102,13 @@ Only history recorded *after* your first snapshot is recoverable. `.env`, key an
 
 ```sh
 # With pipx (recommended)
-pipx install git+https://github.com/vasabiiagent/last7.git@v0.8.2
+pipx install git+https://github.com/vasabiiagent/last7.git@v0.8.3
 last7 status --demo           # offline synthetic demo, no setup
 last7 init                    # in your project: enable local Claude Code usage observation
 last7                         # your intelligence status
 
 # Without pipx: run straight from source
-git clone --branch v0.8.2 https://github.com/vasabiiagent/last7.git
+git clone --branch v0.8.3 https://github.com/vasabiiagent/last7.git
 cd last7 && python3 -m last7 timemachine-demo
 ```
 
@@ -137,7 +137,7 @@ This excerpt was captured from `last7 demo` in an 80-column terminal. All demo m
 ```text
 DEMO DATA / LIVE DASHBOARD
 [/7] LAST7  /  Demo live dashboard
-Make every token count.  v0.8.2
+Make every token count.  v0.8.3
 
 +------------------------------------+  +------------------------------------+
 | ACCOUNT CAPACITY                   |  | SESSION                            |
@@ -174,16 +174,16 @@ To install into a dedicated virtual environment:
 
 ```sh
 python3 -m venv .venv
-.venv/bin/python -m pip install git+https://github.com/vasabiiagent/last7.git@v0.8.2
+.venv/bin/python -m pip install git+https://github.com/vasabiiagent/last7.git@v0.8.3
 .venv/bin/last7 init
 ```
 
 On Windows use `py -3 -m venv .venv` and the executables in `.venv\Scripts\`, such as `.venv\Scripts\last7.exe`.
 
-Examples pin the v0.8.2 tag. Drop `@v0.8.2` to track the default branch:
+Examples pin the v0.8.3 tag. Drop `@v0.8.3` to track the default branch:
 
 ```sh
-pipx install git+https://github.com/vasabiiagent/last7.git@v0.8.2
+pipx install git+https://github.com/vasabiiagent/last7.git@v0.8.3
 ```
 
 Update with `pipx install --force git+https://github.com/vasabiiagent/last7.git@<newer-tag>` or the virtual environment's `python -m pip install --upgrade git+https://github.com/vasabiiagent/last7.git@v0.8.1`. After relocating or replacing an environment, rerun `last7 init` to update the launcher path.
@@ -212,7 +212,7 @@ The demo is a controlled demonstration, not a live agent session, and it measure
 
 **Evidence status, stated plainly.** The benchmark harness is validated; economic benefit is **not** proven. In the four-session A/B run on one task, all sessions passed independent acceptance, and LAST7 produced zero advisories and zero interventions because the task gave it nothing to act on. The first arm-A session had a cold cache (10,140 cache-creation tokens against about 3,950 in the other three), which accounts for its higher estimated cost; the warm sessions cost the same within $0.0004, plus about 0.8 to 0.9 s of hook time for LAST7. There is **no live evidence that the circuit breaker prevents cost**, and no competitor was tested. [Methodology, results and limitations](docs/RELEASE-0.8.0.md)
 
-**Early adopters wanted.** Try it on real work and share privacy-safe evidence (counts, estimated costs and outcomes, never code, prompts or paths): see [how to contribute evidence](docs/RELEASE-0.8.0.md#contribute-evidence). Install the pre-release with `pipx install git+https://github.com/vasabiiagent/last7.git@v0.8.2` (see Quick start).
+**Early adopters wanted.** Try it on real work and share privacy-safe evidence (counts, estimated costs and outcomes, never code, prompts or paths): see [how to contribute evidence](docs/RELEASE-0.8.0.md#contribute-evidence). Install the pre-release with `pipx install git+https://github.com/vasabiiagent/last7.git@v0.8.3` (see Quick start).
 
 ## v0.8.1 (experimental): faster hooks, clearer breaker guidance
 

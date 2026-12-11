@@ -125,6 +125,22 @@ class InstallScript(unittest.TestCase):
         self.assertIn("mac_ver", self.sh)                      # skips Pythons whose pip cannot verify certificates on macOS
         self.assertIn("--uninstall", self.sh); self.assertIn("LAST7_REF", self.sh)
 
+    def test_upgrade_is_transactional_and_data_is_separate(self):
+        import os, subprocess, tempfile
+        t = Path(tempfile.mkdtemp()); home = t / "h"; (home / ".last7").mkdir(parents=True); (home / ".last7" / "key").write_text("k")
+        dest = t / "share" / "last7"; dest.mkdir(parents=True); (dest / ".last7-venv").touch(); (dest / "OLD").write_text("old")
+        env = {**os.environ, "HOME": str(home), "LAST7_HOME": str(dest), "LAST7_BIN": str(t / "bin"), "LAST7_SRC": str(t / "nonexistent-src")}
+        r = subprocess.run(["sh", str(ROOT / "scripts" / "install.sh")], env=env, capture_output=True, text=True)
+        self.assertNotEqual(r.returncode, 0)                                  # failed upgrade...
+        self.assertEqual((dest / "OLD").read_text(), "old")                   # ...restores the previous install
+        self.assertFalse(Path(str(dest) + ".prev").exists())
+        self.assertEqual((home / ".last7" / "key").read_text(), "k")          # data untouched
+        for bad in (str(home), str(home / ".last7"), "/"):
+            r = subprocess.run(["sh", str(ROOT / "scripts" / "install.sh")], env={**env, "LAST7_HOME": bad}, capture_output=True, text=True)
+            self.assertNotEqual(r.returncode, 0); self.assertIn("refusing", r.stderr)
+        r = subprocess.run(["sh", str(ROOT / "scripts" / "install.sh"), "--uninstall"], env={**env, "LAST7_HOME": str(dest)}, capture_output=True, text=True)
+        self.assertEqual((home / ".last7" / "key").read_text(), "k"); self.assertFalse(dest.exists())
+
     def test_script_default_ref_matches_the_release_version(self):
         from last7 import __version__
         self.assertIn(f'LAST7_REF:-v{__version__}', self.sh)

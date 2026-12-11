@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.3 - Reliability hotfix
+
+- Gateway diagnosis (from code and the supplied evidence; no live session re-run): it engages only when the project registers the Bash hook, the command is a strictly recognized read-only one (git diff/log, pytest), output is 8000+ characters, no other PreToolUse hook exists, and BOTH the original and the wrapper command are visibly allowed by permission rules. A session that approves commands interactively (no allow rules) correctly yields 0 Gateway results; the 2,855,294 retained bytes and 2,260 malformed inputs are historical, not new activity. No gate was loosened. `last7 doctor` now reports which gate applies and prints the exact opt-in allow rule; it never writes it.
+- Installer: the venv no longer lives in `~/.last7` (which is LAST7's data folder; the 0.8.2 script refused to install there, and `--uninstall` could have deleted it). Default is `~/.local/share/last7`; upgrades build beside the old install and restore it on any failure; sensitive folders are refused; legacy marker-checked venvs are migrated; the shell profile is never edited.
+- No engine, benchmark or payment changes; every 0.8.1/0.8.2 limitation stands. Payment status never affects functionality.
+
 ## 0.8.2 - Installation integrity
 
 - Added `scripts/install.sh`: picks a compatible Python (3.10+; skips macOS Pythons that report an empty macOS version, which crash pip's certificate store), creates a private environment in `~/.last7`, links `~/.local/bin/last7`, supports upgrade, `LAST7_REF` rollback and `--uninstall`. No sudo, TLS verification untouched.

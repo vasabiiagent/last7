@@ -315,3 +315,15 @@ class Execution(Env):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DoctorGateway(Env):
+    def test_doctor_explains_stand_down_and_never_writes_rules(self):
+        from last7 import doctor
+        s = self.proj / ".claude" / "settings.local.json"
+        s.write_text(json.dumps({"permissions": {"allow": ["Bash(git diff:*)"]},
+                                 "hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command", "command": "last7 guard hook --gateway"}]}]}}))
+        before = s.read_text()
+        msgs = " ".join(m for _, m in doctor.gateway_checks(self.proj))
+        self.assertIn("wrapper command is not visibly allowed", msgs)
+        self.assertEqual(s.read_text(), before)

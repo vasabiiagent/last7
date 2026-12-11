@@ -1,4 +1,5 @@
 """Local prerequisite checks. Makes no network requests and runs no project code."""
+import json
 import os
 import shutil
 import sys
@@ -33,6 +34,38 @@ def install_checks() -> list:
         out.append(("warn", f"{sysname}: unit tests run in CI, live Claude Code behavior is not verified. Please report what you see."))
     else:
         out.append(("warn", f"{sysname}: untested"))
+    return out
+
+
+def gateway_checks(root: Path) -> list:
+    """Why the Gateway would or would not engage here, from the same gates it applies. Read-only; grants and changes nothing."""
+    from . import gateway as gw, reduce
+    out = []
+    try:
+        if gw.disabled(root):
+            return [("warn", "gateway: switched off (LAST7_NO_GATEWAY or .last7/runtime/gateway.off)")]
+        wired = any("--gateway" in str(h.get("command", "")) for f in (root / ".claude" / "settings.json", root / ".claude" / "settings.local.json")
+                    if f.is_file() for g in (json.loads(f.read_text()).get("hooks") or {}).get("PreToolUse", []) for h in g.get("hooks", []))
+        if not wired:
+            return [("ok", "gateway: not enabled in this project (opt-in: `last7 guard install --claude --profile adaptive`)")]
+        if gw._foreign_pre_hook(root) or reduce._foreign_rewriter_possible(root):
+            out.append(("warn", "gateway: another PreToolUse hook exists, so it stands down (by design)"))
+        rules = gw._collect(root)
+        if rules is None:
+            out.append(("warn", "gateway: permission rules cannot be read with certainty, so it stands down (by design)"))
+        else:
+            wrapped = gw.launcher(root) + " git diff"
+            ok_cmd, ok_wrap = gw._authorized(rules, "git diff"), gw._authorized(rules, wrapped)
+            if ok_cmd and ok_wrap:
+                out.append(("ok", "gateway: permission rules authorize recognized commands and the wrapper"))
+            elif ok_cmd:
+                out.append(("warn", "gateway: `git diff` is allowed but the wrapper command is not visibly allowed, so it never engages. LAST7 will not grant this itself; "
+                                    "to opt in, add to permissions.allow in .claude/settings.local.json: " + json.dumps("Bash(" + wrapped.rsplit(" git diff", 1)[0] + ":*)")))
+            else:
+                out.append(("warn", "gateway: no visible allow rule for `git diff` / `pytest`, so it never engages (it only rewrites commands you already allow; by design)"))
+        out.append(("ok", f"gateway: only strictly recognized read-only commands (git diff/log, pytest) with output of {reduce.MIN_CHARS}+ characters are reduced; everything else is delivered unchanged"))
+    except Exception as exc:  # noqa: BLE001 - a diagnostic must never fail the doctor
+        out.append(("warn", f"gateway: could not be assessed ({type(exc).__name__})"))
     return out
 
 
@@ -81,5 +114,6 @@ def run_checks(root: Path) -> list:
                         else ".last7/ is NOT ignored: add it to .gitignore (LAST7 will not edit it)"))
     except CheckpointError as exc:
         out.append(("fail", str(exc)))
+    out.extend(gateway_checks(root))
     out.append(("ok", "network: not used by LAST7 (no checks made)"))
     return out
