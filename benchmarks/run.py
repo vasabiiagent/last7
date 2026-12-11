@@ -48,6 +48,8 @@ CHALLENGES = {
     "diff-review-b": ("review.py", 6),
     # Mission 14.1.5.1: diff-review-b with an explicit domain contract for the conversion rates (same fixture and grader, frozen byte-identical)
     "diff-review-c": ("review.py", 6),
+    # Mission 14.3.5.3: two successful (exit 0) report tools: a templated build log with keyword-free exceptional records and a dense inventory (authored to exercise APEX; not a representativeness claim)
+    "pin-triage": ("resolver.py", 7),
 }
 
 

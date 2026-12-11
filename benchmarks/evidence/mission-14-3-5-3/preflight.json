@@ -1,0 +1,97 @@
+{
+ "competitors": {
+  "rtk_binary": true,
+  "rtk_hook": true,
+  "context_mode_commit": true,
+  "rtk_archive": true
+ },
+ "pre_tree": {
+  "tree_equals_pre_apex_commit": true,
+  "pre_tree_has_no_apex": true,
+  "pre_tree_read_only": true
+ },
+ "apex_tree": {
+  "apex_sources_clean": true,
+  "apex_has_apex": true
+ },
+ "order": [
+  [
+   "pin-triage-01-R",
+   "Rx"
+  ],
+  [
+   "pin-triage-02-R",
+   "Rp"
+  ],
+  [
+   "pin-triage-03-R",
+   "Rp"
+  ],
+  [
+   "pin-triage-04-R",
+   "Rx"
+  ],
+  [
+   "suite-triage-01-R",
+   "Rx"
+  ],
+  [
+   "suite-triage-02-D2",
+   "D2"
+  ],
+  [
+   "suite-triage-03-D2",
+   "D2"
+  ],
+  [
+   "suite-triage-04-R",
+   "Rx"
+  ]
+ ],
+ "eight_sessions": true,
+ "each_cell_twice": true,
+ "rx_rp_identical_except_hook_tree": true,
+ "rp_hooks_use_pre_tree_only": true,
+ "rx_hooks_use_evaluated_tree": true,
+ "same_model_effort_limits_all_sessions": true,
+ "gate_exact_commands": true,
+ "d2_no_last7_hooks": true,
+ "engagement_real_hook_chain": {
+  "Rx:python3 build.py": {
+   "native_bytes": 19775,
+   "delivered_bytes": 2118,
+   "engaged": true,
+   "needles_visible": 3,
+   "needles": 3,
+   "exact_recovery": true
+  },
+  "Rx:python3 inventory.py": {
+   "native_bytes": 23226,
+   "delivered_bytes": 23226,
+   "engaged": false,
+   "needles_visible": 3,
+   "needles": 3,
+   "exact_recovery": null
+  },
+  "Rp:python3 build.py": {
+   "native_bytes": 19775,
+   "delivered_bytes": 1856,
+   "engaged": true,
+   "needles_visible": 1,
+   "needles": 3,
+   "exact_recovery": true
+  },
+  "Rp:python3 inventory.py": {
+   "native_bytes": 23226,
+   "delivered_bytes": 6171,
+   "engaged": true,
+   "needles_visible": 0,
+   "needles": 3,
+   "exact_recovery": true
+  }
+ },
+ "apex_shows_all_needles": true,
+ "pre_hides_needles_on_this_workload": true,
+ "recovery_exact_where_reduced": true,
+ "ALL_GATES_PASS": true
+}
