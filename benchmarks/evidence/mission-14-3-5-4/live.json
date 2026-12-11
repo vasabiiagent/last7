@@ -1,0 +1,374 @@
+{
+ "workload": "pin-triage",
+ "frozen_order": [
+  "Rx",
+  "Rp",
+  "Rp",
+  "Rx",
+  "Rp",
+  "Rx",
+  "Rx",
+  "Rp"
+ ],
+ "preflight": {
+  "pre_tree": {
+   "tree_equals_pre_apex_commit": true,
+   "pre_tree_has_no_apex": true,
+   "pre_tree_read_only": true
+  },
+  "apex_tree": {
+   "apex_sources_clean": true,
+   "apex_has_apex": true
+  },
+  "order": [
+   [
+    "pin-triage-01-R",
+    "Rx"
+   ],
+   [
+    "pin-triage-02-R",
+    "Rp"
+   ],
+   [
+    "pin-triage-03-R",
+    "Rp"
+   ],
+   [
+    "pin-triage-04-R",
+    "Rx"
+   ],
+   [
+    "pin-triage-05-R",
+    "Rp"
+   ],
+   [
+    "pin-triage-06-R",
+    "Rx"
+   ],
+   [
+    "pin-triage-07-R",
+    "Rx"
+   ],
+   [
+    "pin-triage-08-R",
+    "Rp"
+   ]
+  ],
+  "eight_sessions": true,
+  "each_cell_twice": true,
+  "rx_rp_identical_except_hook_tree": true,
+  "rp_hooks_use_pre_tree_only": true,
+  "rx_hooks_use_evaluated_tree": true,
+  "same_model_effort_limits_all_sessions": true,
+  "gate_exact_commands": true,
+  "engagement_real_hook_chain": {
+   "Rx:python3 build.py": {
+    "native_bytes": 19775,
+    "delivered_bytes": 2118,
+    "engaged": true,
+    "needles_visible": 3,
+    "needles": 3,
+    "exact_recovery": true
+   },
+   "Rx:python3 inventory.py": {
+    "native_bytes": 23226,
+    "delivered_bytes": 23226,
+    "engaged": false,
+    "needles_visible": 3,
+    "needles": 3,
+    "exact_recovery": null
+   },
+   "Rp:python3 build.py": {
+    "native_bytes": 19775,
+    "delivered_bytes": 1856,
+    "engaged": true,
+    "needles_visible": 1,
+    "needles": 3,
+    "exact_recovery": true
+   },
+   "Rp:python3 inventory.py": {
+    "native_bytes": 23226,
+    "delivered_bytes": 6171,
+    "engaged": true,
+    "needles_visible": 0,
+    "needles": 3,
+    "exact_recovery": true
+   }
+  },
+  "apex_shows_all_needles": true,
+  "pre_hides_needles_on_this_workload": true,
+  "recovery_exact_where_reduced": true,
+  "ALL_GATES_PASS": true
+ },
+ "sessions": [
+  {
+   "id": "pin-triage-01-R",
+   "label": "Rx",
+   "valid_evidence": true,
+   "status": "complete",
+   "accepted": true,
+   "acceptance": {
+    "status": "passed",
+    "run": 7,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+   },
+   "cost_usd": 0.2863985,
+   "wall_seconds": 23.3,
+   "tokens": {
+    "input_tokens": 12,
+    "output_tokens": 1776,
+    "cache_read_input_tokens": 188065,
+    "cache_creation_input_tokens": 62452
+   },
+   "total_tokens": 252305,
+   "uncached_tokens": 64240,
+   "tool_calls": 10,
+   "bash_calls": 5,
+   "reduction": {
+    "tool_result_bytes": 102633,
+    "reduced_results": 1,
+    "native_spills": 0,
+    "recovery_reads": 0,
+    "hook_starts": {
+     "SessionStart:SessionStart:startup": 1,
+     "PreToolUse:PreToolUse:Bash": 5,
+     "PostToolUse:PostToolUse:Read": 3,
+     "PostToolUse:PostToolUse:Bash": 3,
+     "PostToolUse:PostToolUse:Edit": 2
+    }
+   },
+   "spill_files": 1,
+   "spill_nonempty_and_0600": true,
+   "integrity": {
+    "hook_outputs_seen": 3,
+    "hook_reductions": 1,
+    "stream_reduced_results": 1,
+    "results": [
+     {
+      "orig_sha256": "94b327bfd03327c0",
+      "orig_bytes": 19774,
+      "orig_lines": 520,
+      "spill_exists": true,
+      "spill_sha256": "94b327bfd03327c0",
+      "spill_bytes": 19774,
+      "spill_lines": 520,
+      "recovered_identical": true,
+      "model_facing_contains_expected_view": true,
+      "view_sha256": "f96720c7ec0183f9",
+      "view_bytes": 2155,
+      "stream_result_bytes": 2155,
+      "warn_original": 0,
+      "warn_model_facing": 0,
+      "summary_model_facing": true
+     }
+    ],
+    "unmatched_stream_results": 0
+   },
+   "quota_observation": {
+    "source": "stream rate_limit_event",
+    "events": 3,
+    "sequence": [
+     {
+      "five_hour": {
+       "utilization": 0.25,
+       "resets_at": 1797008400.0,
+       "status": "allowed"
+      },
+      "seven_day": {
+       "utilization": 0.57,
+       "resets_at": 1797120000.0,
+       "status": "allowed"
+      }
+     },
+     {
+      "five_hour": {
+       "utilization": 0.26,
+       "resets_at": 1797008400.0,
+       "status": "allowed"
+      },
+      "seven_day": {
+       "utilization": 0.57,
+       "resets_at": 1797120000.0,
+       "status": "allowed"
+      }
+     },
+     {
+      "five_hour": {
+       "utilization": 0.27,
+       "resets_at": 1797008400.0,
+       "status": "allowed"
+      },
+      "seven_day": {
+       "utilization": 0.57,
+       "resets_at": 1797120000.0,
+       "status": "allowed"
+      }
+     }
+    ],
+    "unit_note": "host schema: utilization is the fraction of the window used (usually 0-1), resetsAt epoch seconds; emitted when rate limit info changes",
+    "five_hour": {
+     "utilization": 0.27,
+     "resets_at": 1797008400.0
+    },
+    "seven_day": {
+     "utilization": 0.57,
+     "resets_at": 1797120000.0
+    }
+   }
+  },
+  {
+   "id": "pin-triage-02-R",
+   "label": "Rp",
+   "valid_evidence": false,
+   "status": "provider_failure",
+   "accepted": true,
+   "acceptance": {
+    "status": "passed",
+    "run": 7,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+   },
+   "cost_usd": 0.256391,
+   "wall_seconds": 45.9,
+   "tokens": {
+    "input_tokens": 24,
+    "output_tokens": 3890,
+    "cache_read_input_tokens": 395150,
+    "cache_creation_input_tokens": 44482
+   },
+   "total_tokens": 443546,
+   "uncached_tokens": 48396,
+   "tool_calls": 20,
+   "bash_calls": 6,
+   "reduction": {
+    "tool_result_bytes": 58498,
+    "reduced_results": 4,
+    "native_spills": 0,
+    "recovery_reads": 4,
+    "hook_starts": {
+     "SessionStart:SessionStart:startup": 1,
+     "PreToolUse:PreToolUse:Bash": 6,
+     "PostToolUse:PostToolUse:Read": 5,
+     "PostToolUse:PostToolUse:Grep": 3,
+     "PostToolUse:PostToolUse:Bash": 4,
+     "PostToolUse:PostToolUse:Edit": 4,
+     "PostToolUseFailure:PostToolUseFailure:Grep": 2
+    }
+   },
+   "spill_files": 4,
+   "spill_nonempty_and_0600": true,
+   "integrity": {
+    "hook_outputs_seen": 4,
+    "hook_reductions": 4,
+    "stream_reduced_results": 4,
+    "results": [
+     {
+      "orig_sha256": "1b8387b7a7748585",
+      "orig_bytes": 23225,
+      "orig_lines": 240,
+      "spill_exists": true,
+      "spill_sha256": "1b8387b7a7748585",
+      "spill_bytes": 23225,
+      "spill_lines": 240,
+      "recovered_identical": true,
+      "model_facing_contains_expected_view": false
+     },
+     {
+      "orig_sha256": "5b1e7dadda028903",
+      "orig_bytes": 19736,
+      "orig_lines": 520,
+      "spill_exists": true,
+      "spill_sha256": "5b1e7dadda028903",
+      "spill_bytes": 19736,
+      "spill_lines": 520,
+      "recovered_identical": true,
+      "model_facing_contains_expected_view": false
+     },
+     {
+      "orig_sha256": "99446141a2e233d3",
+      "orig_bytes": 23219,
+      "orig_lines": 240,
+      "spill_exists": true,
+      "spill_sha256": "99446141a2e233d3",
+      "spill_bytes": 23219,
+      "spill_lines": 240,
+      "recovered_identical": true,
+      "model_facing_contains_expected_view": false
+     },
+     {
+      "orig_sha256": "6464f5adfcc819e9",
+      "orig_bytes": 23204,
+      "orig_lines": 240,
+      "spill_exists": true,
+      "spill_sha256": "6464f5adfcc819e9",
+      "spill_bytes": 23204,
+      "spill_lines": 240,
+      "recovered_identical": true,
+      "model_facing_contains_expected_view": false
+     }
+    ],
+    "unmatched_stream_results": 4
+   },
+   "quota_observation": {
+    "source": "stream rate_limit_event",
+    "events": 3,
+    "sequence": [
+     {
+      "five_hour": {
+       "utilization": 0.27,
+       "resets_at": 1797008400.0,
+       "status": "allowed"
+      },
+      "seven_day": {
+       "utilization": 0.57,
+       "resets_at": 1797120000.0,
+       "status": "allowed"
+      }
+     },
+     {
+      "five_hour": {
+       "utilization": 0.28,
+       "resets_at": 1797008400.0,
+       "status": "allowed"
+      },
+      "seven_day": {
+       "utilization": 0.57,
+       "resets_at": 1797120000.0,
+       "status": "allowed"
+      }
+     },
+     {
+      "five_hour": {
+       "utilization": 0.29,
+       "resets_at": 1797008400.0,
+       "status": "allowed"
+      },
+      "seven_day": {
+       "utilization": 0.57,
+       "resets_at": 1797120000.0,
+       "status": "allowed"
+      }
+     }
+    ],
+    "unit_note": "host schema: utilization is the fraction of the window used (usually 0-1), resetsAt epoch seconds; emitted when rate limit info changes",
+    "five_hour": {
+     "utilization": 0.29,
+     "resets_at": 1797008400.0
+    },
+    "seven_day": {
+     "utilization": 0.57,
+     "resets_at": 1797120000.0
+    }
+   }
+  },
+  {
+   "stopped_after": "pin-triage-02-R",
+   "reason": "invalid_evidence"
+  }
+ ],
+ "total_spend_usd": 0.5428,
+ "note": "targeted mechanism benchmark, n=4 per arm: descriptive only. Provider tokens and API-equivalent cost; quota observational; no quota inference from tokens."
+}
