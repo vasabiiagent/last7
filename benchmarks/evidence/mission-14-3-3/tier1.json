@@ -14,38 +14,2107 @@
   "G"
  ],
  "per_block": 5,
- "stop_reason": "INVALID evidence at diff-review-c-01-A ({'complete_and_confirmed': False, 'diff_delivered': True, 'not_host_persisted': False, 'rtk_engaged_not_gateway_not_native': True})",
+ "stop_reason": "completed 51 sessions",
  "sessions": [
   {
    "id": "diff-review-c-01-A",
    "arm": "A",
-   "status": "protocol_mismatch",
+   "status": "complete",
    "accepted": true,
-   "cost_usd": 0.07372740000000001,
-   "wall_seconds": 27.4,
+   "cost_usd": 0.0688928,
+   "wall_seconds": 22.8,
    "reading": {
-    "five": 0.01,
+    "five": 0.04,
     "five_reset": 1796962200.0,
-    "seven": 0.5,
+    "seven": 0.51,
+    "seven_reset": 1797120000.0,
+    "events": 1
+   },
+   "t_end": 1796945520.9,
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "no_optimizer_acted": true
+   },
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "host_persisted_output": true,
+   "tool_calls": 12,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 14,
+    "output_tokens": 2245,
+    "cache_read_input_tokens": 84788,
+    "cache_creation_input_tokens": 9484
+   }
+  },
+  {
+   "id": "diff-review-c-02-A",
+   "arm": "A",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.0821661,
+   "wall_seconds": 24.2,
+   "reading": {
+    "five": 0.05,
+    "five_reset": 1796962200.0,
+    "seven": 0.51,
+    "seven_reset": 1797120000.0,
+    "events": 1
+   },
+   "t_end": 1796945545.8,
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "no_optimizer_acted": true
+   },
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "host_persisted_output": true,
+   "tool_calls": 14,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 18,
+    "output_tokens": 2526,
+    "cache_read_input_tokens": 116381,
+    "cache_creation_input_tokens": 11308
+   }
+  },
+  {
+   "id": "diff-review-c-03-A",
+   "arm": "A",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.074924,
+   "wall_seconds": 25.6,
+   "reading": {
+    "five": 0.06,
+    "five_reset": 1796962200.0,
+    "seven": 0.51,
     "seven_reset": 1797120000.0,
     "events": 2
    },
-   "t_end": 1796944489.7,
-   "valid_evidence": false,
+   "t_end": 1796945572.1,
+   "valid_evidence": true,
    "validity": {
-    "complete_and_confirmed": false,
+    "complete_and_confirmed": true,
     "diff_delivered": true,
-    "not_host_persisted": false,
-    "rtk_engaged_not_gateway_not_native": true
+    "no_optimizer_acted": true
    },
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "host_persisted_output": true,
    "tool_calls": 13,
    "tokens_reported_not_used_for_quota": {
     "input_tokens": 16,
-    "output_tokens": 2452,
-    "cache_read_input_tokens": 98554,
-    "cache_creation_input_tokens": 9830
+    "output_tokens": 2546,
+    "cache_read_input_tokens": 98600,
+    "cache_creation_input_tokens": 9893
+   }
+  },
+  {
+   "id": "diff-review-c-04-A",
+   "arm": "A",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.0729209,
+   "wall_seconds": 24.0,
+   "reading": {
+    "five": 0.06,
+    "five_reset": 1796962200.0,
+    "seven": 0.51,
+    "seven_reset": 1797120000.0,
+    "events": 1
+   },
+   "t_end": 1796945596.9,
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "no_optimizer_acted": true
+   },
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "host_persisted_output": true,
+   "tool_calls": 12,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 14,
+    "output_tokens": 2531,
+    "cache_read_input_tokens": 84749,
+    "cache_creation_input_tokens": 9777
+   }
+  },
+  {
+   "id": "diff-review-c-05-A",
+   "arm": "A",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.0703725,
+   "wall_seconds": 22.1,
+   "reading": {
+    "five": 0.07,
+    "five_reset": 1796962200.0,
+    "seven": 0.51,
+    "seven_reset": 1797120000.0,
+    "events": 2
+   },
+   "t_end": 1796945619.6,
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "no_optimizer_acted": true
+   },
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "host_persisted_output": true,
+   "tool_calls": 12,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 14,
+    "output_tokens": 2352,
+    "cache_read_input_tokens": 84765,
+    "cache_creation_input_tokens": 9587
+   }
+  },
+  {
+   "id": "diff-review-c-06-A",
+   "arm": "A",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.0706133,
+   "wall_seconds": 23.7,
+   "reading": {
+    "five": 0.07,
+    "five_reset": 1796962200.0,
+    "seven": 0.51,
+    "seven_reset": 1797120000.0,
+    "events": 1
+   },
+   "t_end": 1796945644.0,
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "no_optimizer_acted": true
+   },
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "host_persisted_output": true,
+   "tool_calls": 12,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 14,
+    "output_tokens": 2378,
+    "cache_read_input_tokens": 84813,
+    "cache_creation_input_tokens": 9581
+   }
+  },
+  {
+   "id": "diff-review-c-07-G",
+   "arm": "G",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.0573484,
+   "wall_seconds": 16.4,
+   "reading": {
+    "five": 0.08,
+    "five_reset": 1796962200.0,
+    "seven": 0.51,
+    "seven_reset": 1797120000.0,
+    "events": 2
+   },
+   "t_end": 1796945661.1,
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "not_host_persisted": true,
+    "gateway_marker_with_trusted_sha": true,
+    "no_fail_open_diagnostic": true,
+    "spill_equals_trusted_sha": true,
+    "delivered_below_host_limit": true
+   },
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "host_persisted_output": false,
+   "tool_calls": 5,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 10,
+    "output_tokens": 1592,
+    "cache_read_input_tokens": 57444,
+    "cache_creation_input_tokens": 8916
+   }
+  },
+  {
+   "id": "diff-review-c-08-G",
+   "arm": "G",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.0527885,
+   "wall_seconds": 14.8,
+   "reading": {
+    "five": 0.08,
+    "five_reset": 1796962200.0,
+    "seven": 0.51,
+    "seven_reset": 1797120000.0,
+    "events": 1
+   },
+   "t_end": 1796945676.6,
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "not_host_persisted": true,
+    "gateway_marker_with_trusted_sha": true,
+    "no_fail_open_diagnostic": true,
+    "spill_equals_trusted_sha": true,
+    "delivered_below_host_limit": true
+   },
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "host_persisted_output": false,
+   "tool_calls": 5,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 10,
+    "output_tokens": 1491,
+    "cache_read_input_tokens": 58225,
+    "cache_creation_input_tokens": 8009
+   }
+  },
+  {
+   "id": "diff-review-c-09-G",
+   "arm": "G",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.0502208,
+   "wall_seconds": 13.6,
+   "reading": {
+    "five": 0.08,
+    "five_reset": 1796962200.0,
+    "seven": 0.51,
+    "seven_reset": 1797120000.0,
+    "events": 1
+   },
+   "t_end": 1796945690.9,
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "not_host_persisted": true,
+    "gateway_marker_with_trusted_sha": true,
+    "no_fail_open_diagnostic": true,
+    "spill_equals_trusted_sha": true,
+    "delivered_below_host_limit": true
+   },
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "host_persisted_output": false,
+   "tool_calls": 4,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 8,
+    "output_tokens": 1415,
+    "cache_read_input_tokens": 43788,
+    "cache_creation_input_tokens": 7919
+   }
+  },
+  {
+   "id": "diff-review-c-10-G",
+   "arm": "G",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.0530852,
+   "wall_seconds": 15.7,
+   "reading": {
+    "five": 0.09,
+    "five_reset": 1796962200.0,
+    "seven": 0.51,
+    "seven_reset": 1797120000.0,
+    "events": 1
+   },
+   "t_end": 1796945707.3,
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "not_host_persisted": true,
+    "gateway_marker_with_trusted_sha": true,
+    "no_fail_open_diagnostic": true,
+    "spill_equals_trusted_sha": true,
+    "delivered_below_host_limit": true
+   },
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "host_persisted_output": false,
+   "tool_calls": 5,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 10,
+    "output_tokens": 1524,
+    "cache_read_input_tokens": 58212,
+    "cache_creation_input_tokens": 8001
+   }
+  },
+  {
+   "id": "diff-review-c-11-G",
+   "arm": "G",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.0533983,
+   "wall_seconds": 15.2,
+   "reading": {
+    "five": 0.09,
+    "five_reset": 1796962200.0,
+    "seven": 0.51,
+    "seven_reset": 1797120000.0,
+    "events": 1
+   },
+   "t_end": 1796945723.2,
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "not_host_persisted": true,
+    "gateway_marker_with_trusted_sha": true,
+    "no_fail_open_diagnostic": true,
+    "spill_equals_trusted_sha": true,
+    "delivered_below_host_limit": true
+   },
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "host_persisted_output": false,
+   "tool_calls": 5,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 10,
+    "output_tokens": 1538,
+    "cache_read_input_tokens": 58263,
+    "cache_creation_input_tokens": 8043
+   }
+  },
+  {
+   "id": "diff-review-c-12-G",
+   "arm": "G",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.0539886,
+   "wall_seconds": 15.6,
+   "reading": {
+    "five": 0.1,
+    "five_reset": 1796962200.0,
+    "seven": 0.51,
+    "seven_reset": 1797120000.0,
+    "events": 2
+   },
+   "t_end": 1796945739.6,
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "not_host_persisted": true,
+    "gateway_marker_with_trusted_sha": true,
+    "no_fail_open_diagnostic": true,
+    "spill_equals_trusted_sha": true,
+    "delivered_below_host_limit": true
+   },
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "host_persisted_output": false,
+   "tool_calls": 6,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 10,
+    "output_tokens": 1566,
+    "cache_read_input_tokens": 58406,
+    "cache_creation_input_tokens": 8117
+   }
+  },
+  {
+   "id": "diff-review-c-13-G",
+   "arm": "G",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.0576682,
+   "wall_seconds": 19.3,
+   "reading": {
+    "five": 0.1,
+    "five_reset": 1796962200.0,
+    "seven": 0.51,
+    "seven_reset": 1797120000.0,
+    "events": 1
+   },
+   "t_end": 1796945759.7,
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "not_host_persisted": true,
+    "gateway_marker_with_trusted_sha": true,
+    "no_fail_open_diagnostic": true,
+    "spill_equals_trusted_sha": true,
+    "delivered_below_host_limit": true
+   },
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "host_persisted_output": false,
+   "tool_calls": 6,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 14,
+    "output_tokens": 1597,
+    "cache_read_input_tokens": 86902,
+    "cache_creation_input_tokens": 8245
+   }
+  },
+  {
+   "id": "diff-review-c-14-G",
+   "arm": "G",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.0524554,
+   "wall_seconds": 14.6,
+   "reading": {
+    "five": 0.1,
+    "five_reset": 1796962200.0,
+    "seven": 0.51,
+    "seven_reset": 1797120000.0,
+    "events": 1
+   },
+   "t_end": 1796945775.0,
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "not_host_persisted": true,
+    "gateway_marker_with_trusted_sha": true,
+    "no_fail_open_diagnostic": true,
+    "spill_equals_trusted_sha": true,
+    "delivered_below_host_limit": true
+   },
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "host_persisted_output": false,
+   "tool_calls": 5,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 10,
+    "output_tokens": 1470,
+    "cache_read_input_tokens": 58194,
+    "cache_creation_input_tokens": 7979
+   }
+  },
+  {
+   "id": "diff-review-c-15-G",
+   "arm": "G",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.05134180000000001,
+   "wall_seconds": 14.4,
+   "reading": {
+    "five": 0.11,
+    "five_reset": 1796962200.0,
+    "seven": 0.51,
+    "seven_reset": 1797120000.0,
+    "events": 1
+   },
+   "t_end": 1796945790.0,
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "not_host_persisted": true,
+    "gateway_marker_with_trusted_sha": true,
+    "no_fail_open_diagnostic": true,
+    "spill_equals_trusted_sha": true,
+    "delivered_below_host_limit": true
+   },
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "host_persisted_output": false,
+   "tool_calls": 5,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 10,
+    "output_tokens": 1329,
+    "cache_read_input_tokens": 58318,
+    "cache_creation_input_tokens": 8050
+   }
+  },
+  {
+   "id": "diff-review-c-16-G",
+   "arm": "G",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.0517566,
+   "wall_seconds": 14.6,
+   "reading": {
+    "five": 0.11,
+    "five_reset": 1796962200.0,
+    "seven": 0.51,
+    "seven_reset": 1797120000.0,
+    "events": 1
+   },
+   "t_end": 1796945805.2,
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "not_host_persisted": true,
+    "gateway_marker_with_trusted_sha": true,
+    "no_fail_open_diagnostic": true,
+    "spill_equals_trusted_sha": true,
+    "delivered_below_host_limit": true
+   },
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "host_persisted_output": false,
+   "tool_calls": 5,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 10,
+    "output_tokens": 1420,
+    "cache_read_input_tokens": 58166,
+    "cache_creation_input_tokens": 7930
+   }
+  },
+  {
+   "id": "diff-review-c-17-A",
+   "arm": "A",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.0683164,
+   "wall_seconds": 22.7,
+   "reading": {
+    "five": 0.12,
+    "five_reset": 1796962200.0,
+    "seven": 0.52,
+    "seven_reset": 1797120000.0,
+    "events": 3
+   },
+   "t_end": 1796945828.6,
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "no_optimizer_acted": true
+   },
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "host_persisted_output": true,
+   "tool_calls": 12,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 14,
+    "output_tokens": 2199,
+    "cache_read_input_tokens": 84824,
+    "cache_creation_input_tokens": 9454
+   }
+  },
+  {
+   "id": "diff-review-c-18-A",
+   "arm": "A",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.0774894,
+   "wall_seconds": 25.8,
+   "reading": {
+    "five": 0.12,
+    "five_reset": 1796962200.0,
+    "seven": 0.52,
+    "seven_reset": 1797120000.0,
+    "events": 1
+   },
+   "t_end": 1796945855.1,
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "no_optimizer_acted": true
+   },
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "host_persisted_output": true,
+   "tool_calls": 14,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 16,
+    "output_tokens": 2673,
+    "cache_read_input_tokens": 99714,
+    "cache_creation_input_tokens": 10189
+   }
+  },
+  {
+   "id": "diff-review-c-19-A",
+   "arm": "A",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.06820620000000001,
+   "wall_seconds": 22.6,
+   "reading": {
+    "five": 0.13,
+    "five_reset": 1796962200.0,
+    "seven": 0.52,
+    "seven_reset": 1797120000.0,
+    "events": 2
+   },
+   "t_end": 1796945878.4,
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "no_optimizer_acted": true
+   },
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "host_persisted_output": true,
+   "tool_calls": 12,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 14,
+    "output_tokens": 2197,
+    "cache_read_input_tokens": 84122,
+    "cache_creation_input_tokens": 9449
+   }
+  },
+  {
+   "id": "diff-review-c-20-A",
+   "arm": "A",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.0707884,
+   "wall_seconds": 21.5,
+   "reading": {
+    "five": 0.13,
+    "five_reset": 1796962200.0,
+    "seven": 0.52,
+    "seven_reset": 1797120000.0,
+    "events": 1
+   },
+   "t_end": 1796945900.6,
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "no_optimizer_acted": true
+   },
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "host_persisted_output": true,
+   "tool_calls": 12,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 14,
+    "output_tokens": 2378,
+    "cache_read_input_tokens": 84844,
+    "cache_creation_input_tokens": 9624
+   }
+  },
+  {
+   "id": "diff-review-c-21-A",
+   "arm": "A",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.0700796,
+   "wall_seconds": 23.9,
+   "reading": {
+    "five": 0.14,
+    "five_reset": 1796962200.0,
+    "seven": 0.52,
+    "seven_reset": 1797120000.0,
+    "events": 2
+   },
+   "t_end": 1796945925.3,
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "no_optimizer_acted": true
+   },
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "host_persisted_output": true,
+   "tool_calls": 13,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 16,
+    "output_tokens": 2208,
+    "cache_read_input_tokens": 98396,
+    "cache_creation_input_tokens": 9532
+   }
+  },
+  {
+   "id": "diff-review-c-22-A",
+   "arm": "A",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.0718449,
+   "wall_seconds": 23.4,
+   "reading": {
+    "five": 0.14,
+    "five_reset": 1796962200.0,
+    "seven": 0.52,
+    "seven_reset": 1797120000.0,
+    "events": 1
+   },
+   "t_end": 1796945949.3,
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "no_optimizer_acted": true
+   },
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "host_persisted_output": true,
+   "tool_calls": 12,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 14,
+    "output_tokens": 2465,
+    "cache_read_input_tokens": 84789,
+    "cache_creation_input_tokens": 9672
+   }
+  },
+  {
+   "id": "diff-review-c-23-A",
+   "arm": "A",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.0708294,
+   "wall_seconds": 22.5,
+   "reading": {
+    "five": 0.15,
+    "five_reset": 1796962200.0,
+    "seven": 0.52,
+    "seven_reset": 1797120000.0,
+    "events": 2
+   },
+   "t_end": 1796945972.6,
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "no_optimizer_acted": true
+   },
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "host_persisted_output": true,
+   "tool_calls": 13,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 16,
+    "output_tokens": 2261,
+    "cache_read_input_tokens": 98514,
+    "cache_creation_input_tokens": 9584
+   }
+  },
+  {
+   "id": "diff-review-c-24-A",
+   "arm": "A",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.07767120000000001,
+   "wall_seconds": 21.4,
+   "reading": {
+    "five": 0.16,
+    "five_reset": 1796962200.0,
+    "seven": 0.52,
+    "seven_reset": 1797120000.0,
+    "events": 2
+   },
+   "t_end": 1796945994.7,
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "no_optimizer_acted": true
+   },
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "host_persisted_output": true,
+   "tool_calls": 13,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 14,
+    "output_tokens": 2441,
+    "cache_read_input_tokens": 86252,
+    "cache_creation_input_tokens": 11152
+   }
+  },
+  {
+   "id": "diff-review-c-25-A",
+   "arm": "A",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.0716655,
+   "wall_seconds": 23.3,
+   "reading": {
+    "five": 0.16,
+    "five_reset": 1796962200.0,
+    "seven": 0.52,
+    "seven_reset": 1797120000.0,
+    "events": 1
+   },
+   "t_end": 1796946018.8,
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "no_optimizer_acted": true
+   },
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "host_persisted_output": true,
+   "tool_calls": 13,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 16,
+    "output_tokens": 2329,
+    "cache_read_input_tokens": 98355,
+    "cache_creation_input_tokens": 9627
+   }
+  },
+  {
+   "id": "diff-review-c-26-A",
+   "arm": "A",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.07586989999999999,
+   "wall_seconds": 23.3,
+   "reading": {
+    "five": 0.17,
+    "five_reset": 1796962200.0,
+    "seven": 0.52,
+    "seven_reset": 1797120000.0,
+    "events": 2
+   },
+   "t_end": 1796946042.7,
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "no_optimizer_acted": true
+   },
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "host_persisted_output": true,
+   "tool_calls": 10,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 18,
+    "output_tokens": 2296,
+    "cache_read_input_tokens": 117699,
+    "cache_creation_input_tokens": 10276
+   }
+  },
+  {
+   "id": "diff-review-c-27-G",
+   "arm": "G",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.0546473,
+   "wall_seconds": 15.9,
+   "reading": {
+    "five": 0.17,
+    "five_reset": 1796962200.0,
+    "seven": 0.52,
+    "seven_reset": 1797120000.0,
+    "events": 1
+   },
+   "t_end": 1796946059.3,
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "not_host_persisted": true,
+    "gateway_marker_with_trusted_sha": true,
+    "no_fail_open_diagnostic": true,
+    "spill_equals_trusted_sha": true,
+    "delivered_below_host_limit": true
+   },
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "host_persisted_output": false,
+   "tool_calls": 5,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 10,
+    "output_tokens": 1623,
+    "cache_read_input_tokens": 58213,
+    "cache_creation_input_tokens": 8144
+   }
+  },
+  {
+   "id": "diff-review-c-28-G",
+   "arm": "G",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.0551927,
+   "wall_seconds": 16.5,
+   "reading": {
+    "five": 0.17,
+    "five_reset": 1796962200.0,
+    "seven": 0.52,
+    "seven_reset": 1797120000.0,
+    "events": 1
+   },
+   "t_end": 1796946076.5,
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "not_host_persisted": true,
+    "gateway_marker_with_trusted_sha": true,
+    "no_fail_open_diagnostic": true,
+    "spill_equals_trusted_sha": true,
+    "delivered_below_host_limit": true
+   },
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "host_persisted_output": false,
+   "tool_calls": 5,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 10,
+    "output_tokens": 1659,
+    "cache_read_input_tokens": 58187,
+    "cache_creation_input_tokens": 8191
+   }
+  },
+  {
+   "id": "diff-review-c-29-G",
+   "arm": "G",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.05267000000000001,
+   "wall_seconds": 15.2,
+   "reading": {
+    "five": 0.18,
+    "five_reset": 1796962200.0,
+    "seven": 0.52,
+    "seven_reset": 1797120000.0,
+    "events": 1
+   },
+   "t_end": 1796946092.4,
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "not_host_persisted": true,
+    "gateway_marker_with_trusted_sha": true,
+    "no_fail_open_diagnostic": true,
+    "spill_equals_trusted_sha": true,
+    "delivered_below_host_limit": true
+   },
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "host_persisted_output": false,
+   "tool_calls": 5,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 10,
+    "output_tokens": 1462,
+    "cache_read_input_tokens": 58260,
+    "cache_creation_input_tokens": 8051
+   }
+  },
+  {
+   "id": "diff-review-c-30-G",
+   "arm": "G",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.0536798,
+   "wall_seconds": 15.3,
+   "reading": {
+    "five": 0.18,
+    "five_reset": 1796962200.0,
+    "seven": 0.52,
+    "seven_reset": 1797120000.0,
+    "events": 1
+   },
+   "t_end": 1796946108.3,
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "not_host_persisted": true,
+    "gateway_marker_with_trusted_sha": true,
+    "no_fail_open_diagnostic": true,
+    "spill_equals_trusted_sha": true,
+    "delivered_below_host_limit": true
+   },
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "host_persisted_output": false,
+   "tool_calls": 5,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 10,
+    "output_tokens": 1539,
+    "cache_read_input_tokens": 58298,
+    "cache_creation_input_tokens": 8110
+   }
+  },
+  {
+   "id": "diff-review-c-31-G",
+   "arm": "G",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.0544293,
+   "wall_seconds": 16.8,
+   "reading": {
+    "five": 0.19,
+    "five_reset": 1796962200.0,
+    "seven": 0.52,
+    "seven_reset": 1797120000.0,
+    "events": 2
+   },
+   "t_end": 1796946125.9,
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "not_host_persisted": true,
+    "gateway_marker_with_trusted_sha": true,
+    "no_fail_open_diagnostic": true,
+    "spill_equals_trusted_sha": true,
+    "delivered_below_host_limit": true
+   },
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "host_persisted_output": false,
+   "tool_calls": 5,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 10,
+    "output_tokens": 1602,
+    "cache_read_input_tokens": 58253,
+    "cache_creation_input_tokens": 8141
+   }
+  },
+  {
+   "id": "diff-review-c-32-G",
+   "arm": "G",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.055518599999999994,
+   "wall_seconds": 15.8,
+   "reading": {
+    "five": 0.19,
+    "five_reset": 1796962200.0,
+    "seven": 0.52,
+    "seven_reset": 1797120000.0,
+    "events": 1
+   },
+   "t_end": 1796946142.3,
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "not_host_persisted": true,
+    "gateway_marker_with_trusted_sha": true,
+    "no_fail_open_diagnostic": true,
+    "spill_equals_trusted_sha": true,
+    "delivered_below_host_limit": true
+   },
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "host_persisted_output": false,
+   "tool_calls": 5,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 10,
+    "output_tokens": 1694,
+    "cache_read_input_tokens": 58306,
+    "cache_creation_input_tokens": 8182
+   }
+  },
+  {
+   "id": "diff-review-c-33-G",
+   "arm": "G",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.0531315,
+   "wall_seconds": 15.5,
+   "reading": {
+    "five": 0.19,
+    "five_reset": 1796962200.0,
+    "seven": 0.52,
+    "seven_reset": 1797120000.0,
+    "events": 1
+   },
+   "t_end": 1796946158.6,
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "not_host_persisted": true,
+    "gateway_marker_with_trusted_sha": true,
+    "no_fail_open_diagnostic": true,
+    "spill_equals_trusted_sha": true,
+    "delivered_below_host_limit": true
+   },
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "host_persisted_output": false,
+   "tool_calls": 5,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 10,
+    "output_tokens": 1516,
+    "cache_read_input_tokens": 58235,
+    "cache_creation_input_tokens": 8032
+   }
+  },
+  {
+   "id": "diff-review-c-34-G",
+   "arm": "G",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.056845599999999996,
+   "wall_seconds": 17.0,
+   "reading": {
+    "five": 0.2,
+    "five_reset": 1796962200.0,
+    "seven": 0.52,
+    "seven_reset": 1797120000.0,
+    "events": 1
+   },
+   "t_end": 1796946176.2,
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "not_host_persisted": true,
+    "gateway_marker_with_trusted_sha": true,
+    "no_fail_open_diagnostic": true,
+    "spill_equals_trusted_sha": true,
+    "delivered_below_host_limit": true
+   },
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "host_persisted_output": false,
+   "tool_calls": 6,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 12,
+    "output_tokens": 1641,
+    "cache_read_input_tokens": 72996,
+    "cache_creation_input_tokens": 8278
+   }
+  },
+  {
+   "id": "diff-review-c-35-G",
+   "arm": "G",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.0539771,
+   "wall_seconds": 15.8,
+   "reading": {
+    "five": 0.2,
+    "five_reset": 1796962200.0,
+    "seven": 0.52,
+    "seven_reset": 1797120000.0,
+    "events": 1
+   },
+   "t_end": 1796946192.6,
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "not_host_persisted": true,
+    "gateway_marker_with_trusted_sha": true,
+    "no_fail_open_diagnostic": true,
+    "spill_equals_trusted_sha": true,
+    "delivered_below_host_limit": true
+   },
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "host_persisted_output": false,
+   "tool_calls": 5,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 10,
+    "output_tokens": 1583,
+    "cache_read_input_tokens": 58271,
+    "cache_creation_input_tokens": 8075
+   }
+  },
+  {
+   "id": "diff-review-c-36-G",
+   "arm": "G",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.05507480000000001,
+   "wall_seconds": 16.2,
+   "reading": {
+    "five": 0.21,
+    "five_reset": 1796962200.0,
+    "seven": 0.52,
+    "seven_reset": 1797120000.0,
+    "events": 2
+   },
+   "t_end": 1796946209.5,
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "not_host_persisted": true,
+    "gateway_marker_with_trusted_sha": true,
+    "no_fail_open_diagnostic": true,
+    "spill_equals_trusted_sha": true,
+    "delivered_below_host_limit": true
+   },
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "host_persisted_output": false,
+   "tool_calls": 5,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 10,
+    "output_tokens": 1637,
+    "cache_read_input_tokens": 58368,
+    "cache_creation_input_tokens": 8212
+   }
+  },
+  {
+   "id": "diff-review-c-37-A",
+   "arm": "A",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.0730998,
+   "wall_seconds": 23.6,
+   "reading": {
+    "five": 0.21,
+    "five_reset": 1796962200.0,
+    "seven": 0.52,
+    "seven_reset": 1797120000.0,
+    "events": 1
+   },
+   "t_end": 1796946233.8,
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "no_optimizer_acted": true
+   },
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "host_persisted_output": true,
+   "tool_calls": 13,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 16,
+    "output_tokens": 2410,
+    "cache_read_input_tokens": 98638,
+    "cache_creation_input_tokens": 9776
+   }
+  },
+  {
+   "id": "diff-review-c-38-A",
+   "arm": "A",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.07092,
+   "wall_seconds": 24.1,
+   "reading": {
+    "five": 0.22,
+    "five_reset": 1796962200.0,
+    "seven": 0.52,
+    "seven_reset": 1797120000.0,
+    "events": 2
+   },
+   "t_end": 1796946258.8,
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "no_optimizer_acted": true
+   },
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "host_persisted_output": true,
+   "tool_calls": 13,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 16,
+    "output_tokens": 2270,
+    "cache_read_input_tokens": 98440,
+    "cache_creation_input_tokens": 9586
+   }
+  },
+  {
+   "id": "diff-review-c-39-A",
+   "arm": "A",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.0724275,
+   "wall_seconds": 24.2,
+   "reading": {
+    "five": 0.22,
+    "five_reset": 1796962200.0,
+    "seven": 0.52,
+    "seven_reset": 1797120000.0,
+    "events": 1
+   },
+   "t_end": 1796946283.8,
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "no_optimizer_acted": true
+   },
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "host_persisted_output": true,
+   "tool_calls": 12,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 14,
+    "output_tokens": 2505,
+    "cache_read_input_tokens": 84815,
+    "cache_creation_input_tokens": 9717
+   }
+  },
+  {
+   "id": "diff-review-c-40-A",
+   "arm": "A",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.07307100000000001,
+   "wall_seconds": 24.2,
+   "reading": {
+    "five": 0.23,
+    "five_reset": 1796962200.0,
+    "seven": 0.52,
+    "seven_reset": 1797120000.0,
+    "events": 2
+   },
+   "t_end": 1796946308.7,
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "no_optimizer_acted": true
+   },
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "host_persisted_output": true,
+   "tool_calls": 9,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 16,
+    "output_tokens": 2217,
+    "cache_read_input_tokens": 101370,
+    "cache_creation_input_tokens": 10183
+   }
+  },
+  {
+   "id": "diff-review-c-41-A",
+   "arm": "A",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.0681464,
+   "wall_seconds": 20.2,
+   "reading": {
+    "five": 0.23,
+    "five_reset": 1796962200.0,
+    "seven": 0.52,
+    "seven_reset": 1797120000.0,
+    "events": 1
+   },
+   "t_end": 1796946329.5,
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "no_optimizer_acted": true
+   },
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "host_persisted_output": true,
+   "tool_calls": 12,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 14,
+    "output_tokens": 2191,
+    "cache_read_input_tokens": 84804,
+    "cache_creation_input_tokens": 9432
+   }
+  },
+  {
+   "id": "diff-review-c-42-A",
+   "arm": "A",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.0711542,
+   "wall_seconds": 23.6,
+   "reading": {
+    "five": 0.24,
+    "five_reset": 1796962200.0,
+    "seven": 0.53,
+    "seven_reset": 1797120000.0,
+    "events": 2
+   },
+   "t_end": 1796946353.8,
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "no_optimizer_acted": true
+   },
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "host_persisted_output": true,
+   "tool_calls": 12,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 14,
+    "output_tokens": 2414,
+    "cache_read_input_tokens": 84422,
+    "cache_creation_input_tokens": 9636
+   }
+  },
+  {
+   "id": "diff-review-c-43-A",
+   "arm": "A",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.0743441,
+   "wall_seconds": 24.7,
+   "reading": {
+    "five": 0.24,
+    "five_reset": 1796962200.0,
+    "seven": 0.53,
+    "seven_reset": 1797120000.0,
+    "events": 1
+   },
+   "t_end": 1796946379.0,
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "no_optimizer_acted": true
+   },
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "host_persisted_output": true,
+   "tool_calls": 13,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 16,
+    "output_tokens": 2495,
+    "cache_read_input_tokens": 98501,
+    "cache_creation_input_tokens": 9878
+   }
+  },
+  {
+   "id": "diff-review-c-44-A",
+   "arm": "A",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.0742488,
+   "wall_seconds": 25.6,
+   "reading": {
+    "five": 0.25,
+    "five_reset": 1796962200.0,
+    "seven": 0.53,
+    "seven_reset": 1797120000.0,
+    "events": 1
+   },
+   "t_end": 1796946405.2,
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "no_optimizer_acted": true
+   },
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "host_persisted_output": true,
+   "tool_calls": 8,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 16,
+    "output_tokens": 2377,
+    "cache_read_input_tokens": 101548,
+    "cache_creation_input_tokens": 10073
+   }
+  },
+  {
+   "id": "diff-review-c-45-A",
+   "arm": "A",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.0758627,
+   "wall_seconds": 21.0,
+   "reading": {
+    "five": 0.26,
+    "five_reset": 1796962200.0,
+    "seven": 0.53,
+    "seven_reset": 1797120000.0,
+    "events": 2
+   },
+   "t_end": 1796946426.8,
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "no_optimizer_acted": true
+   },
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "host_persisted_output": true,
+   "tool_calls": 13,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 14,
+    "output_tokens": 2299,
+    "cache_read_input_tokens": 86247,
+    "cache_creation_input_tokens": 11055
+   }
+  },
+  {
+   "id": "diff-review-c-46-A",
+   "arm": "A",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.07148660000000001,
+   "wall_seconds": 23.4,
+   "reading": {
+    "five": 0.26,
+    "five_reset": 1796962200.0,
+    "seven": 0.53,
+    "seven_reset": 1797120000.0,
+    "events": 1
+   },
+   "t_end": 1796946450.8,
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "no_optimizer_acted": true
+   },
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "host_persisted_output": true,
+   "tool_calls": 13,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 16,
+    "output_tokens": 2304,
+    "cache_read_input_tokens": 98466,
+    "cache_creation_input_tokens": 9642
+   }
+  },
+  {
+   "id": "diff-review-c-47-G",
+   "arm": "G",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.0538263,
+   "wall_seconds": 16.0,
+   "reading": {
+    "five": 0.27,
+    "five_reset": 1796962200.0,
+    "seven": 0.53,
+    "seven_reset": 1797120000.0,
+    "events": 2
+   },
+   "t_end": 1796946467.3,
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "not_host_persisted": true,
+    "gateway_marker_with_trusted_sha": true,
+    "no_fail_open_diagnostic": true,
+    "spill_equals_trusted_sha": true,
+    "delivered_below_host_limit": true
+   },
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "host_persisted_output": false,
+   "tool_calls": 5,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 10,
+    "output_tokens": 1562,
+    "cache_read_input_tokens": 58303,
+    "cache_creation_input_tokens": 8089
+   }
+  },
+  {
+   "id": "diff-review-c-48-G",
+   "arm": "G",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.0561383,
+   "wall_seconds": 16.2,
+   "reading": {
+    "five": 0.27,
+    "five_reset": 1796962200.0,
+    "seven": 0.53,
+    "seven_reset": 1797120000.0,
+    "events": 1
+   },
+   "t_end": 1796946484.1,
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "not_host_persisted": true,
+    "gateway_marker_with_trusted_sha": true,
+    "no_fail_open_diagnostic": true,
+    "spill_equals_trusted_sha": true,
+    "delivered_below_host_limit": true
+   },
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "host_persisted_output": false,
+   "tool_calls": 6,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 10,
+    "output_tokens": 1674,
+    "cache_read_input_tokens": 58503,
+    "cache_creation_input_tokens": 8382
+   }
+  },
+  {
+   "id": "diff-review-c-49-G",
+   "arm": "G",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.0534897,
+   "wall_seconds": 15.2,
+   "reading": {
+    "five": 0.27,
+    "five_reset": 1796962200.0,
+    "seven": 0.53,
+    "seven_reset": 1797120000.0,
+    "events": 1
+   },
+   "t_end": 1796946499.8,
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "not_host_persisted": true,
+    "gateway_marker_with_trusted_sha": true,
+    "no_fail_open_diagnostic": true,
+    "spill_equals_trusted_sha": true,
+    "delivered_below_host_limit": true
+   },
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "host_persisted_output": false,
+   "tool_calls": 5,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 10,
+    "output_tokens": 1557,
+    "cache_read_input_tokens": 58277,
+    "cache_creation_input_tokens": 8018
+   }
+  },
+  {
+   "id": "diff-review-c-50-G",
+   "arm": "G",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.0539435,
+   "wall_seconds": 15.1,
+   "reading": {
+    "five": 0.28,
+    "five_reset": 1796962200.0,
+    "seven": 0.53,
+    "seven_reset": 1797120000.0,
+    "events": 2
+   },
+   "t_end": 1796946515.5,
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "not_host_persisted": true,
+    "gateway_marker_with_trusted_sha": true,
+    "no_fail_open_diagnostic": true,
+    "spill_equals_trusted_sha": true,
+    "delivered_below_host_limit": true
+   },
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "host_persisted_output": false,
+   "tool_calls": 5,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 10,
+    "output_tokens": 1569,
+    "cache_read_input_tokens": 58255,
+    "cache_creation_input_tokens": 8102
+   }
+  },
+  {
+   "id": "diff-review-c-51-G",
+   "arm": "G",
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.052910399999999996,
+   "wall_seconds": 14.6,
+   "reading": {
+    "five": 0.28,
+    "five_reset": 1796962200.0,
+    "seven": 0.53,
+    "seven_reset": 1797120000.0,
+    "events": 1
+   },
+   "t_end": 1796946530.7,
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "not_host_persisted": true,
+    "gateway_marker_with_trusted_sha": true,
+    "no_fail_open_diagnostic": true,
+    "spill_equals_trusted_sha": true,
+    "delivered_below_host_limit": true
+   },
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "host_persisted_output": false,
+   "tool_calls": 5,
+   "tokens_reported_not_used_for_quota": {
+    "input_tokens": 10,
+    "output_tokens": 1486,
+    "cache_read_input_tokens": 58264,
+    "cache_creation_input_tokens": 8051
    }
   }
  ],
- "analysis": "INCOMPLETE: not analysed as a controlled comparison"
+ "analysis": {
+  "design": {
+   "order": [
+    "A",
+    "G",
+    "G",
+    "A",
+    "A",
+    "G",
+    "G",
+    "A",
+    "A",
+    "G"
+   ],
+   "sessions_per_block": 5
+  },
+  "windows": {
+   "five_hour": {
+    "blocks_used": 10,
+    "excluded": [],
+    "blocks": [
+     {
+      "block": 0,
+      "arm": "A",
+      "points": 3.0,
+      "accepted": 5,
+      "sessions": 5,
+      "pts_per_accepted": 0.6
+     },
+     {
+      "block": 1,
+      "arm": "G",
+      "points": 2.0,
+      "accepted": 5,
+      "sessions": 5,
+      "pts_per_accepted": 0.4
+     },
+     {
+      "block": 2,
+      "arm": "G",
+      "points": 2.0,
+      "accepted": 5,
+      "sessions": 5,
+      "pts_per_accepted": 0.4
+     },
+     {
+      "block": 3,
+      "arm": "A",
+      "points": 3.0,
+      "accepted": 5,
+      "sessions": 5,
+      "pts_per_accepted": 0.6
+     },
+     {
+      "block": 4,
+      "arm": "A",
+      "points": 3.0,
+      "accepted": 5,
+      "sessions": 5,
+      "pts_per_accepted": 0.6
+     },
+     {
+      "block": 5,
+      "arm": "G",
+      "points": 2.0,
+      "accepted": 5,
+      "sessions": 5,
+      "pts_per_accepted": 0.4
+     },
+     {
+      "block": 6,
+      "arm": "G",
+      "points": 2.0,
+      "accepted": 5,
+      "sessions": 5,
+      "pts_per_accepted": 0.4
+     },
+     {
+      "block": 7,
+      "arm": "A",
+      "points": 2.0,
+      "accepted": 5,
+      "sessions": 5,
+      "pts_per_accepted": 0.4
+     },
+     {
+      "block": 8,
+      "arm": "A",
+      "points": 3.0,
+      "accepted": 5,
+      "sessions": 5,
+      "pts_per_accepted": 0.6
+     },
+     {
+      "block": 9,
+      "arm": "G",
+      "points": 2.0,
+      "accepted": 5,
+      "sessions": 5,
+      "pts_per_accepted": 0.4
+     }
+    ],
+    "native_pts_per_accepted_task": 0.56,
+    "adaptive_pts_per_accepted_task": 0.4,
+    "difference_pts": -0.16,
+    "difference_interval_95": [
+     -0.271,
+     -0.049
+    ],
+    "df": 4,
+    "relative_change_vs_native": -0.286,
+    "relative_interval_delta_method": [
+     -0.484,
+     -0.087
+    ],
+    "accepted": {
+     "A": 25,
+     "G": 25
+    },
+    "verdict": "SAVINGS_SUPPORTED",
+    "note": "interval ignores uncertainty in the native mean; inclusion of 0 means inconclusive, not 'no effect'"
+   },
+   "seven_day": {
+    "blocks_used": 10,
+    "excluded": [],
+    "blocks": [
+     {
+      "block": 0,
+      "arm": "A",
+      "points": 0.0,
+      "accepted": 5,
+      "sessions": 5,
+      "pts_per_accepted": 0.0
+     },
+     {
+      "block": 1,
+      "arm": "G",
+      "points": 0.0,
+      "accepted": 5,
+      "sessions": 5,
+      "pts_per_accepted": 0.0
+     },
+     {
+      "block": 2,
+      "arm": "G",
+      "points": 0.0,
+      "accepted": 5,
+      "sessions": 5,
+      "pts_per_accepted": 0.0
+     },
+     {
+      "block": 3,
+      "arm": "A",
+      "points": 1.0,
+      "accepted": 5,
+      "sessions": 5,
+      "pts_per_accepted": 0.2
+     },
+     {
+      "block": 4,
+      "arm": "A",
+      "points": 0.0,
+      "accepted": 5,
+      "sessions": 5,
+      "pts_per_accepted": 0.0
+     },
+     {
+      "block": 5,
+      "arm": "G",
+      "points": 0.0,
+      "accepted": 5,
+      "sessions": 5,
+      "pts_per_accepted": 0.0
+     },
+     {
+      "block": 6,
+      "arm": "G",
+      "points": 0.0,
+      "accepted": 5,
+      "sessions": 5,
+      "pts_per_accepted": 0.0
+     },
+     {
+      "block": 7,
+      "arm": "A",
+      "points": 0.0,
+      "accepted": 5,
+      "sessions": 5,
+      "pts_per_accepted": 0.0
+     },
+     {
+      "block": 8,
+      "arm": "A",
+      "points": 1.0,
+      "accepted": 5,
+      "sessions": 5,
+      "pts_per_accepted": 0.2
+     },
+     {
+      "block": 9,
+      "arm": "G",
+      "points": 0.0,
+      "accepted": 5,
+      "sessions": 5,
+      "pts_per_accepted": 0.0
+     }
+    ],
+    "verdict": "UNMEASURABLE",
+    "reasons": [
+     "all blocks together span 2 pts (< 3 resolution steps)"
+    ]
+   }
+  },
+  "claims": "quota points per accepted task for this workload and conditions only; never from tokens; weekly judged on its own readings"
+ }
 }

@@ -66,6 +66,28 @@ def _rep(left, verdict="UNCERTAIN", state="fresh"):
                                        "forecast": {"verdict": verdict, "hours_to_reset": 1.0, "assumption": "x"}}}}
 
 
+class EndToEnd(unittest.TestCase):
+    def test_hook_range_recovery_permissions_and_isolation(self):
+        import os, stat, tempfile
+        from last7 import store
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d).resolve(); (root / ".git").mkdir()
+            n = list(NOISE); n[450] = "stage two complete, checkpoint saved"; text = "\n".join(n)
+            os.environ["HOME"] = d
+            out = reduce.post({"tool_name": "Bash", "tool_input": {"command": "make SECRETARG"}, "tool_response": {"stdout": text, "stderr": "", "interrupted": False}}, root)
+            view = out["hookSpecificOutput"]["updatedToolOutput"]["stdout"]
+            path = Path(view.rsplit("Full output: ", 1)[1].rstrip("]"))
+            self.assertEqual(path.read_text(), text)
+            self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)
+            self.assertEqual(path.parent, store.runtime_dir(root, "spill"))
+            self.assertNotIn("SECRETARG", view)
+            ls = text.split("\n")
+            for m in re.finditer(r"\((?:original lines) (\d+)-(\d+)\)", view):   # every hidden range is recoverable exactly
+                a, b = int(m.group(1)), int(m.group(2))
+                self.assertEqual(path.read_text().split("\n")[a - 1:b], ls[a - 1:b])
+            self.assertIsNone(reduce.post({"tool_name": "Bash", "tool_input": {}, "tool_response": {"stdout": text, "stderr": "", "interrupted": True}}, root))
+
+
 class Profile(unittest.TestCase):
     th = intel.thresholds()
 

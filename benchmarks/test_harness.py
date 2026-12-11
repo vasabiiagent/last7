@@ -1,5 +1,6 @@
 """Offline acceptance, measurement and experiment protocol regression tests."""
 
+import ast
 import json
 from pathlib import Path
 import shutil
@@ -188,7 +189,11 @@ class Harness(unittest.TestCase):
                 self.assertEqual(run.evaluate(project, challenge, "A", trusted_fixture=True)["status"], "failed")
                 candidate = project / run.CHALLENGES[challenge][0]
                 source = candidate.read_text(encoding="utf-8")
-                if (run.challenge_paths(challenge)[0].parent.parent / "solution" / run.CHALLENGES[challenge][0]).exists() and challenge not in ("billing-window", "config-overlay", "parcel-rates", "export-reconciliation", "ledger-sync"):  # Mission 11.1/12.1: stored reference
+                if challenge.startswith("diff-review"):   # review tasks have no solution file: the positive control credits every planted defect (ground truth read from the acceptance suite via ast, which is not weakened)
+                    tree = ast.parse(run.challenge_paths(challenge)[2].read_text(encoding="utf-8"))
+                    defects = next(ast.literal_eval(n.value) for n in tree.body if isinstance(n, ast.Assign) and n.targets[0].id == "DEFECTS")
+                    source = "FINDINGS = " + repr([{"file": f, "line": line, "issue": "boundary"} for f, line, _ in defects.values()]) + "\n"
+                elif (run.challenge_paths(challenge)[0].parent.parent / "solution" / run.CHALLENGES[challenge][0]).exists() and challenge not in ("billing-window", "config-overlay", "parcel-rates", "export-reconciliation", "ledger-sync"):  # Mission 11.1/12.1: stored reference
                     source = (run.challenge_paths(challenge)[0].parent.parent / "solution" / candidate.name).read_text(encoding="utf-8")
                 elif challenge == "billing-window":
                     source = source.replace("tzinfo=timezone.utc", "tzinfo=zone")

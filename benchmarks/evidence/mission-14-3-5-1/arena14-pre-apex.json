@@ -1,0 +1,887 @@
+[
+ {
+  "workload": "git-diff-large",
+  "command": "git diff a757988~12 a757988",
+  "kind": "diff",
+  "exit": 0,
+  "native_bytes": 178095,
+  "rtk_engaged": true,
+  "rtk_exit": 0,
+  "last7_hooked": true,
+  "rtk_seconds": 0.02,
+  "last7_reduce_seconds": 0.0122,
+  "arms": {
+   "native": {
+    "bytes": 178095,
+    "est_tokens": 44523,
+    "preservation": {
+     "files": [
+      30,
+      30
+     ],
+     "changed": [
+      3791,
+      3791
+     ],
+     "changed_in_modified_files": [
+      289,
+      289
+     ],
+     "hunks": [
+      44,
+      44
+     ]
+    }
+   },
+   "native_optimized": {
+    "bytes": 2250,
+    "est_tokens": 562,
+    "preservation": {
+     "files": [
+      1,
+      30
+     ],
+     "changed": [
+      532,
+      3791
+     ],
+     "changed_in_modified_files": [
+      5,
+      289
+     ],
+     "hunks": [
+      1,
+      44
+     ]
+    }
+   },
+   "rtk": {
+    "bytes": 36161,
+    "est_tokens": 9040,
+    "preservation": {
+     "files": [
+      30,
+      30
+     ],
+     "changed": [
+      1083,
+      3791
+     ],
+     "changed_in_modified_files": [
+      14,
+      289
+     ],
+     "hunks": [
+      11,
+      44
+     ]
+    }
+   },
+   "last7_old": {
+    "bytes": 29134,
+    "est_tokens": 7283,
+    "preservation": {
+     "files": [
+      2,
+      30
+     ],
+     "changed": [
+      912,
+      3791
+     ],
+     "changed_in_modified_files": [
+      31,
+      289
+     ],
+     "hunks": [
+      1,
+      44
+     ]
+    }
+   },
+   "last7_new": {
+    "bytes": 50148,
+    "est_tokens": 12537,
+    "preservation": {
+     "files": [
+      30,
+      30
+     ],
+     "changed": [
+      1577,
+      3791
+     ],
+     "changed_in_modified_files": [
+      289,
+      289
+     ],
+     "hunks": [
+      44,
+      44
+     ]
+    }
+   }
+  },
+  "last7_recovery_ref_needed": true
+ },
+ {
+  "workload": "git-diff-small",
+  "command": "git diff e9d8ac8~1 e9d8ac8 -- last7/reduce.py",
+  "kind": "diff",
+  "exit": 0,
+  "native_bytes": 2865,
+  "rtk_engaged": true,
+  "rtk_exit": 0,
+  "last7_hooked": false,
+  "rtk_seconds": 0.015,
+  "last7_reduce_seconds": 0.0,
+  "arms": {
+   "native": {
+    "bytes": 2865,
+    "est_tokens": 716,
+    "preservation": {
+     "files": [
+      1,
+      1
+     ],
+     "changed": [
+      30,
+      30
+     ],
+     "changed_in_modified_files": [
+      30,
+      30
+     ],
+     "hunks": [
+      2,
+      2
+     ]
+    }
+   },
+   "native_optimized": {
+    "bytes": 2865,
+    "est_tokens": 716,
+    "preservation": {
+     "files": [
+      1,
+      1
+     ],
+     "changed": [
+      30,
+      30
+     ],
+     "changed_in_modified_files": [
+      30,
+      30
+     ],
+     "hunks": [
+      2,
+      2
+     ]
+    }
+   },
+   "rtk": {
+    "bytes": 2882,
+    "est_tokens": 720,
+    "preservation": {
+     "files": [
+      1,
+      1
+     ],
+     "changed": [
+      30,
+      30
+     ],
+     "changed_in_modified_files": [
+      30,
+      30
+     ],
+     "hunks": [
+      2,
+      2
+     ]
+    }
+   },
+   "last7_old": {
+    "bytes": 2865,
+    "est_tokens": 716,
+    "preservation": {
+     "files": [
+      1,
+      1
+     ],
+     "changed": [
+      30,
+      30
+     ],
+     "changed_in_modified_files": [
+      30,
+      30
+     ],
+     "hunks": [
+      2,
+      2
+     ]
+    }
+   },
+   "last7_new": {
+    "bytes": 2865,
+    "est_tokens": 716,
+    "preservation": {
+     "files": [
+      1,
+      1
+     ],
+     "changed": [
+      30,
+      30
+     ],
+     "changed_in_modified_files": [
+      30,
+      30
+     ],
+     "hunks": [
+      2,
+      2
+     ]
+    }
+   }
+  },
+  "last7_recovery_ref_needed": false
+ },
+ {
+  "workload": "git-diff-medium",
+  "command": "git diff a85b0d5~1 a85b0d5 -- last7 tests",
+  "kind": "diff",
+  "exit": 0,
+  "native_bytes": 9697,
+  "rtk_engaged": true,
+  "rtk_exit": 0,
+  "last7_hooked": true,
+  "rtk_seconds": 0.015,
+  "last7_reduce_seconds": 0.0007,
+  "arms": {
+   "native": {
+    "bytes": 9697,
+    "est_tokens": 2424,
+    "preservation": {
+     "files": [
+      2,
+      2
+     ],
+     "changed": [
+      151,
+      151
+     ],
+     "changed_in_modified_files": [
+      81,
+      81
+     ],
+     "hunks": [
+      3,
+      3
+     ]
+    }
+   },
+   "native_optimized": {
+    "bytes": 2250,
+    "est_tokens": 562,
+    "preservation": {
+     "files": [
+      1,
+      2
+     ],
+     "changed": [
+      29,
+      151
+     ],
+     "changed_in_modified_files": [
+      28,
+      81
+     ],
+     "hunks": [
+      2,
+      3
+     ]
+    }
+   },
+   "rtk": {
+    "bytes": 9686,
+    "est_tokens": 2421,
+    "preservation": {
+     "files": [
+      2,
+      2
+     ],
+     "changed": [
+      151,
+      151
+     ],
+     "changed_in_modified_files": [
+      81,
+      81
+     ],
+     "hunks": [
+      3,
+      3
+     ]
+    }
+   },
+   "last7_old": {
+    "bytes": 3667,
+    "est_tokens": 916,
+    "preservation": {
+     "files": [
+      1,
+      2
+     ],
+     "changed": [
+      43,
+      151
+     ],
+     "changed_in_modified_files": [
+      8,
+      81
+     ],
+     "hunks": [
+      2,
+      3
+     ]
+    }
+   },
+   "last7_new": {
+    "bytes": 9697,
+    "est_tokens": 2424,
+    "preservation": {
+     "files": [
+      2,
+      2
+     ],
+     "changed": [
+      151,
+      151
+     ],
+     "changed_in_modified_files": [
+      81,
+      81
+     ],
+     "hunks": [
+      3,
+      3
+     ]
+    }
+   }
+  },
+  "last7_recovery_ref_needed": false
+ },
+ {
+  "workload": "git-log-stat",
+  "command": "git log -40 --stat a757988",
+  "kind": "log",
+  "exit": 0,
+  "native_bytes": 27835,
+  "rtk_engaged": false,
+  "rtk_exit": 0,
+  "last7_hooked": true,
+  "rtk_seconds": 0.021,
+  "last7_reduce_seconds": 0.0016,
+  "arms": {
+   "native": {
+    "bytes": 27835,
+    "est_tokens": 6958,
+    "preservation": {
+     "commits": [
+      40,
+      40
+     ],
+     "subjects": [
+      40,
+      40
+     ]
+    }
+   },
+   "native_optimized": {
+    "bytes": 2250,
+    "est_tokens": 562,
+    "preservation": {
+     "commits": [
+      4,
+      40
+     ],
+     "subjects": [
+      4,
+      40
+     ]
+    }
+   },
+   "rtk": {
+    "bytes": 27835,
+    "est_tokens": 6958,
+    "preservation": {
+     "commits": [
+      40,
+      40
+     ],
+     "subjects": [
+      40,
+      40
+     ]
+    }
+   },
+   "last7_old": {
+    "bytes": 5450,
+    "est_tokens": 1362,
+    "preservation": {
+     "commits": [
+      3,
+      40
+     ],
+     "subjects": [
+      10,
+      40
+     ]
+    }
+   },
+   "last7_new": {
+    "bytes": 11936,
+    "est_tokens": 2984,
+    "preservation": {
+     "commits": [
+      40,
+      40
+     ],
+     "subjects": [
+      40,
+      40
+     ]
+    }
+   }
+  },
+  "last7_recovery_ref_needed": true
+ },
+ {
+  "workload": "git-status",
+  "command": "git status --short",
+  "kind": "status",
+  "exit": 0,
+  "native_bytes": 0,
+  "rtk_engaged": false,
+  "rtk_exit": 0,
+  "last7_hooked": false,
+  "rtk_seconds": 0.025,
+  "last7_reduce_seconds": 0.0,
+  "arms": {
+   "native": {
+    "bytes": 0,
+    "est_tokens": 0,
+    "preservation": {
+     "final": [
+      1,
+      1
+     ],
+     "warn": [
+      0,
+      0
+     ]
+    }
+   },
+   "native_optimized": {
+    "bytes": 0,
+    "est_tokens": 0,
+    "preservation": {
+     "final": [
+      1,
+      1
+     ],
+     "warn": [
+      0,
+      0
+     ]
+    }
+   },
+   "rtk": {
+    "bytes": 0,
+    "est_tokens": 0,
+    "preservation": {
+     "final": [
+      1,
+      1
+     ],
+     "warn": [
+      0,
+      0
+     ]
+    }
+   },
+   "last7_old": {
+    "bytes": 0,
+    "est_tokens": 0,
+    "preservation": {
+     "final": [
+      1,
+      1
+     ],
+     "warn": [
+      0,
+      0
+     ]
+    }
+   },
+   "last7_new": {
+    "bytes": 0,
+    "est_tokens": 0,
+    "preservation": {
+     "final": [
+      1,
+      1
+     ],
+     "warn": [
+      0,
+      0
+     ]
+    }
+   }
+  },
+  "last7_recovery_ref_needed": false
+ },
+ {
+  "workload": "pytest-pass-verbose",
+  "command": "pytest -v",
+  "kind": "pass",
+  "exit": 0,
+  "native_bytes": 14571,
+  "rtk_engaged": true,
+  "rtk_exit": 0,
+  "last7_hooked": true,
+  "rtk_seconds": 0.365,
+  "last7_reduce_seconds": 0.0034,
+  "arms": {
+   "native": {
+    "bytes": 14571,
+    "est_tokens": 3642,
+    "preservation": {
+     "final": [
+      1,
+      1
+     ],
+     "warn": [
+      0,
+      0
+     ]
+    }
+   },
+   "native_optimized": {
+    "bytes": 2250,
+    "est_tokens": 562,
+    "preservation": {
+     "final": [
+      0,
+      1
+     ],
+     "warn": [
+      0,
+      0
+     ]
+    }
+   },
+   "rtk": {
+    "bytes": 28,
+    "est_tokens": 7,
+    "preservation": {
+     "final": [
+      0,
+      1
+     ],
+     "warn": [
+      0,
+      0
+     ]
+    }
+   },
+   "last7_old": {
+    "bytes": 366,
+    "est_tokens": 91,
+    "preservation": {
+     "final": [
+      1,
+      1
+     ],
+     "warn": [
+      0,
+      0
+     ]
+    }
+   },
+   "last7_new": {
+    "bytes": 366,
+    "est_tokens": 91,
+    "preservation": {
+     "final": [
+      1,
+      1
+     ],
+     "warn": [
+      0,
+      0
+     ]
+    }
+   }
+  },
+  "last7_recovery_ref_needed": true
+ },
+ {
+  "workload": "pytest-fail",
+  "command": "pytest -v",
+  "kind": "fail",
+  "exit": 1,
+  "native_bytes": 16432,
+  "rtk_engaged": true,
+  "rtk_exit": 1,
+  "last7_hooked": false,
+  "rtk_seconds": 0.02,
+  "last7_reduce_seconds": 0.0,
+  "arms": {
+   "native": {
+    "bytes": 16432,
+    "est_tokens": 4108,
+    "preservation": {
+     "ids": [
+      6,
+      6
+     ],
+     "final": [
+      1,
+      1
+     ]
+    }
+   },
+   "native_optimized": {
+    "bytes": 2250,
+    "est_tokens": 562,
+    "preservation": {
+     "ids": [
+      1,
+      6
+     ],
+     "final": [
+      0,
+      1
+     ]
+    }
+   },
+   "rtk": {
+    "bytes": 1260,
+    "est_tokens": 315,
+    "preservation": {
+     "ids": [
+      4,
+      6
+     ],
+     "final": [
+      0,
+      1
+     ]
+    }
+   },
+   "last7_old": {
+    "bytes": 16432,
+    "est_tokens": 4108,
+    "preservation": {
+     "ids": [
+      6,
+      6
+     ],
+     "final": [
+      1,
+      1
+     ]
+    }
+   },
+   "last7_new": {
+    "bytes": 16432,
+    "est_tokens": 4108,
+    "preservation": {
+     "ids": [
+      6,
+      6
+     ],
+     "final": [
+      1,
+      1
+     ]
+    }
+   }
+  },
+  "last7_recovery_ref_needed": false
+ },
+ {
+  "workload": "tsc-errors",
+  "command": "tsc --noEmit",
+  "kind": "fail",
+  "exit": 2,
+  "native_bytes": 8351,
+  "rtk_engaged": true,
+  "rtk_exit": 2,
+  "last7_hooked": false,
+  "rtk_seconds": 0.378,
+  "last7_reduce_seconds": 0.0,
+  "arms": {
+   "native": {
+    "bytes": 8351,
+    "est_tokens": 2087,
+    "preservation": {
+     "ids": [
+      80,
+      80
+     ],
+     "final": [
+      1,
+      1
+     ]
+    }
+   },
+   "native_optimized": {
+    "bytes": 2250,
+    "est_tokens": 562,
+    "preservation": {
+     "ids": [
+      20,
+      80
+     ],
+     "final": [
+      0,
+      1
+     ]
+    }
+   },
+   "rtk": {
+    "bytes": 8451,
+    "est_tokens": 2112,
+    "preservation": {
+     "ids": [
+      80,
+      80
+     ],
+     "final": [
+      0,
+      1
+     ]
+    }
+   },
+   "last7_old": {
+    "bytes": 8351,
+    "est_tokens": 2087,
+    "preservation": {
+     "ids": [
+      80,
+      80
+     ],
+     "final": [
+      1,
+      1
+     ]
+    }
+   },
+   "last7_new": {
+    "bytes": 8351,
+    "est_tokens": 2087,
+    "preservation": {
+     "ids": [
+      80,
+      80
+     ],
+     "final": [
+      1,
+      1
+     ]
+    }
+   }
+  },
+  "last7_recovery_ref_needed": false
+ },
+ {
+  "workload": "npm-build-ok",
+  "command": "npm run build",
+  "kind": "pass",
+  "exit": 0,
+  "native_bytes": 26144,
+  "rtk_engaged": true,
+  "rtk_exit": 0,
+  "last7_hooked": true,
+  "rtk_seconds": 0.363,
+  "last7_reduce_seconds": 0.0084,
+  "arms": {
+   "native": {
+    "bytes": 26144,
+    "est_tokens": 6536,
+    "preservation": {
+     "final": [
+      1,
+      1
+     ],
+     "warn": [
+      4,
+      4
+     ]
+    }
+   },
+   "native_optimized": {
+    "bytes": 2250,
+    "est_tokens": 562,
+    "preservation": {
+     "final": [
+      0,
+      1
+     ],
+     "warn": [
+      0,
+      4
+     ]
+    }
+   },
+   "rtk": {
+    "bytes": 26126,
+    "est_tokens": 6531,
+    "preservation": {
+     "final": [
+      1,
+      1
+     ],
+     "warn": [
+      4,
+      4
+     ]
+    }
+   },
+   "last7_old": {
+    "bytes": 1661,
+    "est_tokens": 415,
+    "preservation": {
+     "final": [
+      1,
+      1
+     ],
+     "warn": [
+      4,
+      4
+     ]
+    }
+   },
+   "last7_new": {
+    "bytes": 1661,
+    "est_tokens": 415,
+    "preservation": {
+     "final": [
+      1,
+      1
+     ],
+     "warn": [
+      4,
+      4
+     ]
+    }
+   }
+  },
+  "last7_recovery_ref_needed": true
+ }
+]
