@@ -50,3 +50,12 @@ last7 guard uninstall                                                # remove ho
 ## Contribute
 
 Run the benchmark and unit suites with `python3 -m unittest discover -s tests` and `python3 -m unittest benchmarks.test_harness benchmarks.test_verification`. Evidence and negative results are welcome; see the [Early Adopter program](EARLY-ADOPTERS.md). Please do not claim savings without paired, accepted, same-task measurements.
+
+
+## Payments and what is NOT proven (read before relying on any claim)
+- **Everything is free.** MIT, no keys, no paywall, no subscription, no usage limits. An optional one-time 5 USDT payment (TRON TRC20, default, or BNB Smart Chain BEP20) is available through `last7 buy`; both receiving addresses are owner-confirmed. See [PURCHASE.md](PURCHASE.md).
+- **No payment to LAST7 has been verified end to end.** The on-chain verification engines were tested against offline fixtures and run read-only against real third-party transfers on both chains; no payment to the configured addresses has been received or checked. A confirmed transfer is never proof of purchaser identity.
+- **Weekly quota savings are UNMEASURED.** The 28.6% five-hour reduction (14 vs 10 points, audited lower bound about 10%) is one controlled series on one workload family for the pre-APEX bundle; the 1.40x capacity figure is a projection.
+- **APEX's incremental benefit is NOT established.** On the diff workload APEX and pre-APEX delivered identical views; the one targeted run stopped after 2 of 8 sessions and is inconclusive.
+- **Compatibility:** verified only on Claude Code 2.1.311, macOS, Python 3.10+, `Bash` tool. Linux and Windows live behavior, other Claude Code versions, Codex, Cursor and Antigravity are unverified, experimental or planned.
+- Full evidence, claim ledger and every negative or inconclusive result: [ECONOMICS.md](ECONOMICS.md).

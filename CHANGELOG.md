@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.8.1 - Adaptive execution efficiency (release candidate; notes: docs/RELEASE-0.8.1.md, evidence: docs/ECONOMICS.md)
+## 0.8.1 - Adaptive execution efficiency (Experimental Early Access; notes: docs/RELEASE-0.8.1.md, evidence: docs/ECONOMICS.md)
 
 - Added: pre-execution gateway (`--gateway`), operating profiles (`--profile standard|adaptive|survival`), APEX precision rules in the reducer (one-off exceptional records, command-term lines, density gate, original line numbers on every omission), `last7 quota apex` (advisory profile; measured / estimated / projected capacity), evidence schema 2 (`last7 quota evidence`).
 - Added: `last7 value` (personal value receipt: measured local values only, no inferred savings, at most one optional invitation, permanent dismissal, never in model-facing output); optional 5 USDT payment on TRON (TRC20, default) or BNB Smart Chain (BEP20), each with its own confirmation gate: `last7 buy` serves a local page and verifies a transaction hash read-only on-chain (network, success/solidified receipt, official token contract, recipient, amount in base units, finality, per-network local dedup; a confirmed transfer is not purchaser identity; no signed receipts); `last7 believer` badge from a local record; landing page `site/index.html`; reducer view now carries original size and sha256. Every capability remains free; the unsolicited support hint after `preserve` was removed.
