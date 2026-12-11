@@ -141,7 +141,7 @@ class CliTests(TempDirCase):
         from last7 import doctor
         with mock.patch("shutil.which", return_value=None):
             msgs = [m for _, m in doctor.install_checks()]
-        self.assertTrue(any("pipx ensurepath" in m and "python3 -m last7" in m for m in msgs))
+        self.assertTrue(any(".local/bin" in m and "python3 -m last7" in m for m in msgs))
         with mock.patch("platform.system", return_value="Linux"):
             self.assertTrue(any("not verified" in m for _, m in doctor.install_checks()))
         with mock.patch("sys.version_info", type("V", (tuple,), {"major": 3, "minor": 9, "micro": 1})((3, 9, 1))):

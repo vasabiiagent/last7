@@ -16,16 +16,18 @@ def install_checks() -> list:
     try:
         from importlib import metadata
         installed = metadata.version("last7")
-        out.append(("ok" if installed == __version__ else "warn", f"package installed: last7 {installed}" + ("" if installed == __version__ else f" (running code is {__version__}: reinstall to match)")))
+        out.append(("ok" if installed == __version__ else "warn", f"package installed: last7 {installed}" + ("" if installed == __version__ else f" (running code is {__version__}: stale install. Fix: `sh scripts/install.sh`, or `python3 -m pip uninstall last7`)")))
     except Exception:  # noqa: BLE001 - running from source is fine
         out.append(("ok", "running from source (not pip-installed)"))
     cmd = shutil.which("last7")
     if cmd:
         out.append(("ok", f"`last7` command found: {cmd}"))
     else:
-        out.append(("warn", "`last7` is not on your PATH. Fix: run `pipx ensurepath` and open a new terminal, or use `python3 -m last7`."))
+        out.append(("warn", "`last7` is not on your PATH. Fix: add ~/.local/bin to it (`export PATH=\"$HOME/.local/bin:$PATH\"` in your shell profile, then open a new terminal), or use `python3 -m last7`."))
     sysname, mac = platform.system(), platform.mac_ver()[0]
-    if sysname == "Darwin":
+    if sysname == "Darwin" and not mac:
+        out.append(("warn", "this Python reports no macOS version (seen in Homebrew Python 3.13.18 / 3.15.2 on macOS 26; it breaks pip's certificate store). Fix: use another Python, e.g. python.org 3.14: `sh scripts/install.sh`."))
+    elif sysname == "Darwin":
         out.append(("ok", f"macOS {mac or '?'} ({platform.machine()}): verified platform"))
     elif sysname in ("Linux", "Windows"):
         out.append(("warn", f"{sysname}: unit tests run in CI, live Claude Code behavior is not verified. Please report what you see."))

@@ -1,4 +1,4 @@
-# Architecture and security (v0.8.1)
+# Architecture and security (v0.8.2)
 
 LAST7 is local-first Python 3.10+ with **zero runtime dependencies, zero telemetry and no model or network calls**. Everything below is deterministic code reading local data.
 

@@ -114,6 +114,22 @@ class FreeProduct(Env):
             self.assertNotRegex(f.read_text(), r"is_believer|require_license|activation[_ ]key|trial_expired|premium_only", f.name)
 
 
+class InstallScript(unittest.TestCase):
+    sh = (ROOT / "scripts" / "install.sh").read_text()
+
+    def test_script_is_valid_and_never_weakens_tls_or_uses_sudo(self):
+        import subprocess
+        self.assertEqual(subprocess.run(["sh", "-n", str(ROOT / "scripts" / "install.sh")]).returncode, 0)
+        self.assertNotRegex(self.sh, r"sudo|--trusted-host|--insecure|curl[^\n]*\s-k\b|PIP_CERT|PYTHONHTTPSVERIFY|verify\s*=\s*False|CERT_NONE")
+        self.assertIn("mac_ver", self.sh)                      # skips Pythons whose pip cannot verify certificates on macOS
+        self.assertIn("--uninstall", self.sh); self.assertIn("LAST7_REF", self.sh)
+
+    def test_script_default_ref_matches_the_release_version(self):
+        from last7 import __version__
+        self.assertIn(f'LAST7_REF:-v{__version__}', self.sh)
+        self.assertIn(f"/v{__version__}/scripts/install.sh", (ROOT / "README.md").read_text())
+
+
 class Landing(unittest.TestCase):
     html = (ROOT / "site" / "index.html").read_text()
 

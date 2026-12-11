@@ -30,7 +30,7 @@ class Claims(unittest.TestCase):
         py = (ROOT / "pyproject.toml").read_text()
         self.assertIn(f'version = "{__version__}"', py)
         self.assertIn("dependencies = []", py)
-        self.assertIn(f"## {__version__} - Adaptive execution efficiency", (ROOT / "CHANGELOG.md").read_text())
+        self.assertIn(f"## {__version__} - ", (ROOT / "CHANGELOG.md").read_text())
         self.assertIsNotNone(re.search(rf"v{re.escape(__version__)}", (ROOT / "README.md").read_text()))
 
     def test_release_artifacts_hold_no_user_paths_or_credentials(self):

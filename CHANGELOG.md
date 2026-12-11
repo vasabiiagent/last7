@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.2 - Installation integrity
+
+- Added `scripts/install.sh`: picks a compatible Python (3.10+; skips macOS Pythons that report an empty macOS version, which crash pip's certificate store), creates a private environment in `~/.last7`, links `~/.local/bin/last7`, supports upgrade, `LAST7_REF` rollback and `--uninstall`. No sudo, TLS verification untouched.
+- `last7 doctor` now reports install state, PATH, stale installs, platform, and the Homebrew Python 3.15 macOS pip/pipx failure, each with a one-line fix and a short quick start.
+- Diagnosed: on the Homebrew Pythons observed on macOS 26 (3.13.18 and 3.15.2), `platform.mac_ver()` is empty, so pip 26.2.2's bundled truststore raises `ValueError` before any download; pipx (which bootstraps pip with its own Python, here 3.15) fails for every target. python.org 3.14 works. Not a LAST7 or certificate defect.
+- No engine, benchmark or payment changes; all v0.8.1 limitations stand (weekly savings UNMEASURED, APEX benefit not established, payments to LAST7 not yet verified end to end).
+
 ## 0.8.1 - Adaptive execution efficiency (Experimental Early Access; notes: docs/RELEASE-0.8.1.md, evidence: docs/ECONOMICS.md)
 
 - Added: pre-execution gateway (`--gateway`), operating profiles (`--profile standard|adaptive|survival`), APEX precision rules in the reducer (one-off exceptional records, command-term lines, density gate, original line numbers on every omission), `last7 quota apex` (advisory profile; measured / estimated / projected capacity), evidence schema 2 (`last7 quota evidence`).
