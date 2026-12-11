@@ -91,6 +91,17 @@ class Rewrite(Env):
         self.assertEqual((ti["timeout"], ti["description"]), (5000, "d"))
         self.assertNotIn("permissionDecision", r["hookSpecificOutput"])   # grants nothing
 
+    def test_console_script_hook_honors_gateway_and_reduce_flags(self):
+        """The installed `last7` launcher enters through cli.main, not __main__: --gateway must still reach the rewrite (0.8.3 dropped it)."""
+        from last7 import cli
+        self.both()
+        raw = json.dumps({"session_id": "s", "hook_event_name": "PreToolUse", **self.pl()})
+        for flags, expect in ((["--reduce", "--gateway"], True), (["--reduce"], False), (["--gateway", "--observe-only"], False)):
+            out = io.StringIO()
+            with mock.patch("sys.stdin", io.StringIO(raw)), mock.patch("sys.stdout", out):
+                self.assertEqual(cli.main(["guard", "hook", *flags]), 0)
+            self.assertEqual("updatedInput" in out.getvalue(), expect, flags)
+
     def test_stand_down_cases(self):
         W = f"Bash({gateway.launcher()} git diff:*)"
         for name, perms in (("no allow", {}), ("deny", {"allow": ["Bash(git diff:*)", W], "deny": ["Bash(git diff:*)"]}), ("deny all", {"allow": ["Bash(git diff:*)", W], "deny": ["Bash"]}),

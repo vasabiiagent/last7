@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.4 - Gateway engagement fix
+
+- Root cause (reproduced offline against the real installed runtime and the project's own hook config): the installed `last7` launcher enters through `cli.main`, whose `guard hook` handler ignored `--reduce` and `--gateway`; only `python -m last7` honored them. The hook therefore exited 0 with no output and no `gateway.diag`, so the Gateway never ran and PostToolUse reduction was also off. Rules, hooks, command recognition and permissions were all correct. Fixed by forwarding both flags (still ignored with `--observe-only`). Regression test drives the console-script entry. No permission, sandbox or fail-open behavior changed.
+
 ## 0.8.3 - Reliability hotfix
 
 - Malformed-input counter: confirmed that the test suite itself fed 17 garbage hook/statusline inputs per run into the checkout's own `.last7/runtime/stats.json` (observed 2311 -> 2328 -> 2345 over two runs; 51 = 3 runs). The suite no longer touches the checkout's counter, and ignored inputs are now counted by reason code only (`malformed_reasons`: empty, not_json, not_object, no_session_id, no_event_name). The 2,260 earlier records are very likely the same pollution, but that is inferred, not proven. `last7 doctor` prints exact per-gate permission rules (two exact rules for one test command, no wildcard; never written for you).
