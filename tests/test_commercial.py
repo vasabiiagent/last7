@@ -98,6 +98,8 @@ class FreeProduct(Env):
         self.assertIn("fully functional without one", r.stdout)
         r = subprocess.run([sys.executable, "-m", "last7", "buy", "--print"], capture_output=True, text=True, env=env, cwd=self.tmp.name)
         self.assertEqual(r.returncode, 0); self.assertIn("Every feature is free. Pay $5 only if LAST7 earns it.", r.stdout)
+        self.assertIn("recovery is not guaranteed", (ROOT / "last7" / "pay_page.html").read_text())
+        self.assertNotRegex((ROOT / "last7" / "pay_page.html").read_text(), r"cannot be recovered|unlock(s)? nothing")
 
     def test_license_dependencies_and_no_gating_code(self):
         self.assertIn("MIT License", (ROOT / "LICENSE").read_text())
@@ -139,6 +141,9 @@ class Landing(unittest.TestCase):
         self.assertEqual((round(e.rel(n, l, "cost_per_accepted_usd"), 1), round(e.rel(n, l, "mean_total_tokens"), 1), round(e.rel(n, l, "mean_wall_s"), 1)), (-25.6, -34.6, -32.9))
         for s in ("25.6%", "34.6%", "32.9%", "$0.0726", "$0.0540", "105,689", "69,087", "14 &rarr; 10", "28.6%", "~1.40"):
             self.assertIn(s, self.html)
+        page = (ROOT / "last7" / "pay_page.html").read_text()   # the payment page repeats the same verified figures with their limits
+        for s in ("−25.6%", "−34.6%", "−32.9%", "$0.0726 → $0.0540", "105,689 → 69,087", "23.4 s → 15.7 s", "14 → 10", "one workload family", "Not a universal claim", "unmeasured", "not established"):
+            self.assertIn(s, page)
 
 
 class Readme(unittest.TestCase):

@@ -52,12 +52,13 @@ def narrow(html, width=360):
 
 def main(out):
     out = Path(out); out.mkdir(parents=True, exist_ok=True)
-    srv = pay.make_server(0)
+    addr = pay.receiver()[0]
+    srv = pay.make_server(0, rcv=(addr, "enabled"), personal={"operations": 5, "original_bytes": 2855294, "checked": 5, "failed": 0})
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     base = f"http://127.0.0.1:{srv.server_address[1]}/"
-    res = {"address": pay.recipient()}
+    res = {"address": addr}
     sw = Path(tempfile.mkdtemp()) / "qr.swift"; sw.write_text(SWIFT)
-    for name, size in (("desktop", "1280,1500"), ("mobile", "390,2300")):
+    for name, size in (("desktop", "1280,2400"), ("mobile", "500,3400")):
         png = out / f"pay-{name}.png"
         chrome(f"--window-size={size}", f"--screenshot={png}", "--virtual-time-budget=4000", base)
         dec = subprocess.run(["swift", str(sw), str(png)], capture_output=True, text=True, timeout=180).stdout.split()
@@ -69,7 +70,7 @@ def main(out):
     states = {}
     html = (Path(pay.__file__).parent / "pay_page.html").read_text()
     for s, reason in (("CONFIRMED", "ok"), ("PENDING", "6 of 15 confirmations"), ("INVALID", "wrong network"), ("UNAVAILABLE", "rpc down"), ("DUPLICATE", "already recorded"), ("DISABLED", "none")):
-        t = html.replace("__CONFIG__", json.dumps({"address": pay.recipient(), "contract": pay.CONTRACT, "required": "5", "network": "n", "chainId": 56, "confirmations": 15, "explorer": pay.EXPLORER, "enabled": True}))
+        t = html.replace("__CONFIG__", json.dumps({"address": addr, "state": "enabled", "personal": None, "contract": pay.CONTRACT, "required": "5", "network": "n", "chainId": 56, "confirmations": 15, "explorer": pay.EXPLORER, "enabled": True}))
         t = t.replace('<script src="/qrcode.js"></script>', f'<script>{(Path(pay.__file__).parent / "pay_qrcode.js").read_text()}</script>')
         t = t.replace("</body>", f'<script>window.fetch=function(){{return Promise.resolve({{json:function(){{return Promise.resolve({{state:"{s}",reason:"{reason}"}})}}}})}};'
                       f'document.getElementById("tx").value="0x{"ab" * 32}";document.getElementById("tx").oninput();document.getElementById("go").onclick();</script></body>')
@@ -80,10 +81,16 @@ def main(out):
                      "explorer_link_shown": bool(re.search(r'id="txlink"[^>]*href="https://bscscan.com/tx/0xabab', dom)), "go_button_reenabled": 'id="go"' in dom and 'id="go" type="button" disabled' not in dom}
         f.unlink()
     res["states"] = states
-    page = html.replace("__CONFIG__", json.dumps({"address": pay.recipient(), "contract": pay.CONTRACT, "required": "5", "network": "n", "chainId": 56, "confirmations": 15, "explorer": pay.EXPLORER, "enabled": True}))
+    page = html.replace("__CONFIG__", json.dumps({"address": addr, "state": "enabled", "personal": None, "contract": pay.CONTRACT, "required": "5", "network": "n", "chainId": 56, "confirmations": 15, "explorer": pay.EXPLORER, "enabled": True}))
     page = page.replace('<script src="/qrcode.js"></script>', f'<script>{(Path(pay.__file__).parent / "pay_qrcode.js").read_text()}</script>')
     res["pay_360px"] = narrow(page)
     res["landing_360px"] = narrow((Path(__file__).resolve().parent.parent / "site" / "index.html").read_text())
+    off = pay.make_server(0, rcv=(addr, "unconfirmed"))
+    threading.Thread(target=off.serve_forever, daemon=True).start()
+    dom = chrome("--window-size=1280,900", "--dump-dom", "--virtual-time-budget=4000", f"http://127.0.0.1:{off.server_address[1]}/").stdout
+    res["unconfirmed_default"] = {"off_notice_visible": bool(re.search(r'id="off"[^>]*class="off"(?![^>]*hidden)|class="off"[^>]*id="off"(?![^>]*hidden)', dom)) and 'id="off" class="off"' in dom and 'id="off" class="off" hidden' not in dom,
+                                  "pay_block_hidden": 'id="pay" hidden' in dom, "address_absent_from_dom_text": addr not in dom.split("<script")[0]}
+    off.shutdown()
     land = Path(__file__).resolve().parent.parent / "site" / "index.html"
     for name, size in (("desktop", "1280,900"), ("mobile", "390,844")):
         png = out / f"landing-{name}.png"
@@ -91,7 +98,7 @@ def main(out):
         res[f"landing_{name}"] = {"screenshot": png.name, "bytes": png.stat().st_size, "overflow": overflow(f"file://{land}", size)}
     srv.shutdown()
     (out / "browser-check.json").write_text(json.dumps(res, indent=1))
-    ok = all(res[n]["qr_matches_address"] and res[n]["dom_has_svg_qr"] for n in ("desktop", "mobile")) and all((res[n]["no_horizontal_overflow"] or {}).get("fits") and (res["landing_" + n]["overflow"] or {}).get("fits") for n in ("desktop", "mobile")) and all((res[k] or {}).get("fits") for k in ("pay_360px", "landing_360px")) and all(v["rendered"] == k for k, v in states.items())
+    ok = all(res[n]["qr_matches_address"] and res[n]["dom_has_svg_qr"] for n in ("desktop", "mobile")) and all((res[n]["no_horizontal_overflow"] or {}).get("fits") and (res["landing_" + n]["overflow"] or {}).get("fits") for n in ("desktop", "mobile")) and all((res[k] or {}).get("fits") for k in ("pay_360px", "landing_360px")) and all(res["unconfirmed_default"].values()) and all(v["rendered"] == k for k, v in states.items())
     print(json.dumps({"qr": {n: res[n]["qr_matches_address"] for n in ("desktop", "mobile")}, "overflow": {n: [res[n]["no_horizontal_overflow"], res["landing_" + n]["overflow"]] for n in ("desktop", "mobile")}, "narrow_360": [res["pay_360px"], res["landing_360px"]], "states": {k: v["rendered"] for k, v in states.items()}, "ALL_OK": ok}))
     return 0 if ok else 1
 

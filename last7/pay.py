@@ -29,12 +29,20 @@ class Unavailable(Exception):
     pass
 
 
-def recipient():
-    """The maintainer-configured receiving address (public) or None, in which case payment stays disabled."""
+def receiver():
+    """(address, state): 'enabled' only when the maintainer has BOTH configured the public address and explicitly confirmed that exact string in
+    `USDT_BEP20_RECEIVER_CONFIRMED` (after checking it in their own wallet). 'unconfirmed' / 'missing' keep payment disabled."""
     from . import funding
     cfg = funding.load(Path(__file__).resolve().parent / "support_config.json")
     a = cfg.get("USDT_BEP20_ADDRESS")
-    return a if funding.valid_bep20(a) else None
+    if not funding.valid_bep20(a):
+        return None, "missing"
+    return (a, "enabled") if cfg.get("USDT_BEP20_RECEIVER_CONFIRMED") == a else (a, "unconfirmed")
+
+
+def recipient():
+    a, st = receiver()
+    return a if st == "enabled" else None
 
 
 def _ctx():
@@ -92,7 +100,7 @@ def verify(tx, call=rpc, to=None, now=None) -> dict:
     """state: CONFIRMED | PENDING | INVALID | UNAVAILABLE | DUPLICATE | DISABLED. Read-only; `call` is injectable for offline fixtures."""
     to = to if to is not None else recipient()
     if not to:
-        return _res("DISABLED", "no receiving address is configured; payment is disabled")
+        return _res("DISABLED", "payment is not enabled: the receiving wallet has not been confirmed by the maintainer")
     tx = (tx or "").strip()
     if not _HASH.fullmatch(tx):
         return _res("INVALID", "that is not a transaction hash (0x followed by 64 hex characters)")
@@ -141,13 +149,15 @@ def confirmed() -> bool:
     return bool(records())
 
 
-def make_server(port=0):
+def make_server(port=0, rcv=None, personal=None):
     """Local-only page server bound to 127.0.0.1; one user-initiated verify call per click, no background activity."""
     import http.server
-    to = recipient()
+    to, state = rcv if rcv is not None else receiver()
+    state_enabled = state == "enabled"
     assets = Path(__file__).resolve().parent
     page = (assets / "pay_page.html").read_text(encoding="utf-8")
-    cfg = {"address": to, "contract": CONTRACT, "required": "5", "network": "BNB Smart Chain (BEP20)", "chainId": CHAIN_ID, "confirmations": CONFIRMATIONS, "explorer": EXPLORER, "enabled": bool(to)}
+    cfg = {"address": to if state_enabled else None, "state": state, "contract": CONTRACT, "required": "5", "network": "BNB Smart Chain (BEP20)", "chainId": CHAIN_ID,
+           "confirmations": CONFIRMATIONS, "explorer": EXPLORER, "enabled": state_enabled, "personal": personal}
 
     class H(http.server.BaseHTTPRequestHandler):
         def log_message(self, *a):
@@ -179,15 +189,26 @@ def make_server(port=0):
                 tx = json.loads(self.rfile.read(min(n, 4096))).get("tx", "")
             except (ValueError, AttributeError):
                 tx = ""
-            self._send(200, json.dumps(verify(tx)), "application/json")
+            self._send(200, json.dumps(verify(tx, to=to if state_enabled else "")), "application/json")
 
     return http.server.ThreadingHTTPServer(("127.0.0.1", port), H)
+
+
+def _personal():
+    """Measured local values only (see value.py), or None when there is nothing measured to show."""
+    try:
+        from . import value
+        m = value.collect(Path.cwd())["measured"]
+        n = m["optimized_operations_with_retained_original"]
+        return {"operations": n, "original_bytes": m["original_bytes_retained"], "checked": m["recovery_integrity"]["checked"], "failed": m["recovery_integrity"]["failed"]} if n else None
+    except Exception:  # noqa: BLE001 - optional display only
+        return None
 
 
 def serve(port=0, open_browser=True, stdout=None) -> int:
     import webbrowser
     out = stdout or sys.stdout
-    srv = make_server(port)
+    srv = make_server(port, personal=_personal())
     url = f"http://127.0.0.1:{srv.server_address[1]}/"
     print(f"LAST7 is free and complete. Optional payment page (local only): {url}   Ctrl-C to close.", file=out)
     if open_browser and not webbrowser.open(url):
@@ -214,7 +235,7 @@ def run(argv) -> int:
         return 0
     if a.text:
         to = recipient()
-        print("Every feature is free. Pay $5 only if LAST7 earns it.\n" + (f"Send at least 5 USDT on BNB Smart Chain (BEP20) to {to}\nToken contract {CONTRACT}\nOnly BEP20; other networks cannot be recovered.\nThen run `last7 buy` to verify the transaction hash." if to
-              else "Payment is disabled: no receiving address is configured."))
+        print("Every feature is free. Pay $5 only if LAST7 earns it.\n" + (f"Send at least 5 USDT on BNB Smart Chain (BEP20) to {to}\nToken contract {CONTRACT}\nUse BEP20 only: funds sent on another network may be unrecoverable, and recovery is not guaranteed.\nThen run `last7 buy` to verify the transaction hash." if to
+              else "Payment opens once the maintainer has confirmed the receiving wallet. Everything is free in the meantime."))
         return 0
     return serve(a.port, not a.no_open)

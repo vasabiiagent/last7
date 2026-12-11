@@ -90,7 +90,9 @@ class Pay(unittest.TestCase):
     def test_configuration_is_exact(self):
         self.assertEqual(pay.CONTRACT, "0x55d398326f99059fF775485246999027B3197955")
         self.assertEqual((pay.CHAIN_ID, pay.DECIMALS, pay.REQUIRED), (56, 18, 5000000000000000000))
-        self.assertEqual(pay.recipient(), TO)
+        self.assertEqual(pay.receiver(), (TO, "unconfirmed"))   # shipped: address configured but NOT enabled until the maintainer confirms it
+        self.assertIsNone(pay.recipient())
+        self.assertEqual(pay.verify(TX, call=chain())["state"], "DISABLED")
         ev = json.loads((Path(__file__).resolve().parent.parent / "benchmarks/evidence/mission-15-2/token-contract-check.json").read_text())
         for u in pay.RPCS:
             self.assertEqual((ev[u]["chainId"], ev[u]["symbol"], ev[u]["decimals"]), ("0x38", "USDT", 18))   # independent read-only check, two endpoints
@@ -100,11 +102,32 @@ class Pay(unittest.TestCase):
         self.assertNotRegex(src, r"CERT_NONE|check_hostname\s*=\s*False|_create_unverified_context")
 
 
+class Confirmation(unittest.TestCase):
+    def test_unconfirmed_wallet_never_exposes_the_address_or_accepts_verification(self):
+        srv = pay.make_server(0, rcv=(TO, "unconfirmed")); port = srv.server_address[1]
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        try:
+            page = urllib.request.urlopen(f"http://127.0.0.1:{port}/").read().decode()
+            self.assertNotIn(TO, page); self.assertIn('"enabled": false', page); self.assertIn("Payment opens soon", page)
+            r = urllib.request.Request(f"http://127.0.0.1:{port}/api/verify", json.dumps({"tx": TX}).encode(), {"X-Last7": "1"})
+            self.assertEqual(json.load(urllib.request.urlopen(r))["state"], "DISABLED")
+        finally:
+            srv.shutdown(); srv.server_close()
+
+    def test_confirmation_must_equal_the_address_exactly(self):
+        for conf, state in ((None, "unconfirmed"), (TO.lower(), "unconfirmed"), (TO, "enabled")):
+            cfg = {"USDT_BEP20_ADDRESS": TO, **({"USDT_BEP20_RECEIVER_CONFIRMED": conf} if conf else {})}
+            with mock.patch("last7.funding.load", return_value=cfg):
+                self.assertEqual(pay.receiver(), (TO, state))
+        with mock.patch("last7.funding.load", return_value={}):
+            self.assertEqual(pay.receiver(), (None, "missing"))
+
+
 class Server(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory(); self.addCleanup(self.tmp.cleanup)
         p = mock.patch.dict(os.environ, {"LAST7_CONFIG_DIR": self.tmp.name}); p.start(); self.addCleanup(p.stop)
-        self.srv = pay.make_server(0); self.port = self.srv.server_address[1]
+        self.srv = pay.make_server(0, rcv=(TO, "enabled"), personal={"operations": 4, "original_bytes": 1234, "checked": 4, "failed": 0}); self.port = self.srv.server_address[1]
         threading.Thread(target=self.srv.serve_forever, daemon=True).start()
         self.addCleanup(lambda: (self.srv.shutdown(), self.srv.server_close()))
 
@@ -120,6 +143,7 @@ class Server(unittest.TestCase):
         c, body = self.req("/")
         self.assertEqual(c, 200); t = body.decode()
         self.assertIn(TO, t); self.assertIn(pay.CONTRACT, t); self.assertNotIn("__CONFIG__", t)
+        self.assertIn('"operations": 4', t)   # measured personal values are passed through, never computed savings
         self.assertNotRegex(t, r"<script[^>]+src=\"https?:|<link[^>]+href=\"https?:|@import|private key|seed phrase")
         c, js = self.req("/qrcode.js")
         self.assertEqual((c, js), (200, (Path(pay.__file__).parent / "pay_qrcode.js").read_bytes()))

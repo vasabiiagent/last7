@@ -229,12 +229,3 @@ class FundingTests(unittest.TestCase):
         self.assertFalse(funding.valid_trc20("T" + "1" * 33))          # right shape, bad checksum
         self.assertTrue(funding.valid_trc20("TNPeeaaFB7K9cmo4uQpcU32zGK8G1NYqeL"))  # public-format sample
         self.assertFalse(funding.valid_trc20(None))
-
-    def test_disabled_until_both_valid_and_shipped_config_is_exact(self):
-        from pathlib import Path
-        from last7 import funding
-        self.assertFalse(funding.status({"USDT_BEP20_ADDRESS": "0x" + "ab" * 20})["enabled"])
-        shipped = funding.load(Path(__file__).parent.parent / "site/support/config.json")
-        self.assertTrue(funding.status(shipped)["enabled"])
-        self.assertEqual(shipped, {"USDT_BEP20_ADDRESS": "0xDCb31ba2AE43CFc365E05619067b684482cf00Fd",
-                                   "USDT_TRC20_ADDRESS": "TKQSYggt9xt3aR7qZogEbavr9vsQ9hCVsb"})

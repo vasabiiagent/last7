@@ -78,6 +78,11 @@
   "clientWidth": 360,
   "fits": true
  },
+ "unconfirmed_default": {
+  "off_notice_visible": true,
+  "pay_block_hidden": true,
+  "address_absent_from_dom_text": true
+ },
  "landing_desktop": {
   "screenshot": "landing-desktop.png",
   "bytes": 67355,

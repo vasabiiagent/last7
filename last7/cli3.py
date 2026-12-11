@@ -87,8 +87,8 @@ def build(cmd: str) -> argparse.ArgumentParser:
             p.add_argument("--include-details", action="store_true", help="include local mission details")
             p.add_argument("--svg", help="write a self-contained SVG receipt to this file")
     elif cmd == "support":
-        p.add_argument("--open", action="store_true", help="open the support page in the default browser")
-        p.add_argument("--dismiss", action="store_true", help="permanently hide the optional support hint")
+        p.add_argument("--open", action="store_true", help="open the local payment page (same as `last7 buy`)")
+        p.add_argument("--dismiss", action="store_true", help="accepted for compatibility; LAST7 shows no support hints")
     elif cmd == "bench":
         p.add_argument("--iterations", type=int, default=200)
         p.add_argument("--json", action="store_true")
@@ -391,17 +391,9 @@ def main(cmd: str, argv: list) -> int:
     if cmd == "bench":
         from . import bench
         return bench.run_cli(a)
-    if cmd == "support":
-        from . import funding
-        print(funding.support_text())
-        if a.dismiss:
-            print("Support hint hidden permanently." if funding.dismiss() else "Could not save preference.")
-        if a.open:
-            import webbrowser
-            if not webbrowser.open(funding.PAGE_URL):
-                print("Could not launch the default browser.", file=sys.stderr)
-                return EXIT_WRITE
-        return EXIT_OK
+    if cmd == "support":   # retired: one voluntary-payment path only
+        from . import pay
+        return pay.run([] if a.open else ["--print"])
     if cmd == "demo":
         from . import demo, html_report
         records = demo.fixture()

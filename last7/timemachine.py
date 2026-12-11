@@ -325,7 +325,6 @@ bars();go(i)})();
 
 def replay_html(root: Path, synthetic: bool = False, share: bool = False) -> str:
     """Self-contained offline dashboard. share=True omits paths, labels and IDs."""
-    from . import funding
     snaps = []
     for n, s in enumerate(list_snapshots(root), 1):
         d = {"name": f"#{n}" if share else s["id"], "rid": "<id>" if share else s["id"], "t": s["t"],
@@ -357,8 +356,7 @@ def replay_html(root: Path, synthetic: bool = False, share: bool = False) -> str
             "<div class=m><b id=nm2>0</b>modified</div><div class=d><b id=nd>0</b>deleted</div>"
             "<div><b id=nf>0</b>files</div></div>" + lists + "</div>"
             "<div class=card><h3 style='margin:0 0 8px'>Recover this snapshot</h3>" + rec + "</div>"
-            "<p class=mut>Voluntary support (suggested 15 USDT): <a href='" + html.escape(funding.PAGE_URL) +
-            "' rel='noopener noreferrer'>" + html.escape(funding.PAGE_URL) + "</a> · never required.</p>"
+            "<p class=mut>Made with LAST7: free, local-first, MIT licensed.</p>"
             "<script type=application/json id=d>" + _json_script(data) + "</script><script>" + _REPLAY_JS +
             "</script></main></body></html>")
 

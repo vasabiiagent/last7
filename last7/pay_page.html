@@ -1,59 +1,85 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LAST7 — $5, once, only if it earns it</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LAST7 — Back it for $5, once</title>
 <style>
-:root{--o:#FD5603;--g:#b5b5b5;--d:'Arial Black','Helvetica Neue',Impact,sans-serif;--b:'Helvetica Neue',Helvetica,Arial,sans-serif}
+:root{--o:#FD5603;--g:#b9b9b9;--d:'Arial Black','Helvetica Neue',Impact,sans-serif;--b:'Helvetica Neue',Helvetica,Arial,sans-serif;--s:Georgia,'Times New Roman',serif}
 *{box-sizing:border-box;margin:0;min-width:0;overflow-wrap:anywhere}
 html{-webkit-text-size-adjust:100%}
-body{background:#000;color:#fff;font:400 clamp(1rem,1vw + .85rem,1.2rem)/1.55 var(--b);padding:clamp(1rem,4vw,3rem);max-width:70rem;margin:auto}
+body{background:#000;color:#fff;font:400 clamp(1rem,1vw + .85rem,1.2rem)/1.6 var(--b);padding:clamp(1rem,4vw,3.5rem);max-width:72rem;margin:auto}
 :focus-visible{outline:3px solid var(--o);outline-offset:3px}
-.k{font:700 .78rem var(--b);letter-spacing:.2em;text-transform:uppercase;color:var(--o)}
-.big{font:900 clamp(7rem,32vw,22rem)/1 var(--d);letter-spacing:-.07em;margin:.3rem 0 .5rem;padding-bottom:.08em}
-h1{font:900 clamp(1.4rem,4vw,2.6rem)/1.05 var(--d);letter-spacing:-.03em;text-transform:uppercase;max-width:22ch}
-.lead{color:var(--g);max-width:36rem;margin-top:1rem}
-.grid{display:grid;gap:clamp(1.5rem,4vw,3rem);grid-template-columns:minmax(0,17rem) minmax(0,1fr);margin-top:2.4rem;align-items:start}
+.k{font:700 .74rem var(--b);letter-spacing:.22em;text-transform:uppercase;color:var(--o)}
+.hero{display:flex;flex-wrap:wrap;align-items:flex-end;gap:0 clamp(1rem,4vw,3rem);margin-top:.8rem}
+.big{font:900 clamp(8rem,34vw,24rem)/.95 var(--d);letter-spacing:-.075em;color:var(--o);padding-bottom:.06em}
+.once{font:italic 400 clamp(1.6rem,5vw,3.4rem)/1.05 var(--s);color:#fff;padding-bottom:clamp(.6rem,3vw,2.4rem);max-width:10ch}
+h1{font:400 clamp(1.7rem,4.6vw,3.4rem)/1.12 var(--s);letter-spacing:-.01em;max-width:24ch;margin-top:1.4rem}
+h1 b{font:900 1em/1 var(--d);letter-spacing:-.04em;text-transform:uppercase;font-style:normal}
+h1 i{color:var(--o)}
+.lead{color:var(--g);max-width:38rem;margin-top:1.2rem}
+h2{font:900 clamp(1rem,2.4vw,1.4rem)/1.1 var(--d);letter-spacing:.02em;text-transform:uppercase;margin:3.2rem 0 1rem}
+.stats{display:grid;gap:1.4rem clamp(1rem,3vw,2.5rem);grid-template-columns:repeat(auto-fit,minmax(9rem,1fr))}
+.stats b{display:block;font:900 clamp(1.9rem,5vw,3.2rem)/1 var(--d);letter-spacing:-.04em;color:var(--o)}
+.stats span{display:block;color:var(--g);font-size:.85rem;margin-top:.3rem}
+.fine{color:var(--g);font-size:.85rem;max-width:46rem;margin-top:1rem}
+.mine{margin-top:1.6rem;border-left:6px solid var(--o);padding:.2rem 0 .2rem 1rem}
+.grid{display:grid;gap:clamp(1.5rem,4vw,3rem);grid-template-columns:minmax(0,17rem) minmax(0,1fr);margin-top:1rem;align-items:start}
 #qr{background:#fff;padding:.7rem;width:100%;max-width:17rem}
 #qr svg{display:block;width:100%;height:auto}
 dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:.45rem 1.2rem;font-size:.95rem}
 dt{color:var(--g)}dd{word-break:break-all}
 .addr{font:600 clamp(.82rem,2.4vw,1.05rem)/1.4 ui-monospace,Menlo,Consolas,monospace;border:2px solid var(--o);padding:.8rem 1rem;margin:1.2rem 0 .6rem;word-break:break-all;background:#0b0b0b}
-button,.btn{font:900 .95rem var(--d);letter-spacing:.05em;text-transform:uppercase;background:var(--o);color:#000;border:0;padding:.85rem 1.3rem;cursor:pointer;text-decoration:none;display:inline-block}
+button{font:900 .95rem var(--d);letter-spacing:.05em;text-transform:uppercase;background:var(--o);color:#000;border:0;padding:.85rem 1.3rem;cursor:pointer}
 button.ghost{background:none;color:#fff;border:2px solid #fff}
 button:disabled{opacity:.45;cursor:not-allowed}
 input{width:100%;font:500 .95rem ui-monospace,Menlo,Consolas,monospace;padding:.85rem 1rem;background:#0b0b0b;color:#fff;border:2px solid #444;margin:.5rem 0 .8rem}
 #state{margin-top:1.1rem;padding:1rem 1.2rem;border-left:6px solid #666;background:#0b0b0b;min-height:3.4rem}
 #state[data-s=CONFIRMED]{border-color:#3ddc84}#state[data-s=PENDING]{border-color:var(--o)}#state[data-s=INVALID],#state[data-s=DISABLED]{border-color:#ff4d4d}#state[data-s=UNAVAILABLE],#state[data-s=DUPLICATE]{border-color:#e0c040}
 #state b{font-family:var(--d);text-transform:uppercase;letter-spacing:.04em;display:block}
-.fine{color:var(--g);font-size:.85rem;max-width:44rem;margin-top:1rem}
 a{color:var(--o)}
-.warn{border:2px solid #fff;padding:.8rem 1rem;margin-top:1.2rem;font-weight:700}
+.note{border:2px solid #fff;padding:.8rem 1rem;margin-top:1.2rem}
+.off{border:2px solid var(--o);padding:1.2rem 1.4rem;margin-top:1rem;max-width:40rem}
 @media (max-width:42rem){.grid{grid-template-columns:minmax(0,1fr)}#qr{max-width:14rem}}
 </style></head><body>
-<p class="k">LAST7 · optional · local page · nothing here is required</p>
-<div class="big" aria-label="5 dollars">$5</div>
-<h1>Every feature is free. Pay $5 only if LAST7 earns it.</h1>
-<p class="lead">One payment of 5 USDT, once. No account, no subscription, no key. It unlocks nothing and removes nothing; LAST7 is the same with or without it.</p>
+<p class="k">LAST7 · Early Believer · one time</p>
+<div class="hero"><div class="big" aria-label="5 dollars">$5</div><div class="once">once.<br>For good.</div></div>
+<h1><b>Every feature is free.</b> Back LAST7 with five dollars <i>if it earns its place</i> in your work.</h1>
+<p class="lead">LAST7 stays open source and identical for everyone. Your $5 keeps it independent and shows up as a small badge on your machine. Payment is entirely voluntary: Pay $5 only if LAST7 earns it.</p>
+
+<h2>What it measured</h2>
+<div class="stats">
+ <div><b>−25.6%</b><span>cost per accepted task<br>$0.0726 → $0.0540</span></div>
+ <div><b>−34.6%</b><span>provider tokens<br>105,689 → 69,087</span></div>
+ <div><b>−32.9%</b><span>completion time<br>23.4 s → 15.7 s</span></div>
+ <div><b>14 → 10</b><span>five-hour quota points, 28.6% lower (audited lower bound ~10%)</span></div>
+</div>
+<p class="fine">51 sessions (26 native, 25 LAST7) reviewing a 35–54 KB git diff, every one independently accepted; API-equivalent cost under subscription login; pre-APEX bundle on <b>one workload family</b>. Not a universal claim. Weekly savings are unmeasured, APEX's own benefit is not established, and quota readings are account-wide. Full evidence: github.com/vasabiiagent/last7/blob/main/docs/ECONOMICS.md</p>
+<div class="mine" id="mine" hidden><b>Measured on this machine</b><br><span id="minetxt"></span><br><span class="fine">These are measurements of what LAST7 handled here, not a savings figure.</span></div>
+
+<h2>Back it</h2>
+<div id="off" class="off" hidden><b>Payment opens soon.</b> It switches on once the maintainer has confirmed the receiving wallet. Everything in LAST7 is yours in the meantime, free.</div>
+<div id="pay">
 <div class="grid">
  <div><div id="qr" role="img" aria-label="QR code of the receiving address"></div></div>
  <div>
   <dl><dt>Amount</dt><dd><b>5 USDT</b> (at least 5.000000)</dd><dt>Network</dt><dd><b>BNB Smart Chain (BEP20)</b>, chain 56</dd><dt>Token contract</dt><dd id="contract"></dd></dl>
   <div class="addr" id="addr" tabindex="0"></div>
   <button id="copy" class="ghost" type="button">Copy address</button> <a id="addrlink" class="fine" target="_blank" rel="noopener noreferrer">View address on explorer</a>
-  <p class="warn">BEP20 only. USDT sent on any other network cannot be recovered. Confirm the address and contract on the explorer before sending.</p>
+  <p class="note">Use BNB Smart Chain (BEP20) only. USDT sent on another network may be unrecoverable, and recovery is not guaranteed. Check the address and contract on the explorer before sending.</p>
  </div>
 </div>
-<h1 style="margin-top:3rem;font-size:clamp(1.1rem,3vw,1.8rem)">After sending: verify</h1>
+<h2>Then verify</h2>
 <label for="tx" class="fine">Transaction hash (0x…)</label>
 <input id="tx" autocomplete="off" spellcheck="false" placeholder="0x…">
 <button id="go" type="button">Verify payment</button> <a id="txlink" class="fine" target="_blank" rel="noopener noreferrer" hidden>Open this transaction on the explorer</a>
-<div id="state" role="status" aria-live="polite" data-s="IDLE">Nothing is checked until you press Verify. LAST7 makes read-only requests to a public BNB Smart Chain RPC for that one click, no wallet connection, nothing signed.</div>
-<p class="fine">A confirmed transfer is a public on-chain fact. It is not proof of who sent it, and a transaction hash can be submitted by anyone. LAST7 stores only a local note that this transfer was seen; no receipt is signed and nothing is uploaded.</p>
+<div id="state" role="status" aria-live="polite" data-s="IDLE">Verification runs once, when you press the button: a read-only request to a public BNB Smart Chain node. No wallet connection, nothing signed.</div>
+<p class="fine">A confirmed transfer is a public on-chain fact. It is not proof of who sent it, and a transaction hash can be submitted by anyone. LAST7 keeps a local note that this transfer was seen; nothing is signed or uploaded.</p>
+</div>
 <script src="/qrcode.js"></script>
 <script>
 var C=__CONFIG__;
 var $=function(i){return document.getElementById(i)};
 $("contract").textContent=C.contract;
-function setState(s,t,d){var e=$("state");e.setAttribute("data-s",s);e.innerHTML="";var b=document.createElement("b");b.textContent=s==="IDLE"?"":s;e.appendChild(b);e.appendChild(document.createTextNode(t+(d||"")))}
-if(!C.enabled){$("addr").textContent="Payment is disabled: no receiving address is configured.";$("go").disabled=true;$("copy").disabled=true;$("addrlink").hidden=true;setState("DISABLED","The maintainer has not configured a receiving address. LAST7 is fully free in the meantime.")}
+function setState(s,t){var e=$("state");e.setAttribute("data-s",s);e.innerHTML="";var b=document.createElement("b");b.textContent=s==="IDLE"?"":s;e.appendChild(b);e.appendChild(document.createTextNode(t))}
+if(C.personal&&C.personal.operations>0){var p=C.personal;$("mine").hidden=false;$("minetxt").textContent=p.operations+" optimized operations, "+p.original_bytes.toLocaleString("en-US")+" bytes of originals retained, "+(p.checked-p.failed)+"/"+p.checked+" recoveries intact."}
+if(!C.enabled){$("pay").hidden=true;$("off").hidden=false}
 else{$("addr").textContent=C.address;$("addrlink").href=C.explorer+"/address/"+C.address;
  try{var q=qrcode(0,"M");q.addData(C.address);q.make();$("qr").innerHTML=q.createSvgTag({scalable:true,margin:2})}catch(e){$("qr").textContent="QR unavailable; use the address."}}
 $("copy").onclick=function(){var t=C.address;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){$("copy").textContent="Copied"},function(){var r=document.createRange();r.selectNodeContents($("addr"));var s=getSelection();s.removeAllRanges();s.addRange(r);$("copy").textContent="Selected: press Ctrl/Cmd+C"})};

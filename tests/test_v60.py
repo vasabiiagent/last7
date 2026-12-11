@@ -178,7 +178,8 @@ class ReplayTests(TempDirCase):
         self.assertIn("default-src 'none'", h)
         for bad in ("src=http", "href='http://", "<link", "fetch(", "XMLHttpRequest", "innerHTML"):
             self.assertNotIn(bad, h)
-        self.assertIn("15 USDT", h)
+        self.assertIn("free, local-first, MIT licensed", h)
+        self.assertNotIn("USDT", h)
         self.assertIn("last7 rewind", h)
 
     def test_cli_share_and_no_overwrite(self):
