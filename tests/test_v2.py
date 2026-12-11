@@ -134,6 +134,19 @@ class CliTests(TempDirCase):
         self.assertEqual(code, 0)
         self.assertIn("Python", out)
         self.assertIn("AI agents executed by LAST7: 0", out)
+        self.assertIn("Quick start:", out)
+
+    def test_doctor_install_checks_carry_fixes_and_never_need_network(self):
+        from unittest import mock
+        from last7 import doctor
+        with mock.patch("shutil.which", return_value=None):
+            msgs = [m for _, m in doctor.install_checks()]
+        self.assertTrue(any("pipx ensurepath" in m and "python3 -m last7" in m for m in msgs))
+        with mock.patch("platform.system", return_value="Linux"):
+            self.assertTrue(any("not verified" in m for _, m in doctor.install_checks()))
+        with mock.patch("sys.version_info", type("V", (tuple,), {"major": 3, "minor": 9, "micro": 1})((3, 9, 1))):
+            res = doctor.run_checks(self.root)
+        self.assertEqual(res[0][0], "fail"); self.assertIn("Fix: install Python 3.10+", res[0][1])
 
     def test_no_color_when_not_a_tty(self):
         _, out, _ = run("doctor", "--path", str(self.root))

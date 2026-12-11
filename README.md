@@ -7,14 +7,19 @@
 <img alt="no external AI requests" src="https://img.shields.io/badge/external%20AI%20requests-0-fb923c">
 </p>
 
-## Install (free, 30 seconds)
+## Install (free, about 20 seconds)
 
 ```sh
-pipx install git+https://github.com/vasabiiagent/last7.git@v0.8.1
-last7 status --demo                               # offline demo, no setup
-last7 guard install --claude --profile adaptive   # opt-in, project-local, reversible
-last7 value                                       # what LAST7 did here: measured values only
+pipx install git+https://github.com/vasabiiagent/last7.git   # or: uv tool install git+https://github.com/vasabiiagent/last7.git
+last7 doctor      # checks Python, PATH and your setup; prints the fix if anything is off
+last7 demo        # see it work, offline, no setup
 ```
+
+Then, in a project: `last7 guard install --claude --profile adaptive` · `last7 value` (what LAST7 did here) · `last7 buy` (optional, never required).
+
+**Needs:** Python 3.10 or newer (tested on 3.14) and macOS (verified); Linux and Windows run the test suite in CI, but live Claude Code behavior there is unverified. No pipx? `python3 -m venv ~/.last7 && ~/.last7/bin/pip install git+https://github.com/vasabiiagent/last7.git` then use `~/.last7/bin/last7`. Pin a release with `@v0.8.1`.
+
+**If something fails:** `last7: command not found` → `pipx ensurepath`, open a new terminal (or run `python3 -m last7 doctor`). "requires a different Python" → install Python 3.10+ (`brew install python`) and retry. `last7 doctor` prints the exact fix for each problem.
 
 **Undo / roll back:** `last7 guard uninstall --claude --yes` removes only LAST7's own entries (your settings stay byte-identical); `LAST7_NO_REDUCE=1` and `LAST7_NO_GATEWAY=1` switch the optimizers off instantly; `pipx uninstall last7` removes the package; `pipx install --force git+https://github.com/vasabiiagent/last7.git@<older-tag>` rolls back. Every optimizer fails open: when anything is uncertain, your output is delivered unchanged.
 

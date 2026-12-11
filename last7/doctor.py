@@ -9,12 +9,44 @@ from . import __version__, git
 from .checkpoint import checkpoint_dir, CheckpointError
 
 
+def install_checks() -> list:
+    """Install state, command availability and platform. Local only; each problem carries a one-line fix."""
+    import platform
+    out = []
+    try:
+        from importlib import metadata
+        installed = metadata.version("last7")
+        out.append(("ok" if installed == __version__ else "warn", f"package installed: last7 {installed}" + ("" if installed == __version__ else f" (running code is {__version__}: reinstall to match)")))
+    except Exception:  # noqa: BLE001 - running from source is fine
+        out.append(("ok", "running from source (not pip-installed)"))
+    cmd = shutil.which("last7")
+    if cmd:
+        out.append(("ok", f"`last7` command found: {cmd}"))
+    else:
+        out.append(("warn", "`last7` is not on your PATH. Fix: run `pipx ensurepath` and open a new terminal, or use `python3 -m last7`."))
+    sysname, mac = platform.system(), platform.mac_ver()[0]
+    if sysname == "Darwin":
+        out.append(("ok", f"macOS {mac or '?'} ({platform.machine()}): verified platform"))
+    elif sysname in ("Linux", "Windows"):
+        out.append(("warn", f"{sysname}: unit tests run in CI, live Claude Code behavior is not verified. Please report what you see."))
+    else:
+        out.append(("warn", f"{sysname}: untested"))
+    return out
+
+
+def quick_start() -> str:
+    return "Quick start:  last7 demo   ·   last7 guard install --claude --profile adaptive   ·   last7 value   ·   last7 buy (optional)"
+
+
 def run_checks(root: Path) -> list:
     """Return [(level, message)] with level in ok | warn | fail."""
     out = []
     v = sys.version_info
     out.append(("ok" if v >= (3, 10) else "fail", f"Python {v.major}.{v.minor}.{v.micro} (3.10+ required)"))
+    if v < (3, 10):
+        out[-1] = ("fail", out[-1][1] + ". Fix: install Python 3.10+ (macOS: `brew install python`), then reinstall LAST7 with it.")
     out.append(("ok", f"LAST7 v{__version__} (zero runtime dependencies)"))
+    out.extend(install_checks())
     exe = shutil.which("git")
     if exe:
         ver = git.run(root, "--version") or git.run(Path("."), "--version")

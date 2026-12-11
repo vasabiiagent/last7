@@ -204,7 +204,9 @@ def _doctor(args) -> int:
         print(ui.status(level, msg))
     for line in ui.engines_summary(len(kit.AGENTS), len(kit.SKILLS)):
         print(line)
-    return 1 if any(level == "fail" for level, _ in results) else EXIT_OK
+    bad = any(level == "fail" for level, _ in results)
+    print("\n" + (doctor.quick_start() if not bad else "Fix the item(s) marked FAIL above, then run `last7 doctor` again."))
+    return 1 if bad else EXIT_OK
 
 
 def _kit(args) -> int:
