@@ -320,7 +320,7 @@ def run(tokens, out=None, err=None, cwd=None):
     proc.stderr.close()
     stdout, stderr = b"".join(bufs[0]), b"".join(bufs[1])
     code = 128 - rc if rc < 0 else rc
-    view, why = (None, "overflow") if sts[0]["over"] else _view(root, stdout, rc)
+    view, why = (None, "overflow") if sts[0]["over"] else _view(root, stdout, rc, command)
     out.write(view if view is not None else stdout)
     err.write(stderr)
     if why and why.startswith("fail:"):   # a reduction that should have happened did not: say so, with a code only (no paths, no content)
@@ -330,7 +330,7 @@ def run(tokens, out=None, err=None, cwd=None):
     return code
 
 
-def _view(root, raw, rc):
+def _view(root, raw, rc, command=None):
     """(reduced stdout bytes, None) or (None, reason). Reasons starting with 'fail:' are fail-open EVENTS (storage or integrity problems) that are
     reported; the others are ordinary declines (small, not reducible, kill switch)."""
     try:
@@ -340,7 +340,7 @@ def _view(root, raw, rc):
         if len(text) < reduce.MIN_CHARS or sum(c < " " and c not in "\n\r\t\x1b" for c in text[:2000]) > 20 or reduce._structured(text):
             return None, "not_eligible"
         ls = text.split("\n")
-        probe = (lambda ref: reduce.reduce(text, ref, 0)) if rc == 0 else (lambda ref: reduce._structured_view(text, ls, ref) or None)
+        probe = (lambda ref: reduce.reduce(text, ref, 0, command=command)) if rc == 0 else (lambda ref: reduce._structured_view(text, ls, ref) or None)
         if not probe(""):
             return None, "declined"
         path = reduce._spill(root, text, time.time())

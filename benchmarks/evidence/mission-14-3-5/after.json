@@ -1,0 +1,64 @@
+{
+ "rows": [
+  {
+   "fixture": "small-output",
+   "chars": 606,
+   "delivered": 606,
+   "engaged": false,
+   "needles": 0,
+   "needles_visible": 0,
+   "recovery_chars_needed": 0
+  },
+  {
+   "fixture": "large-quiet-exception",
+   "chars": 28629,
+   "delivered": 1810,
+   "engaged": true,
+   "needles": 1,
+   "needles_visible": 1,
+   "recovery_chars_needed": 0
+  },
+  {
+   "fixture": "large-failing-test",
+   "chars": 28659,
+   "delivered": 1808,
+   "engaged": true,
+   "needles": 1,
+   "needles_visible": 1,
+   "recovery_chars_needed": 0
+  },
+  {
+   "fixture": "large-two-quiet-records",
+   "chars": 28629,
+   "delivered": 1894,
+   "engaged": true,
+   "needles": 2,
+   "needles_visible": 2,
+   "recovery_chars_needed": 0
+  },
+  {
+   "fixture": "large-task-term",
+   "chars": 28631,
+   "delivered": 1812,
+   "engaged": true,
+   "needles": 1,
+   "needles_visible": 1,
+   "recovery_chars_needed": 0
+  },
+  {
+   "fixture": "information-dense",
+   "chars": 22911,
+   "delivered": 22911,
+   "engaged": false,
+   "needles": 1,
+   "needles_visible": 1,
+   "recovery_chars_needed": 0
+  }
+ ],
+ "total_chars": 138065,
+ "total_delivered": 30841,
+ "needles": 6,
+ "needles_visible": 6,
+ "recovery_chars_needed": 0,
+ "model_turns_for_hidden_needles": 0
+}

@@ -35,14 +35,14 @@ class Reducer(unittest.TestCase):
     def test_buried_critical_lines_kept_and_exact_recovery(self):
         lines = NOISE.split("\n")
         lines[400] = "FAILED tests/test_x.py::test_a - AssertionError: 3 != 4"
-        lines[450] = "stage two complete, checkpoint saved"  # no diagnostic keyword: only recoverable
+        lines[450] = "stage two complete, checkpoint saved"  # no diagnostic keyword: kept as the only line of its shape
         text = "\n".join(lines) + "\n12 passed, 1 failed in 3.2s"
         res = self.run_hook(_payload(self.root, text))
         self.assertIsNotNone(res)
         view = res["stdout"]
         self.assertIn("AssertionError: 3 != 4", view)
         self.assertIn("12 passed, 1 failed", view)
-        self.assertNotIn("checkpoint saved", view)  # documented limit: a keyword-free line is not shown
+        self.assertIn("checkpoint saved", view)  # APEX: a one-off record in a repetitive log is kept without a keyword
         self.assertLess(len(view), len(text) // 2)
         self.assertEqual(res["stderr"], "")
         path = Path(view.rsplit("Full output: ", 1)[1].rstrip("]"))

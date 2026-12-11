@@ -231,6 +231,10 @@ def session_evidence(samples: list, events: list, outcomes: dict) -> list:
         rec["task_outcome"] = outcomes.get(sid, "UNKNOWN (record one with `last7 quota outcome success|failure`)")
         others = sum(1 for o, orows in by_sid.items() if o != sid and orows[0]["t"] <= t1 and orows[-1]["t"] >= t0)
         rec["concurrency"] = {"other_sessions_with_overlapping_readings": others, "other_clients_and_devices": "not observable"}
+        rec["models"] = sorted({r["model"] for r in rows if r.get("model")})
+        rec["window_resets_during_session"] = [k for k in WINDOW_S if isinstance(rec.get(k), dict) and rec[k].get("same_window") is False]
+        rec["eligible_for_controlled_comparison"] = (len(rec["models"]) == 1 and not rec["window_resets_during_session"] and others == 0
+                                                     and rec["task_outcome"] in OUTCOMES and len(rows) >= 2)
         rec["quota_delta_attributable_to_session_or_last7"] = False
         rec["attribution_note"] = "account-wide percentages: concurrent activity cannot be excluded, so no quota change is attributed to this session or to any LAST7 setting"
         recs.append(rec)
@@ -243,7 +247,13 @@ def export(root: Path) -> dict:
         events = store.all_events(root)
     except (OSError, store.StoreError):
         events = []
-    return {"schema": 1, "evidence_class": "observational", "records": session_evidence(samples, events, _outcomes(root)), "statusline_validation": validate_statusline(samples),
+    recs = session_evidence(samples, events, _outcomes(root))
+    return {"schema": 2, "evidence_class": "observational", "records": recs, "statusline_validation": validate_statusline(samples),
+            "consistency": {"sessions": len(recs), "models": sorted({m for r in recs for m in r["models"]}),
+                            "eligible_for_controlled_comparison": sum(1 for r in recs if r["eligible_for_controlled_comparison"]),
+                            "with_window_reset": sum(1 for r in recs if r["window_resets_during_session"]),
+                            "note": "eligibility is necessary, not sufficient: a controlled comparison also needs randomized arm order and an idle account (benchmarks/evidence/mission-14-3-5/weekly-protocol.md)"},
+            "review": "inspect this file before sharing; nothing is uploaded and no network call is made",
             "controlled_evidence": "kept separately (benchmarks/evidence); never merged with observational records",
             "privacy": "hashed session ids, counts, percentages and times only: no prompts, code, paths or credentials",
             "never": "subscription savings are not inferred from token reduction or from these records"}
@@ -252,8 +262,8 @@ def export(root: Path) -> dict:
 def run(argv: list) -> int:
     import argparse
     p = argparse.ArgumentParser(prog="last7 quota", description="5-hour and weekly quota awareness, rate and forecast (local; UNKNOWN when unmeasured). "
-                                "Actions: (none) show | validate | budget [--pts-per-task N] | outcome success|failure | evidence [--export FILE]")
-    p.add_argument("action", nargs="?", default="show", choices=("show", "validate", "outcome", "evidence", "budget"))
+                                "Actions: (none) show | apex (profile + measured/estimated/projected capacity) | validate | budget [--pts-per-task N] | outcome success|failure | evidence [--export FILE]")
+    p.add_argument("action", nargs="?", default="show", choices=("show", "validate", "outcome", "evidence", "budget", "apex"))
     p.add_argument("value", nargs="?")
     p.add_argument("--path", default=".")
     p.add_argument("--json", action="store_true")
@@ -290,6 +300,11 @@ def run(argv: list) -> int:
             print(json.dumps(ev, indent=1))
         return 0
     rep = report(samples, events)
+    if a.action == "apex":
+        from . import apex
+        res = {"profile": apex.profile(rep, usage.latest(root), intel.thresholds()), "capacity": apex.capacity(rep)}
+        print(json.dumps(res, indent=1))
+        return 0
     if a.action == "budget":
         print(json.dumps(budget(rep, a.pts_per_task), indent=1))
         return 0

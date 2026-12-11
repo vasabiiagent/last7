@@ -6,6 +6,8 @@ import os
 import re
 from collections import Counter
 
+from . import apex
+
 HEAD, TAIL = 900, 700
 _DIAG = re.compile(
     r"error|fail|fatal|panic|traceback|exception|assert|warn|denied|forbidden|refused|timed? ?out|"
@@ -280,8 +282,8 @@ def _structured_view(text, ls, ref):
     return body + "\n[LAST7 reduced successful output: %d of %d chars shown, %d of %d lines. Full output: %s]" % (len(body), len(text), len(out), len(ls), ref)
 
 
-def reduce(text, ref, limit=4000, structured=True):
-    """Return the model-facing view of `text`, or None to leave it untouched."""
+def reduce(text, ref, limit=4000, structured=True, command=None):
+    """Return the model-facing view of `text`, or None to leave it untouched. `command` is the Bash command the model issued (task context)."""
     if len(text) <= limit or "\x00" in text[:4096]:
         return None
     ls = text.split("\n")
@@ -303,14 +305,18 @@ def reduce(text, ref, limit=4000, structured=True):
     for i, l in enumerate(ls):
         if i not in keep and _DIAG.search(l):
             keep.add(i)
+    sh = apex.shapes(ls)
+    keep |= apex.rare_records(ls, keep, sh) | apex.task_lines(ls, keep, apex.terms(command))   # APEX: exceptional records and lines the command asked about
+    if len(text) <= HOST_LIMIT and apex.dense(ls, keep, sh):
+        return None  # APEX: the hidden lines are mostly distinct content: a recovery turn would cost more than delivering it
     out, prev = [], -1
     for i in sorted(keep):
         if i != prev + 1:
-            out.append("[... %d lines omitted ...]" % (i - prev - 1))
+            out.append("[... %d lines omitted (original lines %d-%d) ...]" % (i - prev - 1, prev + 2, i))
         out.append(ls[i])
         prev = i
     if prev != n - 1:
-        out.append("[... %d lines omitted ...]" % (n - 1 - prev))
+        out.append("[... %d lines omitted (original lines %d-%d) ...]" % (n - 1 - prev, prev + 2, n))
     if sum(len(x) for x in out) > len(text) // 2:
         return None  # not worth hiding anything
     out.append("[LAST7 reduced successful output: %d of %d chars shown, %d of %d lines. Full output: %s]"
@@ -413,10 +419,11 @@ def post(payload, root, now=None):
             return None  # binary-like
         if _foreign_rewriter_possible(root):
             return None
-        if reduce(text, "", 0) is None:
+        cmd = (payload.get("tool_input") or {}).get("command")
+        if reduce(text, "", 0, command=cmd) is None:
             return None
         path = _spill(root, text, time.time() if now is None else now)
-        view = path and reduce(text, str(path), 0)
+        view = path and reduce(text, str(path), 0, command=cmd)
         if not view:
             return None
         return {"hookSpecificOutput": {"hookEventName": "PostToolUse", "updatedToolOutput": {**resp, "stdout": view}}}
