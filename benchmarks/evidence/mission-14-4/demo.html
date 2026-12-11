@@ -1,0 +1,6 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Claude + LAST7 vs Native Claude</title>
+<style>body{font:16px system-ui;margin:2rem auto;max-width:48rem;padding:0 1rem}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #8884;padding:.4rem;text-align:left}</style>
+<h1>Claude + LAST7 vs Native Claude</h1><p>Measured: 35-54 KB git-diff review, independent grader, 51 sessions. API-equivalent cost under subscription auth. One workload family; not universal.</p>
+<table><tr><th>arm</th><th>correct</th><th>cost / accepted task</th><th>time</th><th>provider tokens</th><th>tool calls</th></tr><tr><td>Native Claude</td><td>26/26</td><td>$0.0726</td><td>23.4 s</td><td>105,689</td><td>12.2</td></tr><tr><td>LAST7 Pre-APEX (reduce+gateway)</td><td>25/25</td><td>$0.054</td><td>15.7 s</td><td>69,087</td><td>5.1</td></tr></table>
+<p>Measured 5-hour quota consumption (account-wide readings): native 14 points vs LAST7 10 points (28.6% lower; audited lower bound about 10%). Weekly: unmeasured. Projection, not measurement: at 28.6% lower consumption the same window fits about 1.4x as many such tasks.</p>
+<p>Separately, local deterministic reduction takes 8.75 ms (median, 28 KB, no AI). That is a local operation, not comparable to task latency.</p>

@@ -1,0 +1,240 @@
+{
+ "mission": "14.4",
+ "tier1_diff_review_c_native_vs_pre_apex": {
+  "arms": {
+   "Native Claude": {
+    "n": 26,
+    "accepted": 26,
+    "cost_per_accepted_usd": 0.0726,
+    "mean_wall_s": 23.4,
+    "mean_total_tokens": 105689,
+    "mean_uncached_tokens": 12272,
+    "mean_tool_calls": 12.2,
+    "mean_recovery_reads": null,
+    "total_spend_usd": 1.8874
+   },
+   "LAST7 Pre-APEX (reduce+gateway)": {
+    "n": 25,
+    "accepted": 25,
+    "cost_per_accepted_usd": 0.054,
+    "mean_wall_s": 15.7,
+    "mean_total_tokens": 69087,
+    "mean_uncached_tokens": 9691,
+    "mean_tool_calls": 5.1,
+    "mean_recovery_reads": null,
+    "total_spend_usd": 1.3495
+   }
+  },
+  "pre_apex_vs_native_pct": {
+   "cost_per_accepted_usd": -25.6,
+   "mean_wall_s": -32.9,
+   "mean_total_tokens": -34.6,
+   "mean_uncached_tokens": -21.0,
+   "mean_tool_calls": -58.2
+  },
+  "five_hour_quota": {
+   "audited": {
+    "measured_5h_points_native_vs_adaptive": [
+     14,
+     10
+    ],
+    "measured_point_reduction_pct": 28.6,
+    "audited_lower_bound_probabilistic_pct": 10,
+    "constant_rate_model_pct": 22,
+    "projected_capacity_multiplier_same_workload": {
+     "10% reduction": 1.11,
+     "22% reduction": 1.28,
+     "28.6% reduction": 1.4
+    },
+    "meaning": "PROJECTION: if 5h consumption per accepted task were lower by r% on this same workload (diff-review-c), the same 5h window would fit 1/(1-r) times as many accepted tasks. Not measured on other workloads; weekly UNMEASURED."
+   }
+  }
+ },
+ "diff_review_six_arms_n2": {
+  "arms": {
+   "Native Optimized": {
+    "n": 2,
+    "accepted": 2,
+    "cost_per_accepted_usd": 0.0842,
+    "mean_wall_s": 26.8,
+    "mean_total_tokens": 99371,
+    "mean_uncached_tokens": 15174,
+    "mean_tool_calls": 7.5,
+    "mean_recovery_reads": 2,
+    "total_spend_usd": 0.1684
+   },
+   "RTK 1.3.0": {
+    "n": 2,
+    "accepted": 2,
+    "cost_per_accepted_usd": 0.0754,
+    "mean_wall_s": 24.4,
+    "mean_total_tokens": 93203,
+    "mean_uncached_tokens": 13370,
+    "mean_tool_calls": 6,
+    "mean_recovery_reads": 0,
+    "total_spend_usd": 0.1508
+   },
+   "LAST7 APEX": {
+    "n": 2,
+    "accepted": 2,
+    "cost_per_accepted_usd": 0.0587,
+    "mean_wall_s": 14.4,
+    "mean_total_tokens": 56029,
+    "mean_uncached_tokens": 11404,
+    "mean_tool_calls": 4,
+    "mean_recovery_reads": 0,
+    "total_spend_usd": 0.1174
+   },
+   "Context Mode 2.2.12": {
+    "n": 2,
+    "accepted": 2,
+    "cost_per_accepted_usd": 0.1652,
+    "mean_wall_s": 31.3,
+    "mean_total_tokens": 259641,
+    "mean_uncached_tokens": 31441,
+    "mean_tool_calls": 13.5,
+    "mean_recovery_reads": 0,
+    "total_spend_usd": 0.3304
+   },
+   "Native Claude": {
+    "n": 2,
+    "accepted": 2,
+    "cost_per_accepted_usd": 0.0921,
+    "mean_wall_s": 29.0,
+    "mean_total_tokens": 134848,
+    "mean_uncached_tokens": 15986,
+    "mean_tool_calls": 14,
+    "mean_recovery_reads": 1,
+    "total_spend_usd": 0.1842
+   },
+   "LAST7 Pre-APEX": {
+    "n": 2,
+    "accepted": 2,
+    "cost_per_accepted_usd": 0.058,
+    "mean_wall_s": 14.5,
+    "mean_total_tokens": 56107,
+    "mean_uncached_tokens": 11132,
+    "mean_tool_calls": 4,
+    "mean_recovery_reads": 0,
+    "total_spend_usd": 0.1159
+   }
+  },
+  "vs_native_pct": {
+   "Native Optimized": {
+    "cost_per_accepted_usd": -8.6,
+    "mean_wall_s": -7.6,
+    "mean_total_tokens": -26.3,
+    "mean_uncached_tokens": -5.1,
+    "mean_tool_calls": -46.4
+   },
+   "RTK 1.3.0": {
+    "cost_per_accepted_usd": -18.1,
+    "mean_wall_s": -15.9,
+    "mean_total_tokens": -30.9,
+    "mean_uncached_tokens": -16.4,
+    "mean_tool_calls": -57.1
+   },
+   "LAST7 APEX": {
+    "cost_per_accepted_usd": -36.3,
+    "mean_wall_s": -50.3,
+    "mean_total_tokens": -58.5,
+    "mean_uncached_tokens": -28.7,
+    "mean_tool_calls": -71.4
+   },
+   "Context Mode 2.2.12": {
+    "cost_per_accepted_usd": 79.4,
+    "mean_wall_s": 7.9,
+    "mean_total_tokens": 92.5,
+    "mean_uncached_tokens": 96.7,
+    "mean_tool_calls": -3.6
+   },
+   "LAST7 Pre-APEX": {
+    "cost_per_accepted_usd": -37.0,
+    "mean_wall_s": -50.0,
+    "mean_total_tokens": -58.4,
+    "mean_uncached_tokens": -30.4,
+    "mean_tool_calls": -71.4
+   }
+  }
+ },
+ "pin_triage_apex_vs_pre_apex_INCONCLUSIVE": {
+  "Rx": {
+   "status": "complete",
+   "accepted_by_grader": true,
+   "cost_usd": 0.2863985,
+   "wall_s": 23.3,
+   "total_tokens": 252305,
+   "uncached": 64240,
+   "tool_calls": 10,
+   "recovery_reads": 0
+  },
+  "Rp": {
+   "status": "provider_failure",
+   "accepted_by_grader": true,
+   "cost_usd": 0.256391,
+   "wall_s": 45.9,
+   "total_tokens": 443546,
+   "uncached": 48396,
+   "tool_calls": 20,
+   "recovery_reads": 4
+  }
+ },
+ "capacity": {
+  "measured_5h_points_native_vs_adaptive": [
+   14,
+   10
+  ],
+  "measured_point_reduction_pct": 28.6,
+  "audited_lower_bound_probabilistic_pct": 10,
+  "constant_rate_model_pct": 22,
+  "projected_capacity_multiplier_same_workload": {
+   "10% reduction": 1.11,
+   "22% reduction": 1.28,
+   "28.6% reduction": 1.4
+  },
+  "meaning": "PROJECTION: if 5h consumption per accepted task were lower by r% on this same workload (diff-review-c), the same 5h window would fit 1/(1-r) times as many accepted tasks. Not measured on other workloads; weekly UNMEASURED."
+ },
+ "local_latency_ms_NOT_comparable_to_task_latency": {
+  "reduce() small-output (606 chars)": {
+   "median_ms": 0.08,
+   "p95_ms": 0.31,
+   "reps": 30
+  },
+  "reduce() large-quiet-exception (28629 chars)": {
+   "median_ms": 8.75,
+   "p95_ms": 17.42,
+   "reps": 30
+  },
+  "reduce() large-failing-test (28659 chars)": {
+   "median_ms": 7.11,
+   "p95_ms": 12.58,
+   "reps": 30
+  },
+  "reduce() large-two-quiet-records (28629 chars)": {
+   "median_ms": 6.99,
+   "p95_ms": 10.95,
+   "reps": 30
+  },
+  "reduce() large-task-term (28631 chars)": {
+   "median_ms": 7.17,
+   "p95_ms": 7.86,
+   "reps": 30
+  },
+  "reduce() information-dense (22911 chars)": {
+   "median_ms": 4.78,
+   "p95_ms": 6.46,
+   "reps": 30
+  },
+  "native `git diff` (35 KB)": {
+   "median_ms": 8.2,
+   "p95_ms": 12.4,
+   "reps": 15
+  },
+  "through `guard exec` gateway wrapper (reduce + spill + sha)": {
+   "median_ms": 70.1,
+   "p95_ms": 130.0,
+   "reps": 15
+  }
+ },
+ "weekly": "UNMEASURED (constant-rate region includes no change, equality and large saving; 14.3.4)"
+}
