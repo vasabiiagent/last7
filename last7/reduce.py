@@ -139,7 +139,7 @@ DIFF_FILE_BUDGET, NEWFILE_HEAD, LOG_STAT_KEEP = 12, 6, 6
 
 _SIG = re.compile(r"^[+-]\s*(?:async\s+)?(?:def|class|function|fn|func|interface|struct|enum|impl|export|public|private|protected)\b")
 _SHAPE_STR, _SHAPE_NUM, _NOISE = re.compile(r"\"[^\"]*\"|'[^']*'"), re.compile(r"\d+"), re.compile(r"^(?:#|//|\*|/\*|--)")
-DIFF_BUDGET, NEW_HEAD, SHAPE_REPEATS, HOST_LIMIT = 32000, 4, 3, 30000
+DIFF_BUDGET, NEW_HEAD, SHAPE_REPEATS, HOST_LIMIT = 18000, 4, 3, 30000   # budget well below the host limit (headers, context lines, line-number prefixes and omission notes add ~50% to it): a delivered view must itself stay below the host persist threshold
 
 
 def _shape(line):
@@ -277,7 +277,7 @@ def _structured_view(text, ls, ref):
     if not out:
         return None
     body = "\n".join(out)
-    if len(body) > share * len(text):
+    if len(body) > share * len(text) and not (len(text) > HOST_LIMIT and len(body) + 400 < HOST_LIMIT):   # above the host limit a view that fits under it beats the host's preview, whatever the ratio
         return False if share >= 0.5 else None   # git views that do not shrink enough are delivered untouched (the generic preview drops identifiers)
     return body + "\n[LAST7 reduced successful output: %d of %d chars shown, %d of %d lines. Full output: %s]" % (len(body), len(text), len(out), len(ls), ref)
 

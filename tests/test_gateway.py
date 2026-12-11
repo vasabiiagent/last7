@@ -348,3 +348,29 @@ class DoctorGateway(Env):
         r = json.loads((self.proj / ".last7" / "runtime" / "stats.json").read_text())
         self.assertEqual(r["malformed_inputs"], 4)
         self.assertEqual(r["malformed_reasons"], {"empty": 1, "not_json": 1, "not_object": 1, "no_session_id": 1})
+
+
+class EndToEnd(Env):
+    """Mission 16.3: the installed console entrypoint answers a real PreToolUse payload; the host-accepted rewritten command, run through a shell,
+    must deliver a view below the host's persist limit for a dense diff just above it (live: 31,540 chars was delivered untouched, then persisted by the host)."""
+
+    def test_entrypoint_hook_response_executes_and_reduces_a_just_over_limit_dense_diff(self):
+        out = "".join("diff --git a/src/m%d.py b/src/m%d.py\nindex 1..2 100644\n--- a/src/m%d.py\n+++ b/src/m%d.py\n@@ -1,5 +1,40 @@ def f()\n c\n-removed_%d_marker\n" % ((f,) * 5)
+                      + "".join("+added line %d of file %d %s\n" % (i, f, "q" * 20) for i in range(40)) for f in range(16))
+        self.assertTrue(reduce.HOST_LIMIT < len(out) < 33000, len(out))
+        self.both()
+        stub = f"import sys; sys.path.insert(0, {str(ROOT)!r}); sys.argv[0] = 'last7'; from last7.cli import main; sys.exit(main())"
+        pl = {"session_id": "s", "hook_event_name": "PreToolUse", "tool_name": "Bash", "cwd": str(self.proj), "permission_mode": "default",
+              "tool_input": {"command": "git diff review-base review-head"}}
+        r = subprocess.run([sys.executable, "-c", stub, "guard", "hook", "--reduce", "--gateway"], input=json.dumps(pl), capture_output=True, text=True, env=os.environ)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        hso = json.loads(r.stdout)["hookSpecificOutput"]
+        self.assertEqual(hso["hookEventName"], "PreToolUse")
+        cmd = hso["updatedInput"]["command"]
+        self.assertTrue(cmd.endswith("git diff review-base review-head"))
+        self.payload.write_text(out)
+        p = subprocess.run(cmd, shell=True, capture_output=True, text=True, cwd=self.proj, env=os.environ)   # as the host runs it
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertIn("[LAST7 gateway: original %d bytes" % len(out), p.stdout)
+        self.assertLess(len(p.stdout), reduce.HOST_LIMIT)
+        self.assertEqual(self.calls(), 1)
