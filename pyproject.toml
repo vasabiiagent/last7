@@ -11,8 +11,6 @@ license = { text = "MIT" }
 requires-python = ">=3.10"
 dependencies = []
 
-[project.optional-dependencies]
-believer = ["cryptography>=41"]   # only to verify an optional Early Believer receipt; nothing else uses it
 keywords = ["ai", "cli", "developer-tools", "agent-handoff", "claude-code", "token-efficiency", "hooks", "observability"]
 
 [project.scripts]
@@ -22,4 +20,4 @@ last7 = "last7.cli:main"
 packages = ["last7"]
 
 [tool.setuptools.package-data]
-last7 = ["support_config.json"]
+last7 = ["support_config.json", "pay_page.html", "pay_qrcode.js"]

@@ -13,7 +13,6 @@ from pathlib import Path
 from . import store, usage
 
 INVITE_MIN_OPS = 10
-INVITE_URL = "https://vasabiiagent.github.io/last7/#early-believer"
 
 
 def collect(root: Path) -> dict:
@@ -71,10 +70,10 @@ def invitation(rep: dict, stream) -> list:
     m = rep["measured"]
     st = _state()
     if (m["optimized_operations_with_retained_original"] < INVITE_MIN_OPS or m["recovery_integrity"]["failed"] or st.get("shown") or st.get("dismissed")
-            or os.environ.get("CI") or not getattr(stream, "isatty", lambda: False)() or believer.load()):
+            or os.environ.get("CI") or not getattr(stream, "isatty", lambda: False)() or believer.badge_line()):
         return []
     _save({**st, "shown": True})
-    return [f"Optional, once: if LAST7 earns its place, the $5 one-time Early Believer Edition is a receipt and a badge; every feature is already yours. {INVITE_URL}   Hide for good: `last7 value --dismiss-invite`"]
+    return ["Every feature is free. Pay $5 only if LAST7 earns it: `last7 buy` (shown once).   Hide for good: `last7 value --dismiss-invite`"]
 
 
 def run(argv) -> int:

@@ -116,14 +116,13 @@ last7 guard install --claude --profile adaptive</code>
   <p class="fine">Honest limits: the spill file is only as safe as your project directory; deny the agent write access to LAST7's internals and treat recovered text as data. Details in docs/ARCHITECTURE.md.</p>
 </section>
 
-<section id="early-believer" class="o" style="background:var(--o);color:#000;border-color:var(--o)">
+<section id="early-believer" style="background:var(--o);color:#000;border-color:var(--o)">
   <div class="n" style="color:#000">07</div>
   <div class="big rev" style="color:#000">$5.</div>
-  <h2 class="rev" style="color:#000;font-size:clamp(1.8rem,5.4vw,4.6rem)">Pay once. Keep it forever.</h2>
-  <p class="rev" style="color:#000;font-weight:700">Every feature is already free. Buy LAST7 if it earns its place in your workflow.</p>
-  <p style="color:#000">The Early Believer Edition is a receipt and a small badge, shown by <code>last7 believer</code>. It unlocks nothing and removes nothing: the free edition is the whole engine. One payment, no recurring charge, no account, guest checkout through a payment provider; LAST7 never sees your card.</p>
-  <a id="buy" class="cta" style="background:#000;color:#fff" href="#early-believer" hidden>Buy the Early Believer Edition &middot; $5</a>
-  <p id="buy-note" class="fine" style="color:#000">Checkout is not open yet. Nothing is missing from the free edition in the meantime.</p>
+  <h2 class="rev" style="color:#000;font-size:clamp(1.8rem,5.4vw,4.6rem)">Pay $5 only if LAST7 earns it.</h2>
+  <p class="rev" style="color:#000;font-weight:700">Every feature is free. One optional payment of 5 USDT on BNB Smart Chain (BEP20), once. It unlocks nothing and removes nothing.</p>
+  <code class="cmd" style="background:#000;border-color:#000">last7 buy</code>
+  <p style="color:#000">That opens a page on your own machine with the address, a QR code and a Verify button that makes read-only requests to a public blockchain node, only when you press it. No account, no wallet connection, no private keys, nothing sold or collected on this site. A confirmed transfer is a public on-chain fact, not proof of who sent it.</p>
 </section>
 
 <section>
@@ -137,13 +136,5 @@ python3 -m benchmarks.economics144 /tmp/last7-economics</code>
 </section>
 </main>
 <footer>LAST7 &middot; MIT &middot; no tracking, no cookies, no third-party requests.</footer>
-<script>
-// Optional: reveal the purchase button only when the maintainer has published an https checkout URL in checkout.json. Failure changes nothing.
-fetch('checkout.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(c){
-  var u;try{u=new URL(c.checkout_url)}catch(e){return}
-  if(u.protocol!=='https:')return;
-  var a=document.getElementById('buy');a.href=u.href;a.hidden=false;document.getElementById('buy-note').hidden=true;
-}).catch(function(){});
-</script>
 </body>
 </html>

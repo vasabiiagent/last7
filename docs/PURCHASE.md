@@ -1,22 +1,23 @@
-# Early Believer Edition (optional, $5 one-time): how it works
+# Optional payment: 5 USDT (BEP20), direct on-chain, no backend
 
-**Status: prepared, NOT live.** No payment provider is connected, so checkout is closed, the landing page hides the purchase button, and no receipt can verify. Nothing here has been simulated as production evidence.
+**Status: prepared locally, no live activation.** Nothing is sold on GitHub or on the landing page. `last7 buy` serves a page on `127.0.0.1` only.
 
 ## Promises
-Every LAST7 capability is free forever (MIT). The Early Believer Edition is a receipt and a local badge and changes **no** capability. No account, no signup, no key, no trial, no subscription, no recurring charge, no countdown, no scarcity. Payment never touches LAST7 functionality: no engine module imports `last7/believer.py`, and a failed or absent purchase changes nothing. LAST7 never collects payment credentials.
+Every LAST7 capability is free forever (MIT). The payment is optional, one-time, and changes no capability. No account, signup, subscription, key, trial, countdown or scarcity. Payment code is not imported by any engine module and every failure is isolated (a failed or unavailable verification changes nothing). LAST7 never asks for a private key, seed phrase, approval or signature and never connects to a wallet.
 
-## Flow (to be activated by the maintainer)
-1. Guest checkout hosted by an approved payment provider (hosted payment page; card data never reaches LAST7 or this site).
-2. The maintainer's checkout service receives the provider's server-to-server confirmation (webhook with signature verification, or a retrieve-by-id call using the provider's secret key). **Only a server-side-confirmed payment issues a receipt.**
-3. The service signs `last7-believer-v1|early-believer|<order id>|<YYYY-MM-DD>` with an Ed25519 key and returns `{"v":1,"product":"early-believer","order":..,"issued":..,"sig":hex}`. The receipt holds no name, email or payment data.
-4. The buyer saves it and runs `last7 believer add receipt.json`. LAST7 verifies the signature locally with the vetted `cryptography` package (optional extra: `pip install "last7[believer]"`; no custom cryptography) against `believer_public_key` in `last7/support_config.json`, re-verifies it on every use, and shows the badge in `last7 believer` / `last7 value`.
-5. `site/checkout.json` `checkout_url` (https only) reveals the purchase button on the landing page; `null` keeps it hidden.
+## What is configured
+- Receiving address (public): `USDT_BEP20_ADDRESS` in `last7/support_config.json`. **The maintainer must confirm it character by character before any real use.** Missing or invalid means payment is disabled (the page and CLI say so).
+- Token: Binance-Peg USDT on BNB Smart Chain, contract `0x55d398326f99059fF775485246999027B3197955`, 18 decimals. Independently checked read-only through two public RPC endpoints (code present, symbol USDT, 18 decimals, chain 56): `benchmarks/evidence/mission-15-2/token-contract-check.json`. Verify the contract on the explorer yourself too.
+- Required: 5 USDT = `5 * 10**18` base units. Confirmations required: 15.
 
-## Blockers (exact)
-- No approved payment provider account with guest checkout and server-side confirmation is connected (the repository only contains a voluntary crypto-address page, `site/support/`, which cannot confirm payments).
-- No issuing key pair exists: `believer_public_key` is not set, so every receipt is rejected by design. The signing key must be generated and held only by the maintainer's service.
-- The checkout service (webhook handler + signer) is not built or hosted.
-Nothing in this repository activates live payments; that requires explicit maintainer approval.
+## How verification works (`last7 buy` or `last7 buy --verify TX_HASH`)
+One user-initiated verification makes a few read-only JSON-RPC calls (`eth_chainId`, `eth_getTransactionReceipt`, `eth_blockNumber`) to public endpoints. It confirms: chain 56; receipt status success; at least one `Transfer` log emitted by **the configured contract address** (token symbols are never trusted) to **exactly** the configured recipient; the sum of such transfers at least 5 USDT in base units; at least 15 confirmations. States: CONFIRMED, PENDING (unmined or too few confirmations), INVALID (wrong network, failed tx, wrong token contract, wrong recipient, insufficient amount, malformed hash), UNAVAILABLE (RPC problems; nothing recorded), DUPLICATE (already recorded locally), DISABLED. No background polling, no telemetry.
 
-## Privacy
-The badge file stays on your machine (`~/.config/last7/believer.json`). LAST7 sends nothing anywhere. `last7 value` shows at most one optional invitation after demonstrated value (10+ retained optimized operations, all originals intact), only on an interactive terminal, never into model-facing output, with permanent dismissal (`last7 value --dismiss-invite`) and none when a receipt is installed.
+## What a confirmed result is not
+It is a confirmed public transfer, **not verified purchaser identity**: anyone can submit any public transaction hash, and a hash cannot be proven globally unique to one LAST7 user. Local deduplication only prevents recording the same hash twice on one machine. No receipt is signed and no signature scheme or key exists. The only artifact is a local note (`~/.config/last7/payments.json`: hash, block, amount, date) behind the optional `last7 believer` badge; `last7 believer remove` deletes it.
+
+## Wrong-network warning
+Only BEP20. USDT sent on another network (for example TRON or Ethereum) cannot be recovered and will not verify.
+
+## Retired
+The earlier signed-receipt design (a checkout service issuing Ed25519 receipts) was removed: it needed a hosted backend and an issuing key, neither of which exists. The legacy voluntary support page (`site/support/`, `docs/SPONSORSHIP.md`) is kept as history and is not part of this flow.

@@ -1,0 +1,17 @@
+{
+ "contract": "0x55d398326f99059fF775485246999027B3197955",
+ "https://bsc-dataseed.binance.org": {
+  "chainId": "0x38",
+  "code_bytes": 4413,
+  "symbol": "USDT",
+  "name": "Tether USD",
+  "decimals": 18
+ },
+ "https://bsc-dataseed1.defibit.io": {
+  "chainId": "0x38",
+  "code_bytes": 4413,
+  "symbol": "USDT",
+  "name": "Tether USD",
+  "decimals": 18
+ }
+}

@@ -11,16 +11,6 @@ from unittest import mock
 from last7 import believer, reduce, value
 
 ROOT = Path(__file__).resolve().parent.parent
-SK = bytes.fromhex("9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60")   # RFC 8032 test key (never a production key)
-needs_crypto = unittest.skipUnless(believer.available(), "optional `cryptography` not installed")
-
-
-def receipt(order="ORD-123456", issued="2026-12-12"):
-    r = {"v": 1, "product": "early-believer", "order": order, "issued": issued}
-    r["sig"] = believer.sign(SK, believer.message(r)).hex()
-    return r
-
-
 class Tty(io.StringIO):
     def isatty(self):
         return True
@@ -35,50 +25,14 @@ class Env(unittest.TestCase):
         os.environ.pop("CI", None)
 
 
-@needs_crypto
-class Receipt(Env):
-    def test_vetted_ed25519_matches_rfc8032_vector(self):
-        self.assertEqual(believer.public_key(SK).hex(), "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a")
-        self.assertEqual(believer.sign(SK, b"").hex()[:32], "e5564300c360ac729086e2cc806e828a")
-
-    def test_valid_tampered_and_wrong_key(self):
-        pub = believer.public_key(SK)
-        self.assertTrue(believer.check(receipt(), pub)["valid"])
-        bad = receipt(); bad["order"] = "ORD-999999"
-        self.assertFalse(believer.check(bad, pub)["valid"])
-        self.assertFalse(believer.check(receipt(), believer.public_key(bytes(32)))["valid"])
-        self.assertFalse(believer.check({**receipt(), "extra": 1}, pub)["valid"])
-        self.assertFalse(believer.check({**receipt(), "sig": "zz"}, pub)["valid"])
-
-    def test_no_issuing_key_means_nothing_verifies_and_nothing_is_simulated(self):
-        self.assertIsNone(believer.configured_key())   # shipped build: payment infrastructure not connected
-        c = believer.check(receipt())
-        self.assertFalse(c["valid"]); self.assertIn("no issuing key", c["reason"])
-
-    def test_badge_is_reverified_and_removable(self):
-        with mock.patch.object(believer, "configured_key", return_value=believer.public_key(SK)):
-            f = Path(self.tmp.name) / "r.json"; f.write_text(json.dumps(receipt()))
-            self.assertEqual(believer.run(["add", str(f)]), 0)
-            self.assertIn("EARLY BELIEVER", believer.badge_line())
-            self.assertEqual(believer.run(["remove"]), 0)
-            self.assertIsNone(believer.badge_line())
-            believer._file().write_text(json.dumps({**receipt(), "order": "ORD-000000"}))   # forged file on disk
-            self.assertIsNone(believer.load())
-
-
 class FailClosedAndIsolated(Env):
-    def test_without_the_optional_package_nothing_verifies_and_nothing_breaks(self):
-        with mock.patch.object(believer, "_crypto", return_value=None):
-            self.assertFalse(believer.available())
-            self.assertFalse(believer.check({"v": 1})["valid"])
-            self.assertEqual(believer.run(["status"]), 0)
-
     def test_payment_or_badge_failure_cannot_affect_the_engine(self):
         for mod in ("reduce", "gateway", "guard", "optimizer", "apex", "quota", "store", "intel", "usage"):
+            self.assertNotRegex((ROOT / "last7" / f"{mod}.py").read_text(), r"\bpay\b.*import|import pay|from \. import .*\bpay\b", mod)
             src = (ROOT / "last7" / f"{mod}.py").read_text()
             self.assertNotRegex(src, r"believer|value\b.*import|import value|funding", mod)
         with mock.patch.dict(os.environ, {"LAST7_CONFIG_DIR": "/nonexistent/readonly"}):
-            self.assertIsNone(believer.load())
+            self.assertIsNone(believer.badge_line())
             self.assertEqual(value.invitation({"measured": {"optimized_operations_with_retained_original": 99, "recovery_integrity": {"failed": 0}}}, Tty()) != [], True)   # unwritable state: still no exception
 
     def test_no_commercial_text_in_model_facing_output(self):
@@ -88,7 +42,7 @@ class FailClosedAndIsolated(Env):
             os.environ["HOME"] = d
             out = reduce.post({"tool_name": "Bash", "tool_input": {"command": "make"}, "tool_response": {"stdout": text, "stderr": "", "interrupted": False}}, root)
             view = out["hookSpecificOutput"]["updatedToolOutput"]["stdout"]
-        self.assertIsNone(re.search(r"believer|\$5|purchase|checkout|buy|donat", view, re.I))
+        self.assertIsNone(re.search(r"believer|\$5|purchase|checkout|\bbuy\b|donat|usdt", view, re.I))
         self.assertIn("sha256", view)   # recovered text is verifiable
         self.assertTrue(view.rstrip().rsplit("\n", 1)[1].startswith("[LAST7 reduced"))
 
@@ -142,6 +96,8 @@ class FreeProduct(Env):
         self.assertEqual(r.returncode, 0)
         r = subprocess.run([sys.executable, "-m", "last7", "believer"], capture_output=True, text=True, env=env, cwd=self.tmp.name)
         self.assertIn("fully functional without one", r.stdout)
+        r = subprocess.run([sys.executable, "-m", "last7", "buy", "--print"], capture_output=True, text=True, env=env, cwd=self.tmp.name)
+        self.assertEqual(r.returncode, 0); self.assertIn("Every feature is free. Pay $5 only if LAST7 earns it.", r.stdout)
 
     def test_license_dependencies_and_no_gating_code(self):
         self.assertIn("MIT License", (ROOT / "LICENSE").read_text())
@@ -158,11 +114,12 @@ class Landing(unittest.TestCase):
         for n in range(1, 9):
             self.assertIn(f'<div class="n"', self.html)
             self.assertIn(f">{n:02d}</div>", self.html)
-        for s in ("Your AI is powerful. Make it", "Install LAST7", "Pay once. Keep it forever.", "Every feature is already free. Buy LAST7 if it earns its place in your workflow.", "$5.", "#FD5603",
-                  "UNMEASURED", "not established", "PROJECTION", "Checkout is not open yet", "MIT"):
+        for s in ("Your AI is powerful. Make it", "Install LAST7", "$5.", "#FD5603", "Pay $5 only if LAST7 earns it",
+                  "UNMEASURED", "not established", "PROJECTION", "last7 buy", "MIT", "5 USDT", "BEP20"):
             self.assertIn(s, self.html)
         self.assertLess(self.html.index('id="install"'), self.html.index('id="early-believer"'))   # free install precedes pricing
-        self.assertIn("hidden", re.search(r'<a id="buy"[^>]*>', self.html).group(0))             # no dead button while checkout is closed
+        self.assertNotIn("checkout.json", self.html)                                             # no checkout service: nothing is sold on this site
+        self.assertNotRegex(self.html, r"(?i)<form|<input|card number")
         self.assertNotRegex(self.html, r"(?i)countdown|only \d+ left|limited time|hurry|guilt|donat")
 
     def test_lightweight_private_responsive_accessible(self):
@@ -174,10 +131,6 @@ class Landing(unittest.TestCase):
         self.assertIn('lang="en"', self.html)
         urls = set(re.findall(r"https?://[^\s\"'<)]+", self.html))
         self.assertTrue(all(u.startswith(("https://github.com/vasabiiagent/last7", "http://localhost")) for u in urls), urls)
-
-    def test_checkout_config_is_closed_and_https_only(self):
-        self.assertIsNone(json.loads((ROOT / "site" / "checkout.json").read_text())["checkout_url"])
-        self.assertIn("u.protocol!=='https:'", self.html)
 
     def test_numbers_match_the_evidence(self):
         from benchmarks import economics144 as e
@@ -191,8 +144,8 @@ class Landing(unittest.TestCase):
 class Readme(unittest.TestCase):
     def test_product_first_free_install_and_honest_matrix(self):
         r = (ROOT / "README.md").read_text()
-        self.assertLess(r.index("## Install (free"), r.index("Early Believer Edition (optional"))
-        for s in ("Planned", "Unverified", "Verified", "pipx uninstall last7", "guard uninstall", "nothing in installation or execution asks for payment"):
+        self.assertLess(r.index("## Install (free"), r.index("Optional: pay $5 only if LAST7 earns it"))
+        for s in ("last7 buy", "BEP20", "not proof of who sent it", "Planned", "Unverified", "Verified", "pipx uninstall last7", "guard uninstall", "nothing in installation or execution asks for payment"):
             self.assertIn(s, r)
         self.assertNotRegex(r, r"(?i)requires? (a )?(purchase|payment|license key)")
 

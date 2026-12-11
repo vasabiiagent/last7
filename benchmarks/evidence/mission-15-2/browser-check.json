@@ -1,0 +1,99 @@
+{
+ "address": "0xDCb31ba2AE43CFc365E05619067b684482cf00Fd",
+ "desktop": {
+  "screenshot": "pay-desktop.png",
+  "qr_decodes_to": [
+   "0xDCb31ba2AE43CFc365E05619067b684482cf00Fd"
+  ],
+  "qr_matches_address": true,
+  "dom_has_svg_qr": true,
+  "dom_shows_address": true,
+  "dom_shows_contract": true,
+  "no_horizontal_overflow": {
+   "scrollWidth": 1280,
+   "innerWidth": 1280,
+   "fits": true
+  }
+ },
+ "mobile": {
+  "screenshot": "pay-mobile.png",
+  "qr_decodes_to": [
+   "0xDCb31ba2AE43CFc365E05619067b684482cf00Fd"
+  ],
+  "qr_matches_address": true,
+  "dom_has_svg_qr": true,
+  "dom_shows_address": true,
+  "dom_shows_contract": true,
+  "no_horizontal_overflow": {
+   "scrollWidth": 500,
+   "innerWidth": 500,
+   "fits": true
+  }
+ },
+ "states": {
+  "CONFIRMED": {
+   "rendered": "CONFIRMED",
+   "text": "CONFIRMED ok",
+   "explorer_link_shown": true,
+   "go_button_reenabled": true
+  },
+  "PENDING": {
+   "rendered": "PENDING",
+   "text": "PENDING 6 of 15 confirmations",
+   "explorer_link_shown": true,
+   "go_button_reenabled": true
+  },
+  "INVALID": {
+   "rendered": "INVALID",
+   "text": "INVALID wrong network",
+   "explorer_link_shown": true,
+   "go_button_reenabled": true
+  },
+  "UNAVAILABLE": {
+   "rendered": "UNAVAILABLE",
+   "text": "UNAVAILABLE rpc down",
+   "explorer_link_shown": true,
+   "go_button_reenabled": true
+  },
+  "DUPLICATE": {
+   "rendered": "DUPLICATE",
+   "text": "DUPLICATE already recorded",
+   "explorer_link_shown": true,
+   "go_button_reenabled": true
+  },
+  "DISABLED": {
+   "rendered": "DISABLED",
+   "text": "DISABLED none",
+   "explorer_link_shown": true,
+   "go_button_reenabled": true
+  }
+ },
+ "pay_360px": {
+  "scrollWidth": 360,
+  "clientWidth": 360,
+  "fits": true
+ },
+ "landing_360px": {
+  "scrollWidth": 360,
+  "clientWidth": 360,
+  "fits": true
+ },
+ "landing_desktop": {
+  "screenshot": "landing-desktop.png",
+  "bytes": 67355,
+  "overflow": {
+   "scrollWidth": 1280,
+   "innerWidth": 1280,
+   "fits": true
+  }
+ },
+ "landing_mobile": {
+  "screenshot": "landing-mobile.png",
+  "bytes": 32543,
+  "overflow": {
+   "scrollWidth": 500,
+   "innerWidth": 500,
+   "fits": true
+  }
+ }
+}

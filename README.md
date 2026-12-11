@@ -218,8 +218,8 @@ The hook engine is about 54% faster per call (median about 62 ms to about 28 to 
 - [v0.8.0 release notes, methodology and limitations](docs/RELEASE-0.8.0.md)
 - [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT License](LICENSE)
 
-## Early Believer Edition (optional, $5 once)
+## Optional: pay $5 only if LAST7 earns it
 
-LAST7 is MIT-licensed and **completely free**: no account, key, trial, limit or network connection is ever needed, and nothing in installation or execution asks for payment. If it earns its place in your workflow you may buy the optional **$5 one-time Early Believer Edition**: an official receipt and a small local badge (`last7 believer`). It changes no capability. Guest checkout through a payment provider, no recurring charge, no LAST7 account; LAST7 never handles payment details. Checkout is **not open yet** (no payment provider is connected); see [docs/PURCHASE.md](docs/PURCHASE.md) for exactly how it will work and how a receipt is verified.
+**Every feature is free**, forever, MIT: no account, key, trial, limit or network connection to LAST7 is ever needed, and nothing in installation or execution asks for payment. If it earns its place in your workflow, `last7 buy` opens a page **on your own machine** for one optional payment of **5 USDT on BNB Smart Chain (BEP20)**: address, QR code, and a Verify button that makes read-only requests to a public blockchain node only when you press it (no wallet connection, no signatures, no private keys, no telemetry). A confirmed transfer is a public on-chain fact, **not proof of who sent it**; LAST7 only keeps a local note and shows a small badge (`last7 believer`). It unlocks and removes nothing. Details and limits: [docs/PURCHASE.md](docs/PURCHASE.md).
 
 Feedback and bugs: [open an issue](https://github.com/vasabiiagent/last7/issues/new/choose) or see [Contributing](CONTRIBUTING.md).
