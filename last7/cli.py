@@ -28,7 +28,7 @@ def build_parser() -> argparse.ArgumentParser:
         prog="last7",
         description=f"{TAGLINE} Start with last7 init, then last7 live and last7 report. "
                     "Run last7 alone for intelligence status. Workflows: preserve, continue, share.",
-        epilog="More commands: status, preserve, continue, share, handoff, record, snapshot, timeline, rewind, replay, timemachine-demo, demo, support, receipt, checkpoint, checkpoints, resume, doctor, kit, settings, uninstall, guard, mission, bench "
+        epilog="More commands: status, preserve, continue, share, handoff, record, snapshot, timeline, rewind, replay, timemachine-demo, demo, support, value, believer, receipt, checkpoint, checkpoints, resume, doctor, kit, settings, uninstall, guard, mission, bench "
                "(see `last7 <cmd> --help`)",
     )
     p.add_argument("--version", action="version", version=f"LAST7 v{__version__}")
@@ -146,9 +146,6 @@ def _checkpoint(args) -> int:
     print(ui.status("ok", f"Checkpoint saved: {path.relative_to(root)}"))
     print("Recommended: add `.last7/` to your .gitignore (LAST7 does not edit it).")
     print("No source code was read into the checkpoint or modified.")
-    from . import funding
-    for line in funding.hint_lines():
-        print(ui.paint(line, "dim"))
     return EXIT_OK
 
 
@@ -243,6 +240,12 @@ def main(argv: Optional[list] = None) -> int:
     if argv[0] == "quota":
         from . import quota
         return quota.run(argv[1:])
+    if argv[0] == "value":
+        from . import value
+        return value.run(argv[1:])
+    if argv[0] == "believer":
+        from . import believer
+        return believer.run(argv[1:])
     if argv[0] == "preserve":
         snap = "--snapshot" in argv
         args = _sub_parser("checkpoint").parse_args([x for x in argv[1:] if x != "--snapshot"])

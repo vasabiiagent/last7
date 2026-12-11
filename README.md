@@ -1,14 +1,32 @@
-<h1 align="center"><span style="color:#fb923c">[ LAST7 ]</span> v0.8.1 · Experimental Early Access</h1>
-<h3 align="center">Limited Usage. Unlimited Ambition.</h3>
-<p align="center"><b>Make every token count.</b><br>Your AI session ends. Your progress doesn't.</p>
+<h1 align="center"><span style="color:#fb923c">[ LAST7 ]</span> Make your AI last longer</h1>
+<p align="center"><b>Free. Local-first. MIT. v0.8.1 Experimental Early Access.</b><br>Trims what your coding agent reads, keeps the exact original recoverable, makes no model calls of its own.</p>
 <p align="center">
 <img alt="MIT" src="https://img.shields.io/badge/license-MIT-fb923c">
-<img alt="local-first" src="https://img.shields.io/badge/local--first-yes-fb923c">
+<img alt="free forever" src="https://img.shields.io/badge/every%20feature-free-fb923c">
 <img alt="zero runtime dependencies" src="https://img.shields.io/badge/runtime%20deps-0-fb923c">
 <img alt="no external AI requests" src="https://img.shields.io/badge/external%20AI%20requests-0-fb923c">
 </p>
 
-LAST7 is an open-source, local-first toolkit for AI coding sessions. **MIT licensed. Zero runtime dependencies. LAST7 makes no external AI requests and sends no telemetry.** Everything stays on your machine.
+## Install (free, 30 seconds)
+
+```sh
+pipx install git+https://github.com/vasabiiagent/last7.git@v0.8.1
+last7 status --demo                               # offline demo, no setup
+last7 guard install --claude --profile adaptive   # opt-in, project-local, reversible
+last7 value                                       # what LAST7 did here: measured values only
+```
+
+**Undo / roll back:** `last7 guard uninstall --claude --yes` removes only LAST7's own entries (your settings stay byte-identical); `LAST7_NO_REDUCE=1` and `LAST7_NO_GATEWAY=1` switch the optimizers off instantly; `pipx uninstall last7` removes the package; `pipx install --force git+https://github.com/vasabiiagent/last7.git@<older-tag>` rolls back. Every optimizer fails open: when anything is uncertain, your output is delivered unchanged.
+
+## Compatibility (what is verified, and what is not)
+
+| Integration | Status |
+|---|---|
+| Claude Code 2.1.311 on macOS, Python 3.10+, `Bash` tool: reducer, gateway, quota readings | **Verified** (live sessions; evidence in `benchmarks/evidence`) |
+| Unit and harness suites on Linux, macOS and Windows | CI matrix (see `.github/workflows/ci.yml`); live behavior on Linux and Windows **not verified** |
+| Other Claude Code versions | **Unverified**: hook behavior may change; features fail open |
+| Handoff text for Codex (`last7 continue --for codex`, agent kit files) | **Experimental**: generated text and skills only, not verified in live Codex sessions |
+| Cursor, Antigravity | **Planned**, not available. Not claimed to work. |
 
 ## Measured economics (one workload family, stated plainly)
 
@@ -24,11 +42,7 @@ Reviewing a 35-54 KB `git diff` with Claude Code, independent grader, 51 session
 
 Projection, not measurement: at that consumption the same window fits about 1.40x as many such tasks (1.11x-1.28x at the audited bounds). **Weekly savings are unmeasured.** These results are for the pre-APEX reduce+gateway bundle; **APEX (v0.8.1 precision rules) has no demonstrated advantage yet** (offline only; one live targeted run was inconclusive). Not a universal claim: other workloads may show no engagement or a loss. Full claim ledger, six-arm comparison against RTK and Context Mode (n=2), negative results and reproduction commands: [docs/ECONOMICS.md](docs/ECONOMICS.md), [demo](docs/examples/economics-demo.html). Security model: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-```sh
-last7 guard install --claude --profile adaptive   # opt-in: reducer + gateway, local, advisory, reversible
-last7 quota apex                                  # advisory profile + measured / estimated / projected capacity
-last7 guard uninstall --claude --yes              # removes only LAST7's entries
-```
+`last7 quota apex` shows the advisory profile and measured / estimated / projected capacity separately. **Help validate weekly savings (unmeasured today):** [independent validation protocol](docs/EARLY-ADOPTERS.md#independent-validation-consenting-users-weekly-quota). The landing page: `python3 -m http.server -d site 8000`, then open http://localhost:8000.
 
 ## The problem, and what LAST7 does
 
@@ -204,12 +218,8 @@ The hook engine is about 54% faster per call (median about 62 ms to about 28 to 
 - [v0.8.0 release notes, methodology and limitations](docs/RELEASE-0.8.0.md)
 - [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT License](LICENSE)
 
-## Support LAST7
+## Early Believer Edition (optional, $5 once)
 
-LAST7 is MIT-licensed and free. Every feature, including Time Machine, stays free: no paywalls, no pressure, no tracking.
-
-If it saved you a bad afternoon, a **suggested one-time contribution of 15 USDT** (any amount, always optional) helps fund maintenance, future integrations and new open-source technologies. These are proposed uses, not commitments ([roadmap](docs/ROADMAP.md#voluntary-funding-proposed-uses-not-commitments)).
-
-**[Support page](https://vasabiiagent.github.io/last7/support/)** (USDT on BEP20 or TRC20, static page, no backend) · `last7 support` in your terminal · [details](docs/SPONSORSHIP.md)
+LAST7 is MIT-licensed and **completely free**: no account, key, trial, limit or network connection is ever needed, and nothing in installation or execution asks for payment. If it earns its place in your workflow you may buy the optional **$5 one-time Early Believer Edition**: an official receipt and a small local badge (`last7 believer`). It changes no capability. Guest checkout through a payment provider, no recurring charge, no LAST7 account; LAST7 never handles payment details. Checkout is **not open yet** (no payment provider is connected); see [docs/PURCHASE.md](docs/PURCHASE.md) for exactly how it will work and how a receipt is verified.
 
 Feedback and bugs: [open an issue](https://github.com/vasabiiagent/last7/issues/new/choose) or see [Contributing](CONTRIBUTING.md).

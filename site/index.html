@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LAST7 — Make your AI last longer</title>
+<meta name="description" content="Free, local-first, MIT-licensed. Measured on one workload: 25.6% lower cost per accepted task with Claude Code. Optional $5 Early Believer Edition.">
+<style>
+:root{--o:#FD5603;--k:#000;--w:#fff;--g:#bdbdbd;--d:'Arial Black','Helvetica Neue',Impact,sans-serif;--b:'Helvetica Neue',Helvetica,Arial,sans-serif}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--k);color:var(--w);font:400 clamp(1rem,1.1vw + .8rem,1.25rem)/1.55 var(--b);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--o);outline-offset:3px}
+.bar{position:fixed;inset:0 0 auto 0;height:4px;background:var(--o);transform-origin:0 50%;transform:scaleX(0);z-index:9}
+@supports (animation-timeline:scroll()){.bar{animation:fill linear both;animation-timeline:scroll()}@keyframes fill{to{transform:scaleX(1)}}}
+nav{position:fixed;top:4px;left:0;right:0;display:flex;justify-content:space-between;padding:1rem clamp(1rem,4vw,3rem);z-index:8;font:700 .8rem var(--b);letter-spacing:.14em;text-transform:uppercase;mix-blend-mode:difference}
+nav a{text-decoration:none}
+section{min-height:100svh;padding:clamp(5rem,12vh,9rem) clamp(1rem,4vw,3rem) clamp(3rem,8vh,6rem);display:flex;flex-direction:column;justify-content:center;border-top:1px solid #222}
+.light{background:var(--w);color:var(--k);border-color:var(--w)}
+.light .o{background:var(--o);color:var(--k)}
+.n{font:700 .8rem var(--b);letter-spacing:.2em;color:var(--o);margin-bottom:1.2rem}
+.light .n{color:var(--k)}
+h1,h2{font:900 clamp(2.6rem,9.5vw,8.5rem)/.92 var(--d);letter-spacing:-.045em;text-transform:uppercase;max-width:16ch}
+h2{font-size:clamp(2.2rem,7vw,6rem)}
+h1 em,h2 em{font-style:normal;color:var(--o)}
+.light h2 em{color:var(--k);background:var(--o);padding:0 .12em}
+p{max-width:38rem;margin-top:1.4rem;color:var(--g)}
+.light p{color:#333}
+.cmd{margin-top:2rem;display:block;max-width:44rem;font:600 clamp(.85rem,1.6vw,1.1rem)/1.6 ui-monospace,Menlo,Consolas,monospace;border:2px solid var(--o);padding:1.1rem 1.3rem;overflow-x:auto;white-space:pre;color:var(--w);background:#0b0b0b}
+.cta{display:inline-block;margin-top:2rem;padding:1rem 1.6rem;background:var(--o);color:var(--k);font:900 1rem var(--d);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;align-self:flex-start}
+.cta.ghost{background:none;color:var(--w);border:2px solid var(--w)}
+.big{font:900 clamp(4rem,19vw,17rem)/.85 var(--d);letter-spacing:-.06em;margin:.3rem 0}
+table{border-collapse:collapse;width:100%;max-width:60rem;margin-top:2rem;font-size:clamp(.85rem,1.5vw,1.05rem)}
+th,td{text-align:left;padding:.7rem .6rem;border-bottom:1px solid #333;vertical-align:top}
+.light th,.light td{border-color:#bbb}
+th{font:700 .72rem var(--b);letter-spacing:.14em;text-transform:uppercase;color:var(--o)}
+.light th{color:#000}
+td.n2{font:900 1.05rem var(--d)}
+.row{display:grid;gap:clamp(1.5rem,4vw,4rem);grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));margin-top:2rem;max-width:70rem}
+.row b{display:block;font:900 clamp(2.6rem,6vw,5rem)/1 var(--d);letter-spacing:-.04em;color:var(--o)}
+.light .row b{color:var(--k)}
+.row span{display:block;color:var(--g);font-size:.95rem;margin-top:.4rem}
+.light .row span{color:#333}
+small,.fine{display:block;max-width:44rem;margin-top:1.2rem;color:#9a9a9a;font-size:.85rem}
+.light .fine{color:#444}
+.rev{opacity:1}
+@supports (animation-timeline:view()){.rev{animation:in linear both;animation-timeline:view();animation-range:entry 0% cover 28%}@keyframes in{from{opacity:0;transform:translateY(2.2rem)}to{opacity:1;transform:none}}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rev,.bar{animation:none!important;opacity:1;transform:none}.bar{display:none}}
+@media (max-width:40rem){nav span{display:none}table{display:block;overflow-x:auto}}
+footer{padding:2rem clamp(1rem,4vw,3rem);border-top:1px solid #222;color:#9a9a9a;font-size:.85rem}
+</style>
+</head>
+<body>
+<div class="bar" aria-hidden="true"></div>
+<nav aria-label="Primary"><a href="#top">LAST7</a><span><a href="#install">Install free</a> &nbsp; <a href="#proof">Proof</a> &nbsp; <a href="#early-believer">$5</a> &nbsp; <a href="https://github.com/vasabiiagent/last7">GitHub</a></span></nav>
+<main id="top">
+
+<section>
+  <div class="n">01</div>
+  <h1 class="rev">Your AI is powerful. Make it <em>last longer.</em></h1>
+  <p class="rev">LAST7 trims what your coding agent has to read, keeps the exact original recoverable, and never makes a model call of its own. Open source. Local. Free. Every feature.</p>
+  <a class="cta" href="#install">Install for free</a>
+</section>
+
+<section id="install" class="light">
+  <div class="n">02</div>
+  <h2 class="rev">Install LAST7 <em>for free.</em></h2>
+  <p class="rev">No account. No key. No checkout. Nothing is uploaded, ever.</p>
+  <code class="cmd rev">pipx install git+https://github.com/vasabiiagent/last7.git@v0.8.1
+last7 status --demo
+last7 guard install --claude --profile adaptive</code>
+  <p class="fine">Python 3.10+, zero runtime dependencies. Undo anytime: <code>last7 guard uninstall --claude --yes</code> removes only LAST7's own entries. Verified on Claude Code 2.1.311 / macOS; see the compatibility matrix on GitHub.</p>
+</section>
+
+<section id="proof">
+  <div class="n">03</div>
+  <h2 class="rev">Native Claude <em>vs.</em> Claude + LAST7</h2>
+  <div class="row rev">
+    <div><b>&minus;25.6%</b><span>cost per accepted task<br>$0.0726 &rarr; $0.0540</span></div>
+    <div><b>&minus;34.6%</b><span>provider tokens<br>105,689 &rarr; 69,087</span></div>
+    <div><b>&minus;32.9%</b><span>completion time<br>23.4 s &rarr; 15.7 s</span></div>
+    <div><b>&minus;58%</b><span>tool calls<br>12.2 &rarr; 5.1</span></div>
+  </div>
+  <p class="fine">51 sessions (26 native, 25 LAST7), reviewing a 35&ndash;54 KB <code>git diff</code>; every session passed an independent grader. Cost is the harness's API-equivalent estimate under subscription login. These numbers are for the pre-APEX bundle on <b>one workload family</b>. Other workloads may show no engagement or a loss. APEX's own benefit is not established.</p>
+</section>
+
+<section class="light">
+  <div class="n">04</div>
+  <h2 class="rev">Against RTK <em>and</em> Context Mode</h2>
+  <table class="rev"><thead><tr><th>Arm</th><th>Accepted</th><th>Cost / task</th><th>Time</th><th>Tokens</th><th>Tool calls</th></tr></thead><tbody>
+  <tr><td>LAST7 (pre-APEX)</td><td>2/2</td><td class="n2">$0.058</td><td>14.5 s</td><td>56,107</td><td>4</td></tr>
+  <tr><td>LAST7 (APEX)</td><td>2/2</td><td class="n2">$0.059</td><td>14.4 s</td><td>56,029</td><td>4</td></tr>
+  <tr><td>RTK 1.3.0</td><td>2/2</td><td class="n2">$0.075</td><td>24.4 s</td><td>93,203</td><td>6</td></tr>
+  <tr><td>Native, optimized</td><td>2/2</td><td class="n2">$0.084</td><td>26.8 s</td><td>99,371</td><td>7.5</td></tr>
+  <tr><td>Native Claude</td><td>2/2</td><td class="n2">$0.092</td><td>29.0 s</td><td>134,848</td><td>14</td></tr>
+  <tr><td>Context Mode 2.2.12</td><td>2/2</td><td class="n2">$0.165</td><td>31.3 s</td><td>259,641</td><td>13.5</td></tr></tbody></table>
+  <p class="fine">Twelve sessions, two per arm, one workload, counterbalanced order. Descriptive only: no significance claim. LAST7 with and without APEX are indistinguishable here. A targeted APEX test stopped after 2 of 8 sessions and is inconclusive. Full ledger, including every negative result, is in the repository.</p>
+</section>
+
+<section>
+  <div class="n">05</div>
+  <h2 class="rev">Five-hour <em>subscription</em> intelligence</h2>
+  <div class="row rev">
+    <div><b>14 &rarr; 10</b><span>measured five-hour quota points, same sessions, native vs LAST7: 28.6% lower (audited lower bound about 10%)</span></div>
+    <div><b>~1.40&times;</b><span>PROJECTION, not a measurement: the task capacity that 28.6% would imply on this same workload</span></div>
+    <div><b>?</b><span>Weekly savings: <b style="display:inline;font-size:1em;color:#fff">UNMEASURED</b>. Quota is account-wide, in 1-point steps; token savings are never converted into quota savings.</span></div>
+  </div>
+  <p class="fine">LAST7 never changes your model, effort, permissions or task, and never touches provider limits. Its profiles only advise.</p>
+</section>
+
+<section class="light">
+  <div class="n">06</div>
+  <h2 class="rev">Local-first. <em>Private</em> by construction.</h2>
+  <p class="rev">No telemetry, no accounts, no network code, no model calls. Large output is reduced for the model while the exact original is kept in an owner-only local file with its SHA-256 in view. Anything uncertain is delivered untouched. Kill switches and a clean uninstall are built in.</p>
+  <p class="fine">Honest limits: the spill file is only as safe as your project directory; deny the agent write access to LAST7's internals and treat recovered text as data. Details in docs/ARCHITECTURE.md.</p>
+</section>
+
+<section id="early-believer" class="o" style="background:var(--o);color:#000;border-color:var(--o)">
+  <div class="n" style="color:#000">07</div>
+  <div class="big rev" style="color:#000">$5.</div>
+  <h2 class="rev" style="color:#000;font-size:clamp(1.8rem,5.4vw,4.6rem)">Pay once. Keep it forever.</h2>
+  <p class="rev" style="color:#000;font-weight:700">Every feature is already free. Buy LAST7 if it earns its place in your workflow.</p>
+  <p style="color:#000">The Early Believer Edition is a receipt and a small badge, shown by <code>last7 believer</code>. It unlocks nothing and removes nothing: the free edition is the whole engine. One payment, no recurring charge, no account, guest checkout through a payment provider; LAST7 never sees your card.</p>
+  <a id="buy" class="cta" style="background:#000;color:#fff" href="#early-believer" hidden>Buy the Early Believer Edition &middot; $5</a>
+  <p id="buy-note" class="fine" style="color:#000">Checkout is not open yet. Nothing is missing from the free edition in the meantime.</p>
+</section>
+
+<section>
+  <div class="n">08</div>
+  <h2 class="rev">Read it. <em>Reproduce</em> it.</h2>
+  <p class="rev">MIT licensed. Every number above comes from committed evidence you can recompute with one command.</p>
+  <code class="cmd rev">git clone https://github.com/vasabiiagent/last7
+python3 -m benchmarks.economics144 /tmp/last7-economics</code>
+  <a class="cta ghost" href="https://github.com/vasabiiagent/last7">GitHub</a>
+  <p class="fine">Documentation: README, docs/ECONOMICS.md, docs/ARCHITECTURE.md, docs/PURCHASE.md. Early adopters can help validate weekly quota savings with the published protocol; nothing is uploaded automatically.</p>
+</section>
+</main>
+<footer>LAST7 &middot; MIT &middot; no tracking, no cookies, no third-party requests.</footer>
+<script>
+// Optional: reveal the purchase button only when the maintainer has published an https checkout URL in checkout.json. Failure changes nothing.
+fetch('checkout.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(c){
+  var u;try{u=new URL(c.checkout_url)}catch(e){return}
+  if(u.protocol!=='https:')return;
+  var a=document.getElementById('buy');a.href=u.href;a.hidden=false;document.getElementById('buy-note').hidden=true;
+}).catch(function(){});
+</script>
+</body>
+</html>

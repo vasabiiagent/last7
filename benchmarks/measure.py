@@ -267,7 +267,7 @@ def reduction_integrity(events, log_path, project):
                         recovered_identical=hashlib.sha256(data).hexdigest() == r["sha256"] and len(data) == r["bytes"] and data.count(b"\n") == r["lines"])
             def _view(t):  # the reference path in the notice is the harness-visible spelling of the spill path
                 ref = t.rsplit("Full output: ", 1)[-1].split("]", 1)[0]
-                return reduce.reduce(data.decode("utf-8", "surrogateescape"), ref, 0) if ref.endswith(f.name) else None
+                return (lambda d: reduce.stamp(reduce.reduce(d, ref, 0), d))(data.decode("utf-8", "surrogateescape")) if ref.endswith(f.name) else None
             seen = next((t for t in stream if _view(t) and _view(t) in t), None)
             expected = _view(seen) if seen else ""
             item["model_facing_contains_expected_view"] = seen is not None

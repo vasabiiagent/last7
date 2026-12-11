@@ -405,6 +405,14 @@ def _spill(root, text, now):
     return path if path.read_bytes() == data and not path.stat().st_mode & 0o077 else None
 
 
+def stamp(view, text):
+    """Add the original's size and sha256 before the recovery notice (which stays last), so a recovered spill can be verified by the reader."""
+    raw = text.encode("utf-8", "surrogateescape")
+    head, sep, notice = view.rpartition("\n[LAST7 reduced")
+    line = "\n[LAST7: original %d bytes, sha256 %s]" % (len(raw), hashlib.sha256(raw).hexdigest())
+    return head + line + sep + notice if sep else view + line
+
+
 def post(payload, root, now=None):
     """Hook output dict rewriting a large, successful, plain-text Bash result, or None (fail open)."""
     try:
@@ -428,6 +436,7 @@ def post(payload, root, now=None):
         view = path and reduce(text, str(path), 0, command=cmd)
         if not view:
             return None
+        view = stamp(view, text)
         return {"hookSpecificOutput": {"hookEventName": "PostToolUse", "updatedToolOutput": {**resp, "stdout": view}}}
     except Exception:  # noqa: BLE001 - fail open
         return None
