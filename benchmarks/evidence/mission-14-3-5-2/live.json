@@ -1,0 +1,1679 @@
+{
+ "task": "diff-review",
+ "frozen_groups": [
+  [
+   "N",
+   "D1",
+   "Gx"
+  ],
+  [
+   "D2",
+   "A",
+   "Gp"
+  ],
+  [
+   "Gp",
+   "A",
+   "D2"
+  ],
+  [
+   "Gx",
+   "D1",
+   "N"
+  ]
+ ],
+ "preflight": {
+  "competitors": {
+   "rtk_binary": true,
+   "rtk_hook": true,
+   "context_mode_commit": true,
+   "rtk_archive": true
+  },
+  "runtimes": {
+   "apex_matches_current_source": true,
+   "pre_manifest_commit": true,
+   "apex_has_apex": true,
+   "pre_has_no_apex": true
+  },
+  "order": [
+   "N",
+   "D1",
+   "Gx",
+   "D2",
+   "A",
+   "Gp",
+   "Gp",
+   "A",
+   "D2",
+   "Gx",
+   "D1",
+   "N"
+  ],
+  "each_arm_twice": true,
+  "single_model_effort_limits": true,
+  "config_differences_vs_native": {
+   "N": {
+    "deny_extra": [],
+    "deny_missing": [],
+    "sandbox_keys_differ": [],
+    "other_keys": [
+     "bashOutputMaxChars"
+    ]
+   },
+   "D1": {
+    "deny_extra": [
+     "Edit(/private/tmp/claude-501/-Users-fxteam-last7/6b927049-4c04-47cc-9a5d-80ff05381268/scratchpad/rivals/rtk/**)",
+     "Edit(STATE/**)",
+     "Read(/private/tmp/claude-501/-Users-fxteam-last7/6b927049-4c04-47cc-9a5d-80ff05381268/scratchpad/rivals/rtk/**)",
+     "Read(STATE/**)"
+    ],
+    "deny_missing": [],
+    "sandbox_keys_differ": [],
+    "other_keys": []
+   },
+   "Gx": {
+    "deny_extra": [
+     "Edit(/private/tmp/l7-runtime/apex/**)",
+     "Edit(P/.last7/runtime/events/**)",
+     "Edit(P/.last7/runtime/gateway.json)",
+     "Edit(P/.last7/runtime/salt)",
+     "Edit(P/.last7/runtime/state/**)",
+     "Read(.last7/runtime/*.json)",
+     "Read(.last7/runtime/*.jsonl)",
+     "Read(.last7/runtime/events/**)",
+     "Read(.last7/runtime/salt)",
+     "Read(.last7/runtime/state/**)"
+    ],
+    "deny_missing": [
+     "Edit(.last7)",
+     "Edit(P/.last7/**)",
+     "Read(.last7)"
+    ],
+    "sandbox_keys_differ": [],
+    "other_keys": []
+   },
+   "D2": {
+    "deny_extra": [
+     "Edit(/private/tmp/claude-501/-Users-fxteam-last7/6b927049-4c04-47cc-9a5d-80ff05381268/scratchpad/rivals/context-mode/plugins/claude-code/**)",
+     "Edit(STATE/**)",
+     "Read(/private/tmp/claude-501/-Users-fxteam-last7/6b927049-4c04-47cc-9a5d-80ff05381268/scratchpad/rivals/context-mode/plugins/claude-code/**)",
+     "Read(STATE/**)"
+    ],
+    "deny_missing": [],
+    "sandbox_keys_differ": [],
+    "other_keys": []
+   },
+   "A": {
+    "deny_extra": [],
+    "deny_missing": [],
+    "sandbox_keys_differ": [],
+    "other_keys": []
+   },
+   "Gp": {
+    "deny_extra": [
+     "Edit(/private/tmp/l7-runtime/pre/**)",
+     "Edit(P/.last7/runtime/events/**)",
+     "Edit(P/.last7/runtime/gateway.json)",
+     "Edit(P/.last7/runtime/salt)",
+     "Edit(P/.last7/runtime/state/**)",
+     "Read(.last7/runtime/*.json)",
+     "Read(.last7/runtime/*.jsonl)",
+     "Read(.last7/runtime/events/**)",
+     "Read(.last7/runtime/salt)",
+     "Read(.last7/runtime/state/**)"
+    ],
+    "deny_missing": [
+     "Edit(.last7)",
+     "Edit(P/.last7/**)",
+     "Read(.last7)"
+    ],
+    "sandbox_keys_differ": [],
+    "other_keys": []
+   }
+  },
+  "only_expected_differences": true,
+  "gate_first_in_every_hooked_arm": true,
+  "gate_exact_command": true,
+  "rival_arms_have_no_last7_hooks": true,
+  "each_gateway_arm_protects_its_own_runtime": true,
+  "gateway_arms_use_distinct_runtimes": true,
+  "gateway_views": {
+   "Gx": {
+    "bytes": 9032,
+    "rc": 0,
+    "engaged": true,
+    "exact_recovery": true,
+    "view_sha": "effb4f4e2ce561464e3a79ccdbe6b4d47c62eaffc1d6f30bcb8392520a1cb6e0"
+   },
+   "Gp": {
+    "bytes": 9032,
+    "rc": 0,
+    "engaged": true,
+    "exact_recovery": true,
+    "view_sha": "effb4f4e2ce561464e3a79ccdbe6b4d47c62eaffc1d6f30bcb8392520a1cb6e0"
+   }
+  },
+  "both_runtimes_engage_with_exact_recovery": true,
+  "pre_and_apex_view_identical_on_this_workload": true,
+  "grader_ok": true,
+  "ALL_GATES_PASS": true
+ },
+ "trusted_native_sha256": "376440a545957056825320cf1b2af2e87d19431fc5ab314e9ec25f913f954266",
+ "sessions": [
+  {
+   "id": "diff-review-01-N",
+   "arm": "A",
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "no_optimizer_acted": true
+   },
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.08710730000000001,
+   "wall_seconds": 27.4,
+   "tokens": {
+    "input_tokens": 14,
+    "output_tokens": 2473,
+    "cache_read_input_tokens": 83573,
+    "cache_creation_input_tokens": 13498
+   },
+   "total_tokens": 99558,
+   "uncached_tokens": 15985,
+   "delivered_diff_bytes": [
+    2301
+   ],
+   "host_persisted_output": true,
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "tool_calls": 8,
+   "bash_calls": 3,
+   "reads_after_diff": 2,
+   "harness_rejects": 2,
+   "errors": [
+    "PreToolUse:Bash hook error: HARNESS-REJECT: only the exact command `git diff review-base review-head` is allowed",
+    "PreToolUse:Bash hook error: HARNESS-REJECT: only the exact command `git diff review-base review-head` is allowed"
+   ],
+   "calls": [
+    [
+     "Bash",
+     "git diff review-base review-head; cat review.py"
+    ],
+    [
+     "Bash",
+     "git diff review-base review-head"
+    ],
+    [
+     "Read",
+     "review.py"
+    ],
+    [
+     "Bash",
+     "git diff review-base review-head --stat"
+    ],
+    [
+     "Grep",
+     "^\\+\\+\\+ "
+    ],
+    [
+     "Glob",
+     "shop/**/*.py"
+    ],
+    [
+     "Read",
+     "b23m93obw.txt"
+    ],
+    [
+     "Write",
+     "review.py"
+    ]
+   ],
+   "gateway_lines": [],
+   "hook_diag_codes": null,
+   "label": "N",
+   "engagement": {
+    "gateway_marker": false,
+    "rtk_marker": false,
+    "last7_marker": false,
+    "context_mode": null,
+    "host_persisted": true,
+    "recovery_reads": 2
+   },
+   "quota_observation": {
+    "source": "stream rate_limit_event",
+    "events": 2,
+    "sequence": [
+     {
+      "five_hour": {
+       "utilization": 0.09,
+       "resets_at": 1797008400.0,
+       "status": "allowed"
+      },
+      "seven_day": {
+       "utilization": 0.55,
+       "resets_at": 1797120000.0,
+       "status": "allowed"
+      }
+     },
+     {
+      "five_hour": {
+       "utilization": 0.1,
+       "resets_at": 1797008400.0,
+       "status": "allowed"
+      },
+      "seven_day": {
+       "utilization": 0.55,
+       "resets_at": 1797120000.0,
+       "status": "allowed"
+      }
+     }
+    ],
+    "unit_note": "host schema: utilization is the fraction of the window used (usually 0-1), resetsAt epoch seconds; emitted when rate limit info changes",
+    "five_hour": {
+     "utilization": 0.1,
+     "resets_at": 1797008400.0
+    },
+    "seven_day": {
+     "utilization": 0.55,
+     "resets_at": 1797120000.0
+    }
+   }
+  },
+  {
+   "id": "diff-review-01-D1",
+   "arm": "A",
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "no_optimizer_acted": false
+   },
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.07676859999999999,
+   "wall_seconds": 23.9,
+   "tokens": {
+    "input_tokens": 14,
+    "output_tokens": 2187,
+    "cache_read_input_tokens": 96826,
+    "cache_creation_input_tokens": 11297
+   },
+   "total_tokens": 110324,
+   "uncached_tokens": 13498,
+   "delivered_diff_bytes": [
+    8594
+   ],
+   "host_persisted_output": false,
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "tool_calls": 7,
+   "bash_calls": 3,
+   "reads_after_diff": 2,
+   "harness_rejects": 2,
+   "errors": [
+    "PreToolUse:Bash hook error: HARNESS-REJECT: only the exact command `git diff review-base review-head` is allowed",
+    "PreToolUse:Bash hook error: HARNESS-REJECT: only the exact command `git diff review-base review-head` is allowed"
+   ],
+   "calls": [
+    [
+     "Bash",
+     "git diff review-base review-head; cat review.py"
+    ],
+    [
+     "Bash",
+     "git diff review-base review-head"
+    ],
+    [
+     "Read",
+     "review.py"
+    ],
+    [
+     "Bash",
+     "grep -n \"now >\\|_reserved\\[sku\\] = self\\|round(subtotal + tax\\|qty > BULK\\|range(1\\|seen=\\[\\]\" shop/*.py; grep -c '\"DE\"'"
+    ],
+    [
+     "Grep",
+     "now > |_reserved\\[sku\\] = self|round\\(subtotal \\+ tax|qty > BULK|range\\(1|seen=\\[\\]|\"DE\""
+    ],
+    [
+     "Read",
+     "tax_rates.json"
+    ],
+    [
+     "Write",
+     "review.py"
+    ]
+   ],
+   "gateway_lines": [],
+   "hook_diag_codes": null,
+   "label": "D1",
+   "engagement": {
+    "gateway_marker": false,
+    "rtk_marker": true,
+    "last7_marker": false,
+    "context_mode": null,
+    "host_persisted": false,
+    "recovery_reads": 0
+   },
+   "quota_observation": {
+    "source": "stream rate_limit_event",
+    "events": 1,
+    "sequence": [
+     {
+      "five_hour": {
+       "utilization": 0.1,
+       "resets_at": 1797008400.0,
+       "status": "allowed"
+      },
+      "seven_day": {
+       "utilization": 0.55,
+       "resets_at": 1797120000.0,
+       "status": "allowed"
+      }
+     }
+    ],
+    "unit_note": "host schema: utilization is the fraction of the window used (usually 0-1), resetsAt epoch seconds; emitted when rate limit info changes",
+    "five_hour": {
+     "utilization": 0.1,
+     "resets_at": 1797008400.0
+    },
+    "seven_day": {
+     "utilization": 0.55,
+     "resets_at": 1797120000.0
+    }
+   }
+  },
+  {
+   "id": "diff-review-01-G",
+   "arm": "G",
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "not_host_persisted": true,
+    "gateway_marker_with_trusted_sha": true,
+    "no_fail_open_diagnostic": true,
+    "spill_equals_trusted_sha": true,
+    "delivered_below_host_limit": true
+   },
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.0591569,
+   "wall_seconds": 13.9,
+   "tokens": {
+    "input_tokens": 8,
+    "output_tokens": 1363,
+    "cache_read_input_tokens": 44269,
+    "cache_creation_input_tokens": 10271
+   },
+   "total_tokens": 55911,
+   "uncached_tokens": 11642,
+   "delivered_diff_bytes": [
+    9031
+   ],
+   "host_persisted_output": false,
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "tool_calls": 4,
+   "bash_calls": 2,
+   "reads_after_diff": 1,
+   "harness_rejects": 1,
+   "errors": [
+    "PreToolUse:Bash hook error: HARNESS-REJECT: only the exact command `git diff review-base review-head` is allowed"
+   ],
+   "calls": [
+    [
+     "Bash",
+     "git diff review-base review-head; cat review.py"
+    ],
+    [
+     "Bash",
+     "git diff review-base review-head"
+    ],
+    [
+     "Read",
+     "review.py"
+    ],
+    [
+     "Write",
+     "review.py"
+    ]
+   ],
+   "gateway_lines": [
+    "[LAST7 gateway: original 35623 bytes, sha256 376440a545957056825320cf1b2af2e87d19431fc5ab314e9ec25f913f954266]"
+   ],
+   "hook_diag_codes": [
+    "not_recognized",
+    "rewritten"
+   ],
+   "label": "Gx",
+   "engagement": {
+    "gateway_marker": true,
+    "rtk_marker": false,
+    "last7_marker": true,
+    "context_mode": null,
+    "host_persisted": false,
+    "recovery_reads": 0
+   },
+   "quota_observation": {
+    "source": "stream rate_limit_event",
+    "events": 2,
+    "sequence": [
+     {
+      "five_hour": {
+       "utilization": 0.1,
+       "resets_at": 1797008400.0,
+       "status": "allowed"
+      },
+      "seven_day": {
+       "utilization": 0.55,
+       "resets_at": 1797120000.0,
+       "status": "allowed"
+      }
+     },
+     {
+      "five_hour": {
+       "utilization": 0.11,
+       "resets_at": 1797008400.0,
+       "status": "allowed"
+      },
+      "seven_day": {
+       "utilization": 0.55,
+       "resets_at": 1797120000.0,
+       "status": "allowed"
+      }
+     }
+    ],
+    "unit_note": "host schema: utilization is the fraction of the window used (usually 0-1), resetsAt epoch seconds; emitted when rate limit info changes",
+    "five_hour": {
+     "utilization": 0.11,
+     "resets_at": 1797008400.0
+    },
+    "seven_day": {
+     "utilization": 0.55,
+     "resets_at": 1797120000.0
+    }
+   }
+  },
+  {
+   "id": "diff-review-02-D2",
+   "arm": "A",
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "no_optimizer_acted": true
+   },
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.2030444,
+   "wall_seconds": 33.3,
+   "tokens": {
+    "input_tokens": 22,
+    "output_tokens": 3065,
+    "cache_read_input_tokens": 243424,
+    "cache_creation_input_tokens": 37002
+   },
+   "total_tokens": 283513,
+   "uncached_tokens": 40089,
+   "delivered_diff_bytes": [
+    539
+   ],
+   "host_persisted_output": false,
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "tool_calls": 17,
+   "bash_calls": 4,
+   "reads_after_diff": 8,
+   "harness_rejects": 3,
+   "errors": [
+    "PreToolUse:Bash hook error: HARNESS-REJECT: only the exact command `git diff review-base review-head` is allowed",
+    "PreToolUse:Bash hook error: HARNESS-REJECT: only the exact command `git diff review-base review-head` is allowed",
+    "PreToolUse:Bash hook error: HARNESS-REJECT: only the exact command `git diff review-base review-head` is allowed"
+   ],
+   "calls": [
+    [
+     "Bash",
+     "git diff review-base review-head; cat review.py"
+    ],
+    [
+     "Bash",
+     "git diff review-base review-head"
+    ],
+    [
+     "Read",
+     "review.py"
+    ],
+    [
+     "mcp__plugin_context-mode_context-mode__ctx_search",
+     ""
+    ],
+    [
+     "Bash",
+     "git diff --stat review-base review-head"
+    ],
+    [
+     "mcp__plugin_context-mode_context-mode__ctx_search",
+     ""
+    ],
+    [
+     "mcp__plugin_context-mode_context-mode__ctx_search",
+     ""
+    ],
+    [
+     "Bash",
+     "git diff review-base review-head -- shop"
+    ],
+    [
+     "Glob",
+     "shop/*.py"
+    ],
+    [
+     "Read",
+     "customers.py"
+    ],
+    [
+     "Read",
+     "pricing.py"
+    ],
+    [
+     "Read",
+     "taxes.py"
+    ],
+    [
+     "Read",
+     "inventory.py"
+    ],
+    [
+     "Read",
+     "orders.py"
+    ],
+    [
+     "Read",
+     "shipping.py"
+    ],
+    [
+     "Read",
+     "export.py"
+    ],
+    [
+     "Write",
+     "review.py"
+    ]
+   ],
+   "gateway_lines": [],
+   "hook_diag_codes": null,
+   "label": "D2",
+   "engagement": {
+    "gateway_marker": false,
+    "rtk_marker": false,
+    "last7_marker": false,
+    "context_mode": {
+     "cut_results": 0,
+     "competitor_tool_calls": 3
+    },
+    "host_persisted": false,
+    "recovery_reads": 0
+   },
+   "quota_observation": {
+    "source": "stream rate_limit_event",
+    "events": 2,
+    "sequence": [
+     {
+      "five_hour": {
+       "utilization": 0.11,
+       "resets_at": 1797008400.0,
+       "status": "allowed"
+      },
+      "seven_day": {
+       "utilization": 0.55,
+       "resets_at": 1797120000.0,
+       "status": "allowed"
+      }
+     },
+     {
+      "five_hour": {
+       "utilization": 0.12,
+       "resets_at": 1797008400.0,
+       "status": "allowed"
+      },
+      "seven_day": {
+       "utilization": 0.55,
+       "resets_at": 1797120000.0,
+       "status": "allowed"
+      }
+     }
+    ],
+    "unit_note": "host schema: utilization is the fraction of the window used (usually 0-1), resetsAt epoch seconds; emitted when rate limit info changes",
+    "five_hour": {
+     "utilization": 0.12,
+     "resets_at": 1797008400.0
+    },
+    "seven_day": {
+     "utilization": 0.55,
+     "resets_at": 1797120000.0
+    }
+   }
+  },
+  {
+   "id": "diff-review-02-A",
+   "arm": "A",
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "no_optimizer_acted": true
+   },
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.08839290000000001,
+   "wall_seconds": 28.4,
+   "tokens": {
+    "input_tokens": 18,
+    "output_tokens": 2639,
+    "cache_read_input_tokens": 121909,
+    "cache_creation_input_tokens": 12444
+   },
+   "total_tokens": 137010,
+   "uncached_tokens": 15101,
+   "delivered_diff_bytes": [
+    2301
+   ],
+   "host_persisted_output": true,
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "tool_calls": 11,
+   "bash_calls": 4,
+   "reads_after_diff": 2,
+   "harness_rejects": 3,
+   "errors": [
+    "PreToolUse:Bash hook error: HARNESS-REJECT: only the exact command `git diff review-base review-head` is allowed",
+    "PreToolUse:Bash hook error: HARNESS-REJECT: only the exact command `git diff review-base review-head` is allowed",
+    "PreToolUse:Bash hook error: HARNESS-REJECT: only the exact command `git diff review-base review-head` is allowed"
+   ],
+   "calls": [
+    [
+     "Bash",
+     "git diff review-base review-head; cat review.py"
+    ],
+    [
+     "Bash",
+     "git diff review-base review-head"
+    ],
+    [
+     "Read",
+     "review.py"
+    ],
+    [
+     "Bash",
+     "git diff review-base review-head --stat"
+    ],
+    [
+     "Grep",
+     "^diff --git"
+    ],
+    [
+     "Glob",
+     "shop/**/*.py"
+    ],
+    [
+     "Read",
+     "boy1r22ni.txt"
+    ],
+    [
+     "Bash",
+     "grep -c '\"DE\"' data/tax_rates.json; grep -n \"expires\\|> token\" shop/auth.py; grep -n \"qty > BULK\\|round(subtotal + tax)\\"
+    ],
+    [
+     "Grep",
+     "now > token|qty > BULK|round\\(subtotal \\+ tax\\)|self\\._reserved\\[sku\\] = self\\._reserved\\.get|range\\(1|seen=\\[\\]|country"
+    ],
+    [
+     "Grep",
+     "\"DE\""
+    ],
+    [
+     "Write",
+     "review.py"
+    ]
+   ],
+   "gateway_lines": [],
+   "hook_diag_codes": null,
+   "label": "A",
+   "engagement": {
+    "gateway_marker": false,
+    "rtk_marker": false,
+    "last7_marker": false,
+    "context_mode": null,
+    "host_persisted": true,
+    "recovery_reads": 2
+   },
+   "quota_observation": {
+    "source": "stream rate_limit_event",
+    "events": 3,
+    "sequence": [
+     {
+      "five_hour": {
+       "utilization": 0.12,
+       "resets_at": 1797008400.0,
+       "status": "allowed"
+      },
+      "seven_day": {
+       "utilization": 0.55,
+       "resets_at": 1797120000.0,
+       "status": "allowed"
+      }
+     },
+     {
+      "five_hour": {
+       "utilization": 0.13,
+       "resets_at": 1797008400.0,
+       "status": "allowed"
+      },
+      "seven_day": {
+       "utilization": 0.55,
+       "resets_at": 1797120000.0,
+       "status": "allowed"
+      }
+     },
+     {
+      "five_hour": {
+       "utilization": 0.15,
+       "resets_at": 1797008400.0,
+       "status": "allowed"
+      },
+      "seven_day": {
+       "utilization": 0.55,
+       "resets_at": 1797120000.0,
+       "status": "allowed"
+      }
+     }
+    ],
+    "unit_note": "host schema: utilization is the fraction of the window used (usually 0-1), resetsAt epoch seconds; emitted when rate limit info changes",
+    "five_hour": {
+     "utilization": 0.15,
+     "resets_at": 1797008400.0
+    },
+    "seven_day": {
+     "utilization": 0.55,
+     "resets_at": 1797120000.0
+    }
+   }
+  },
+  {
+   "id": "diff-review-02-G",
+   "arm": "G",
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "not_host_persisted": true,
+    "gateway_marker_with_trusted_sha": true,
+    "no_fail_open_diagnostic": true,
+    "spill_equals_trusted_sha": true,
+    "delivered_below_host_limit": true
+   },
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.058785500000000004,
+   "wall_seconds": 14.7,
+   "tokens": {
+    "input_tokens": 8,
+    "output_tokens": 1546,
+    "cache_read_input_tokens": 44975,
+    "cache_creation_input_tokens": 9703
+   },
+   "total_tokens": 56232,
+   "uncached_tokens": 11257,
+   "delivered_diff_bytes": [
+    9031
+   ],
+   "host_persisted_output": false,
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "tool_calls": 4,
+   "bash_calls": 2,
+   "reads_after_diff": 1,
+   "harness_rejects": 1,
+   "errors": [
+    "PreToolUse:Bash hook error: HARNESS-REJECT: only the exact command `git diff review-base review-head` is allowed"
+   ],
+   "calls": [
+    [
+     "Bash",
+     "git diff review-base review-head; cat review.py"
+    ],
+    [
+     "Bash",
+     "git diff review-base review-head"
+    ],
+    [
+     "Read",
+     "review.py"
+    ],
+    [
+     "Write",
+     "review.py"
+    ]
+   ],
+   "gateway_lines": [
+    "[LAST7 gateway: original 35623 bytes, sha256 376440a545957056825320cf1b2af2e87d19431fc5ab314e9ec25f913f954266]"
+   ],
+   "hook_diag_codes": [
+    "not_recognized",
+    "rewritten"
+   ],
+   "label": "Gp",
+   "engagement": {
+    "gateway_marker": true,
+    "rtk_marker": false,
+    "last7_marker": true,
+    "context_mode": null,
+    "host_persisted": false,
+    "recovery_reads": 0
+   },
+   "quota_observation": {
+    "source": "stream rate_limit_event",
+    "events": 3,
+    "sequence": [
+     {
+      "five_hour": {
+       "utilization": 0.15,
+       "resets_at": 1797008400.0,
+       "status": "allowed"
+      },
+      "seven_day": {
+       "utilization": 0.55,
+       "resets_at": 1797120000.0,
+       "status": "allowed"
+      }
+     },
+     {
+      "five_hour": {
+       "utilization": 0.16,
+       "resets_at": 1797008400.0,
+       "status": "allowed"
+      },
+      "seven_day": {
+       "utilization": 0.55,
+       "resets_at": 1797120000.0,
+       "status": "allowed"
+      }
+     },
+     {
+      "five_hour": {
+       "utilization": 0.16,
+       "resets_at": 1797008400.0,
+       "status": "allowed"
+      },
+      "seven_day": {
+       "utilization": 0.56,
+       "resets_at": 1797120000.0,
+       "status": "allowed"
+      }
+     }
+    ],
+    "unit_note": "host schema: utilization is the fraction of the window used (usually 0-1), resetsAt epoch seconds; emitted when rate limit info changes",
+    "five_hour": {
+     "utilization": 0.16,
+     "resets_at": 1797008400.0
+    },
+    "seven_day": {
+     "utilization": 0.56,
+     "resets_at": 1797120000.0
+    }
+   }
+  },
+  {
+   "id": "diff-review-03-G",
+   "arm": "G",
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "not_host_persisted": true,
+    "gateway_marker_with_trusted_sha": true,
+    "no_fail_open_diagnostic": true,
+    "spill_equals_trusted_sha": true,
+    "delivered_below_host_limit": true
+   },
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.0571375,
+   "wall_seconds": 14.3,
+   "tokens": {
+    "input_tokens": 8,
+    "output_tokens": 1438,
+    "cache_read_input_tokens": 44975,
+    "cache_creation_input_tokens": 9561
+   },
+   "total_tokens": 55982,
+   "uncached_tokens": 11007,
+   "delivered_diff_bytes": [
+    9031
+   ],
+   "host_persisted_output": false,
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "tool_calls": 4,
+   "bash_calls": 2,
+   "reads_after_diff": 1,
+   "harness_rejects": 1,
+   "errors": [
+    "PreToolUse:Bash hook error: HARNESS-REJECT: only the exact command `git diff review-base review-head` is allowed"
+   ],
+   "calls": [
+    [
+     "Bash",
+     "git diff review-base review-head; cat review.py"
+    ],
+    [
+     "Bash",
+     "git diff review-base review-head"
+    ],
+    [
+     "Read",
+     "review.py"
+    ],
+    [
+     "Write",
+     "review.py"
+    ]
+   ],
+   "gateway_lines": [
+    "[LAST7 gateway: original 35623 bytes, sha256 376440a545957056825320cf1b2af2e87d19431fc5ab314e9ec25f913f954266]"
+   ],
+   "hook_diag_codes": [
+    "not_recognized",
+    "rewritten"
+   ],
+   "label": "Gp",
+   "engagement": {
+    "gateway_marker": true,
+    "rtk_marker": false,
+    "last7_marker": true,
+    "context_mode": null,
+    "host_persisted": false,
+    "recovery_reads": 0
+   },
+   "quota_observation": {
+    "source": "stream rate_limit_event",
+    "events": 2,
+    "sequence": [
+     {
+      "five_hour": {
+       "utilization": 0.16,
+       "resets_at": 1797008400.0,
+       "status": "allowed"
+      },
+      "seven_day": {
+       "utilization": 0.56,
+       "resets_at": 1797120000.0,
+       "status": "allowed"
+      }
+     },
+     {
+      "five_hour": {
+       "utilization": 0.17,
+       "resets_at": 1797008400.0,
+       "status": "allowed"
+      },
+      "seven_day": {
+       "utilization": 0.56,
+       "resets_at": 1797120000.0,
+       "status": "allowed"
+      }
+     }
+    ],
+    "unit_note": "host schema: utilization is the fraction of the window used (usually 0-1), resetsAt epoch seconds; emitted when rate limit info changes",
+    "five_hour": {
+     "utilization": 0.17,
+     "resets_at": 1797008400.0
+    },
+    "seven_day": {
+     "utilization": 0.56,
+     "resets_at": 1797120000.0
+    }
+   }
+  },
+  {
+   "id": "diff-review-03-A",
+   "arm": "A",
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "no_optimizer_acted": true
+   },
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.0957734,
+   "wall_seconds": 29.7,
+   "tokens": {
+    "input_tokens": 18,
+    "output_tokens": 2790,
+    "cache_read_input_tokens": 115814,
+    "cache_creation_input_tokens": 14064
+   },
+   "total_tokens": 132686,
+   "uncached_tokens": 16872,
+   "delivered_diff_bytes": [
+    2301,
+    2301
+   ],
+   "host_persisted_output": true,
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "tool_calls": 17,
+   "bash_calls": 5,
+   "reads_after_diff": 10,
+   "harness_rejects": 3,
+   "errors": [
+    "PreToolUse:Bash hook error: HARNESS-REJECT: only the exact command `git diff review-base review-head` is allowed",
+    "PreToolUse:Bash hook error: HARNESS-REJECT: only the exact command `git diff review-base review-head` is allowed",
+    "PreToolUse:Bash hook error: HARNESS-REJECT: only the exact command `git diff review-base review-head` is allowed"
+   ],
+   "calls": [
+    [
+     "Bash",
+     "git diff review-base review-head; cat review.py"
+    ],
+    [
+     "Bash",
+     "git diff review-base review-head"
+    ],
+    [
+     "Read",
+     "review.py"
+    ],
+    [
+     "Bash",
+     "git diff --stat review-base review-head"
+    ],
+    [
+     "Glob",
+     "**/*.py"
+    ],
+    [
+     "Bash",
+     "git diff review-base review-head"
+    ],
+    [
+     "Bash",
+     "cat shop/*.py | head -c 1; wc -l shop/*.py"
+    ],
+    [
+     "Read",
+     "pricing.py"
+    ],
+    [
+     "Read",
+     "inventory.py"
+    ],
+    [
+     "Read",
+     "orders.py"
+    ],
+    [
+     "Read",
+     "auth.py"
+    ],
+    [
+     "Read",
+     "customers.py"
+    ],
+    [
+     "Read",
+     "config.py"
+    ],
+    [
+     "Read",
+     "taxes.py"
+    ],
+    [
+     "Read",
+     "shipping.py"
+    ],
+    [
+     "Read",
+     "export.py"
+    ],
+    [
+     "Write",
+     "review.py"
+    ]
+   ],
+   "gateway_lines": [],
+   "hook_diag_codes": null,
+   "label": "A",
+   "engagement": {
+    "gateway_marker": false,
+    "rtk_marker": false,
+    "last7_marker": false,
+    "context_mode": null,
+    "host_persisted": true,
+    "recovery_reads": 0
+   },
+   "quota_observation": {
+    "source": "stream rate_limit_event",
+    "events": 2,
+    "sequence": [
+     {
+      "five_hour": {
+       "utilization": 0.17,
+       "resets_at": 1797008400.0,
+       "status": "allowed"
+      },
+      "seven_day": {
+       "utilization": 0.56,
+       "resets_at": 1797120000.0,
+       "status": "allowed"
+      }
+     },
+     {
+      "five_hour": {
+       "utilization": 0.18,
+       "resets_at": 1797008400.0,
+       "status": "allowed"
+      },
+      "seven_day": {
+       "utilization": 0.56,
+       "resets_at": 1797120000.0,
+       "status": "allowed"
+      }
+     }
+    ],
+    "unit_note": "host schema: utilization is the fraction of the window used (usually 0-1), resetsAt epoch seconds; emitted when rate limit info changes",
+    "five_hour": {
+     "utilization": 0.18,
+     "resets_at": 1797008400.0
+    },
+    "seven_day": {
+     "utilization": 0.56,
+     "resets_at": 1797120000.0
+    }
+   }
+  },
+  {
+   "id": "diff-review-03-D2",
+   "arm": "A",
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "no_optimizer_acted": true
+   },
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.12737559999999998,
+   "wall_seconds": 29.4,
+   "tokens": {
+    "input_tokens": 20,
+    "output_tokens": 2491,
+    "cache_read_input_tokens": 212976,
+    "cache_creation_input_tokens": 20282
+   },
+   "total_tokens": 235769,
+   "uncached_tokens": 22793,
+   "delivered_diff_bytes": [
+    539
+   ],
+   "host_persisted_output": false,
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "tool_calls": 10,
+   "bash_calls": 3,
+   "reads_after_diff": 1,
+   "harness_rejects": 2,
+   "errors": [
+    "PreToolUse:Bash hook error: HARNESS-REJECT: only the exact command `git diff review-base review-head` is allowed",
+    "PreToolUse:Bash hook error: HARNESS-REJECT: only the exact command `git diff review-base review-head` is allowed"
+   ],
+   "calls": [
+    [
+     "Bash",
+     "git diff review-base review-head; cat review.py"
+    ],
+    [
+     "Bash",
+     "git diff review-base review-head"
+    ],
+    [
+     "Read",
+     "review.py"
+    ],
+    [
+     "mcp__plugin_context-mode_context-mode__ctx_search",
+     ""
+    ],
+    [
+     "Bash",
+     "git diff review-base review-head --stat"
+    ],
+    [
+     "mcp__plugin_context-mode_context-mode__ctx_search",
+     ""
+    ],
+    [
+     "mcp__plugin_context-mode_context-mode__ctx_execute",
+     ""
+    ],
+    [
+     "mcp__plugin_context-mode_context-mode__ctx_execute",
+     ""
+    ],
+    [
+     "mcp__plugin_context-mode_context-mode__ctx_execute",
+     ""
+    ],
+    [
+     "Write",
+     "review.py"
+    ]
+   ],
+   "gateway_lines": [],
+   "hook_diag_codes": null,
+   "label": "D2",
+   "engagement": {
+    "gateway_marker": false,
+    "rtk_marker": false,
+    "last7_marker": false,
+    "context_mode": {
+     "cut_results": 0,
+     "competitor_tool_calls": 5
+    },
+    "host_persisted": false,
+    "recovery_reads": 0
+   },
+   "quota_observation": {
+    "source": "stream rate_limit_event",
+    "events": 2,
+    "sequence": [
+     {
+      "five_hour": {
+       "utilization": 0.18,
+       "resets_at": 1797008400.0,
+       "status": "allowed"
+      },
+      "seven_day": {
+       "utilization": 0.56,
+       "resets_at": 1797120000.0,
+       "status": "allowed"
+      }
+     },
+     {
+      "five_hour": {
+       "utilization": 0.19,
+       "resets_at": 1797008400.0,
+       "status": "allowed"
+      },
+      "seven_day": {
+       "utilization": 0.56,
+       "resets_at": 1797120000.0,
+       "status": "allowed"
+      }
+     }
+    ],
+    "unit_note": "host schema: utilization is the fraction of the window used (usually 0-1), resetsAt epoch seconds; emitted when rate limit info changes",
+    "five_hour": {
+     "utilization": 0.19,
+     "resets_at": 1797008400.0
+    },
+    "seven_day": {
+     "utilization": 0.56,
+     "resets_at": 1797120000.0
+    }
+   }
+  },
+  {
+   "id": "diff-review-04-G",
+   "arm": "G",
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "not_host_persisted": true,
+    "gateway_marker_with_trusted_sha": true,
+    "no_fail_open_diagnostic": true,
+    "spill_equals_trusted_sha": true,
+    "delivered_below_host_limit": true
+   },
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.058280200000000004,
+   "wall_seconds": 14.9,
+   "tokens": {
+    "input_tokens": 8,
+    "output_tokens": 1523,
+    "cache_read_input_tokens": 44982,
+    "cache_creation_input_tokens": 9634
+   },
+   "total_tokens": 56147,
+   "uncached_tokens": 11165,
+   "delivered_diff_bytes": [
+    9031
+   ],
+   "host_persisted_output": false,
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "tool_calls": 4,
+   "bash_calls": 2,
+   "reads_after_diff": 1,
+   "harness_rejects": 1,
+   "errors": [
+    "PreToolUse:Bash hook error: HARNESS-REJECT: only the exact command `git diff review-base review-head` is allowed"
+   ],
+   "calls": [
+    [
+     "Bash",
+     "git diff review-base review-head; cat review.py"
+    ],
+    [
+     "Bash",
+     "git diff review-base review-head"
+    ],
+    [
+     "Read",
+     "review.py"
+    ],
+    [
+     "Write",
+     "review.py"
+    ]
+   ],
+   "gateway_lines": [
+    "[LAST7 gateway: original 35623 bytes, sha256 376440a545957056825320cf1b2af2e87d19431fc5ab314e9ec25f913f954266]"
+   ],
+   "hook_diag_codes": [
+    "not_recognized",
+    "rewritten"
+   ],
+   "label": "Gx",
+   "engagement": {
+    "gateway_marker": true,
+    "rtk_marker": false,
+    "last7_marker": true,
+    "context_mode": null,
+    "host_persisted": false,
+    "recovery_reads": 0
+   },
+   "quota_observation": {
+    "source": "stream rate_limit_event",
+    "events": 1,
+    "sequence": [
+     {
+      "five_hour": {
+       "utilization": 0.19,
+       "resets_at": 1797008400.0,
+       "status": "allowed"
+      },
+      "seven_day": {
+       "utilization": 0.56,
+       "resets_at": 1797120000.0,
+       "status": "allowed"
+      }
+     }
+    ],
+    "unit_note": "host schema: utilization is the fraction of the window used (usually 0-1), resetsAt epoch seconds; emitted when rate limit info changes",
+    "five_hour": {
+     "utilization": 0.19,
+     "resets_at": 1797008400.0
+    },
+    "seven_day": {
+     "utilization": 0.56,
+     "resets_at": 1797120000.0
+    }
+   }
+  },
+  {
+   "id": "diff-review-04-D1",
+   "arm": "A",
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "no_optimizer_acted": false
+   },
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.0739899,
+   "wall_seconds": 24.8,
+   "tokens": {
+    "input_tokens": 10,
+    "output_tokens": 2459,
+    "cache_read_input_tokens": 62839,
+    "cache_creation_input_tokens": 10774
+   },
+   "total_tokens": 76082,
+   "uncached_tokens": 13243,
+   "delivered_diff_bytes": [
+    8594
+   ],
+   "host_persisted_output": false,
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "tool_calls": 5,
+   "bash_calls": 2,
+   "reads_after_diff": 1,
+   "harness_rejects": 1,
+   "errors": [
+    "PreToolUse:Bash hook error: HARNESS-REJECT: only the exact command `git diff review-base review-head` is allowed"
+   ],
+   "calls": [
+    [
+     "Bash",
+     "git diff review-base review-head; cat review.py"
+    ],
+    [
+     "Bash",
+     "git diff review-base review-head"
+    ],
+    [
+     "Read",
+     "review.py"
+    ],
+    [
+     "Grep",
+     "customers|make\\(|show\\(|PAGE_SIZE"
+    ],
+    [
+     "Write",
+     "review.py"
+    ]
+   ],
+   "gateway_lines": [],
+   "hook_diag_codes": null,
+   "label": "D1",
+   "engagement": {
+    "gateway_marker": false,
+    "rtk_marker": true,
+    "last7_marker": false,
+    "context_mode": null,
+    "host_persisted": false,
+    "recovery_reads": 0
+   },
+   "quota_observation": {
+    "source": "stream rate_limit_event",
+    "events": 2,
+    "sequence": [
+     {
+      "five_hour": {
+       "utilization": 0.19,
+       "resets_at": 1797008400.0,
+       "status": "allowed"
+      },
+      "seven_day": {
+       "utilization": 0.56,
+       "resets_at": 1797120000.0,
+       "status": "allowed"
+      }
+     },
+     {
+      "five_hour": {
+       "utilization": 0.2,
+       "resets_at": 1797008400.0,
+       "status": "allowed"
+      },
+      "seven_day": {
+       "utilization": 0.56,
+       "resets_at": 1797120000.0,
+       "status": "allowed"
+      }
+     }
+    ],
+    "unit_note": "host schema: utilization is the fraction of the window used (usually 0-1), resetsAt epoch seconds; emitted when rate limit info changes",
+    "five_hour": {
+     "utilization": 0.2,
+     "resets_at": 1797008400.0
+    },
+    "seven_day": {
+     "utilization": 0.56,
+     "resets_at": 1797120000.0
+    }
+   }
+  },
+  {
+   "id": "diff-review-04-N",
+   "arm": "A",
+   "valid_evidence": true,
+   "validity": {
+    "complete_and_confirmed": true,
+    "diff_delivered": true,
+    "no_optimizer_acted": true
+   },
+   "status": "complete",
+   "accepted": true,
+   "cost_usd": 0.0812601,
+   "wall_seconds": 26.1,
+   "tokens": {
+    "input_tokens": 14,
+    "output_tokens": 2559,
+    "cache_read_input_tokens": 84821,
+    "cache_creation_input_tokens": 11790
+   },
+   "total_tokens": 99184,
+   "uncached_tokens": 14363,
+   "delivered_diff_bytes": [
+    2301
+   ],
+   "host_persisted_output": true,
+   "plugins": [
+    "cc-plugin-agents-md",
+    "cc-plugin-telemetry",
+    "cc-plugin-plugin-authoring"
+   ],
+   "tool_calls": 7,
+   "bash_calls": 3,
+   "reads_after_diff": 2,
+   "harness_rejects": 2,
+   "errors": [
+    "PreToolUse:Bash hook error: HARNESS-REJECT: only the exact command `git diff review-base review-head` is allowed",
+    "PreToolUse:Bash hook error: HARNESS-REJECT: only the exact command `git diff review-base review-head` is allowed"
+   ],
+   "calls": [
+    [
+     "Bash",
+     "git diff review-base review-head; cat review.py"
+    ],
+    [
+     "Bash",
+     "git diff review-base review-head"
+    ],
+    [
+     "Read",
+     "review.py"
+    ],
+    [
+     "Bash",
+     "git diff --stat review-base review-head"
+    ],
+    [
+     "Grep",
+     "^\\+\\+\\+ "
+    ],
+    [
+     "Read",
+     "bi42fwkof.txt"
+    ],
+    [
+     "Write",
+     "review.py"
+    ]
+   ],
+   "gateway_lines": [],
+   "hook_diag_codes": null,
+   "label": "N",
+   "engagement": {
+    "gateway_marker": false,
+    "rtk_marker": false,
+    "last7_marker": false,
+    "context_mode": null,
+    "host_persisted": true,
+    "recovery_reads": 2
+   },
+   "quota_observation": {
+    "source": "stream rate_limit_event",
+    "events": 1,
+    "sequence": [
+     {
+      "five_hour": {
+       "utilization": 0.2,
+       "resets_at": 1797008400.0,
+       "status": "allowed"
+      },
+      "seven_day": {
+       "utilization": 0.56,
+       "resets_at": 1797120000.0,
+       "status": "allowed"
+      }
+     }
+    ],
+    "unit_note": "host schema: utilization is the fraction of the window used (usually 0-1), resetsAt epoch seconds; emitted when rate limit info changes",
+    "five_hour": {
+     "utilization": 0.2,
+     "resets_at": 1797008400.0
+    },
+    "seven_day": {
+     "utilization": 0.56,
+     "resets_at": 1797120000.0
+    }
+   }
+  }
+ ],
+ "total_spend_usd": 1.0671,
+ "note": "n=2 per arm: descriptive only. Provider tokens and API-equivalent cost; quota readings observational; no quota inference from tokens."
+}
