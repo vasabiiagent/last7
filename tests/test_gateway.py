@@ -325,5 +325,15 @@ class DoctorGateway(Env):
                                  "hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command", "command": "last7 guard hook --gateway"}]}]}}))
         before = s.read_text()
         msgs = " ".join(m for _, m in doctor.gateway_checks(self.proj))
-        self.assertIn("wrapper command is not visibly allowed", msgs)
+        self.assertIn("Bash(git diff HEAD~3 HEAD)", msgs)
+        self.assertNotIn(":*)", msgs)
         self.assertEqual(s.read_text(), before)
+
+    def test_malformed_inputs_are_counted_by_reason_code_only(self):
+        from last7 import guard
+        with mock.patch.object(guard.store, "project_root", lambda _c=None: self.proj):
+            for raw in ("", "x{", "[]", '{"a":1}'):
+                guard.handle_hook(raw)
+        r = json.loads((self.proj / ".last7" / "runtime" / "stats.json").read_text())
+        self.assertEqual(r["malformed_inputs"], 4)
+        self.assertEqual(r["malformed_reasons"], {"empty": 1, "not_json": 1, "not_object": 1, "no_session_id": 1})

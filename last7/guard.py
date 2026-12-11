@@ -64,12 +64,31 @@ def is_owned(command: object) -> bool:
 
 # ---------------------------------------------------------------- runtime
 
-def _bump_malformed(root: Path) -> None:
+def _why_malformed(raw: str, hook: bool) -> str:
+    """Reason code only (never content) for an input that was ignored."""
+    if not raw.strip():
+        return "empty"
+    try:
+        p = json.loads(raw[:MAX_STDIN])
+    except ValueError:
+        return "not_json"
+    if not isinstance(p, dict):
+        return "not_object"
+    if not isinstance(p.get("session_id"), str):
+        return "no_session_id"
+    return "no_event_name" if hook else "other"
+
+
+def _bump_malformed(root: Path, why: str = "unknown") -> None:
     try:
         path = store._make(root) / "stats.json"
         stats = store.read_json(path, {})
         n = stats.get("malformed_inputs")
         stats["malformed_inputs"] = (n if isinstance(n, int) else 0) + 1
+        r = stats.get("malformed_reasons")
+        r = r if isinstance(r, dict) else {}
+        r[why] = (r[why] if isinstance(r.get(why), int) else 0) + 1
+        stats["malformed_reasons"] = r
         store.atomic_write(path, json.dumps(stats))
     except (OSError, store.StoreError):
         pass
@@ -436,7 +455,7 @@ def _handle_hook(raw: str, inject: bool, now: float, observe_only: bool, verify_
         payload = None
     if not (isinstance(payload, dict) and isinstance(payload.get("session_id"), str)
             and isinstance(payload.get("hook_event_name"), str)):
-        _bump_malformed(store.project_root(None))
+        _bump_malformed(store.project_root(None), _why_malformed(raw, True))
         return ""
     cwd = payload.get("cwd")
     root = store.project_root(cwd if isinstance(cwd, str) else None)
@@ -484,7 +503,7 @@ def _handle_statusline(raw: str, checkpoint_at: Optional[float], now: float) -> 
         payload = None
     m = usage.parse_statusline(payload, now)
     if m is None:
-        _bump_malformed(store.project_root(None))
+        _bump_malformed(store.project_root(None), _why_malformed(raw, False))
         return "LAST7 (no data)"
     ws = payload.get("workspace") if isinstance(payload.get("workspace"), dict) else {}
     root = store.project_root(ws.get("project_dir") or payload.get("cwd"))
@@ -973,7 +992,7 @@ def status(root: Path) -> list:
             out.append(("skip", "no usage readings recorded yet"))
         bad = (store.read_json(store.runtime_dir(root) / "stats.json", {}) or {}).get("malformed_inputs", 0)
         if bad:
-            out.append(("warn", f"{bad} malformed hook/statusline input(s) were ignored"))
+            out.append(("warn", f"{bad} malformed hook/statusline input(s) were ignored (reasons since 0.8.3: {(store.read_json(store.runtime_dir(root) / 'stats.json', {}) or {}).get('malformed_reasons') or 'none yet'})"))
     except store.StoreError as exc:
         out.append(("warn", str(exc)))
     return out

@@ -54,15 +54,13 @@ def gateway_checks(root: Path) -> list:
         if rules is None:
             out.append(("warn", "gateway: permission rules cannot be read with certainty, so it stands down (by design)"))
         else:
-            wrapped = gw.launcher(root) + " git diff"
-            ok_cmd, ok_wrap = gw._authorized(rules, "git diff"), gw._authorized(rules, wrapped)
-            if ok_cmd and ok_wrap:
-                out.append(("ok", "gateway: permission rules authorize recognized commands and the wrapper"))
-            elif ok_cmd:
-                out.append(("warn", "gateway: `git diff` is allowed but the wrapper command is not visibly allowed, so it never engages. LAST7 will not grant this itself; "
-                                    "to opt in, add to permissions.allow in .claude/settings.local.json: " + json.dumps("Bash(" + wrapped.rsplit(" git diff", 1)[0] + ":*)")))
+            test = "git diff HEAD~3 HEAD"   # one exact, eligible, read-only command (no wildcard)
+            wrapped = f"{gw.launcher(root)} {test}"
+            if gw._authorized(rules, test) and gw._authorized(rules, wrapped):
+                out.append(("ok", f"gateway: `{test}` and its wrapper are visibly allowed"))
             else:
-                out.append(("warn", "gateway: no visible allow rule for `git diff` / `pytest`, so it never engages (it only rewrites commands you already allow; by design)"))
+                out.append(("warn", "gateway: no visible allow rule, so it never engages (by design; LAST7 never grants permissions). For ONE exact test command add these two "
+                                    "exact rules to permissions.allow in .claude/settings.local.json: " + json.dumps([f"Bash({test})", f"Bash({wrapped})"])))
         out.append(("ok", f"gateway: only strictly recognized read-only commands (git diff/log, pytest) with output of {reduce.MIN_CHARS}+ characters are reduced; everything else is delivered unchanged"))
     except Exception as exc:  # noqa: BLE001 - a diagnostic must never fail the doctor
         out.append(("warn", f"gateway: could not be assessed ({type(exc).__name__})"))
