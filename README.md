@@ -14,6 +14,8 @@
 
 Measured on one workload (reviewing a 35-54 KB `git diff`); about **1.40x** task capacity is a *projection*, not a measurement. **Weekly quota savings are unmeasured**, APEX's added value is unproven, and other workloads may see no benefit. Not a universal claim. Details and negative results: [docs/ECONOMICS.md](docs/ECONOMICS.md).
 
+**Think we're wrong? [Beat our benchmarks in the Public Arena](https://github.com/vasabiiagent/last7/discussions/10)** ([protocol and scoreboard](docs/PUBLIC-ARENA.md)). Wins and losses welcome.
+
 ## Install (free, about 20 seconds; needs Python 3.10+)
 
 ```sh
