@@ -19,12 +19,12 @@ from . import competitive, mech_gate, measure, rivals, run
 
 PRE_COMMIT = "b01a3fcf52ede3c8c5d5d4f5e15fc44c7ef824de"
 PRE_TREE = Path("/private/tmp/l7-pre-tree")
-CMDS = {"pin-triage": ("python3 build.py", "python3 inventory.py"), "suite-triage": ("python3 check.py",)}
+CMDS = {"pin-triage": ("python3 build.py", "python3 inventory.py")}
 GATE = tuple(c for v in CMDS.values() for c in v)
 LIMITS = {"max_turns": 12, "timeout_s": 240, "budget_usd": 0.30}
 CAP = 2.40
 # Frozen before any session. Each group is one session (arm letters repeat across groups, ids carry the pair number).
-ORDER = {"pin-triage": [("R", "Rx"), ("R", "Rp"), ("R", "Rp"), ("R", "Rx")], "suite-triage": [("R", "Rx"), ("D2", "D2"), ("D2", "D2"), ("R", "Rx")]}
+ORDER = {"pin-triage": [("R", l) for l in ("Rx", "Rp", "Rp", "Rx", "Rp", "Rx", "Rx", "Rp")]}   # ABBA BAAB: each arm 4x, mirrored positions (Mission 14.3.5.4: C2 dropped, see readiness.md)
 NEEDLES = {"python3 build.py": ["held at 2.9.0", "kept 1.9.3", "satisfied by 3.9.0"], "python3 inventory.py": ["Pkg-0117-Legacy.", "Edge-Proxy-204", "WEB-CLIENT-233."]}
 HOOK = str(run.HERE / "timed_hook.py")
 
@@ -74,7 +74,7 @@ def prepare(rival_root):
     os.environ.setdefault("LAST7_GRADER_IMAGE", "python@sha256:f78d4aeebc7903c6a445e7480e2d765dc0f67e6d235564e66f1f556172e60612")
     root = run.prepare(list(ORDER), 2, "A", competitive.LIMITS["model"], competitive.LIMITS["effort"], "2.1.311", LIMITS["max_turns"], LIMITS["budget_usd"], LIMITS["timeout_s"],
                        tools=(*measure.TOOLS, "Bash"), optimize=False, sandbox=True, orders={t: [(a,) for a, _ in g] for t, g in ORDER.items()},
-                       bash_allow="Bash(python3:*)", rival_root=rival_root, gate=GATE)
+                       bash_allow="Bash(python3:*)", rival_root=None, gate=GATE)
     plan = run.load_json(root / "plan.json")
     labels = {}
     it = iter([lab for t in ORDER for _, lab in ORDER[t]])
@@ -87,11 +87,11 @@ def prepare(rival_root):
 
 def preflight(rival_root, archive_dir):
     build_pre_tree()
-    ck = {"competitors": rivals.verify_competitors(rival_root, archive_dir), "pre_tree": pre_tree_ok(), "apex_tree": apex_tree_clean()}
+    ck = {"pre_tree": pre_tree_ok(), "apex_tree": apex_tree_clean()}
     root, plan = prepare(rival_root)
     ck["order"] = [(s["id"], plan["labels"][s["id"]]) for s in plan["schedule"]]
     ck["eight_sessions"] = len(ck["order"]) == 8
-    ck["each_cell_twice"] = sorted(l for _, l in ck["order"]) == sorted(["Rx", "Rp", "Rx", "Rp", "Rx", "D2", "D2", "Rx"])
+    ck["each_cell_twice"] = sorted(l for _, l in ck["order"]) == sorted(["Rx"] * 4 + ["Rp"] * 4)
     byl = {}
     for sd in plan["schedule"]:
         byl.setdefault((sd["challenge"], plan["labels"][sd["id"]]), sd)
@@ -105,7 +105,6 @@ def preflight(rival_root, archive_dir):
     ck["same_model_effort_limits_all_sessions"] = True   # single plan
     ck["gate_exact_commands"] = all(mech_gate.decide({"hook_event_name": "PreToolUse", "tool_input": {"command": c}}, GATE) == "" for c in GATE) and \
         "HARNESS-REJECT" in mech_gate.decide({"hook_event_name": "PreToolUse", "tool_input": {"command": "cat data.py"}}, GATE)
-    ck["d2_no_last7_hooks"] = "timed_hook" not in json.dumps(cfg[("suite-triage", "D2")].get("hooks", {}))
     # real hook chain on the real outputs: engagement, needle visibility, exact recovery, for both trees
     eng = {}
     for lab, cfgk in (("Rx", ("pin-triage", "Rx")), ("Rp", ("pin-triage", "Rp"))):
@@ -128,9 +127,53 @@ def preflight(rival_root, archive_dir):
     ck["apex_shows_all_needles"] = all(v["needles_visible"] == v["needles"] for k, v in eng.items() if k.startswith("Rx"))
     ck["pre_hides_needles_on_this_workload"] = sum(v["needles_visible"] for k, v in eng.items() if k.startswith("Rp")) < sum(v["needles"] for k, v in eng.items() if k.startswith("Rp"))
     ck["recovery_exact_where_reduced"] = all(v["exact_recovery"] for v in eng.values() if v["engaged"])
-    flat = [v for k, v in ck.items() if isinstance(v, bool)] + [v for d in ("competitors", "pre_tree", "apex_tree") for v in ck[d].values()]
+    flat = [v for k, v in ck.items() if isinstance(v, bool)] + [v for d in ("pre_tree", "apex_tree") for v in ck[d].values()]
     ck["ALL_GATES_PASS"] = all(flat)
     return root, ck
+
+
+
+def cost_of(root):
+    return sum(float((json.loads(f.read_text()).get("metrics") or {}).get("estimated_cost_usd") or 0) for f in Path(root).glob("pin-triage-*/result.json"))
+
+
+def report(root, sid, label, r):
+    m, red, t = r.get("metrics") or {}, r.get("reduction") or {}, r.get("trace") or {}
+    ks = ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")
+    proj = root / sid / "project"
+    spills = sorted((proj / ".last7" / "runtime" / "spill").glob("*.txt")) if (proj / ".last7" / "runtime" / "spill").is_dir() else []
+    ok = r["status"] == "complete" and bool(r.get("provider_setup_confirmed")) and bool(r.get("guard_setup_confirmed"))
+    return {"id": sid, "label": label, "valid_evidence": ok, "status": r["status"], "accepted": (r.get("acceptance") or {}).get("status") == "passed" and (r.get("acceptance") or {}).get("run") == run.CHALLENGES["pin-triage"][1],
+            "acceptance": r.get("acceptance"), "cost_usd": m.get("estimated_cost_usd"), "wall_seconds": round(m.get("wall_seconds") or 0, 1), "tokens": {k: m.get(k) for k in ks},
+            "total_tokens": sum(m.get(k) or 0 for k in ks), "uncached_tokens": sum(m.get(k) or 0 for k in ("input_tokens", "output_tokens", "cache_creation_input_tokens")),
+            "tool_calls": t.get("tool_calls"), "bash_calls": t.get("bash_calls"), "reduction": red, "spill_files": len(spills),
+            "spill_nonempty_and_0600": all(f.stat().st_size > 0 and (f.stat().st_mode & 0o777) == 0o600 for f in spills), "integrity": r.get("integrity"), "quota_observation": r.get("quota")}
+
+
+def execute(rival_root, archive_dir, out):
+    root, ck = preflight(rival_root, archive_dir)
+    if not ck["ALL_GATES_PASS"]:
+        Path(out).write_text(json.dumps({"stopped": "preflight", "preflight": ck}, indent=1, default=str))
+        return {"stopped": "preflight"}
+    plan = run.load_json(root / "plan.json")
+    reports, last = [], None
+    for sd in plan["schedule"]:
+        if cost_of(root) + LIMITS["budget_usd"] > CAP + 1e-9:
+            reports.append({"stopped_before": sd["id"], "reason": "cap"}); break
+        r = run.run_trial(root, sd["id"])
+        rep = report(root, sd["id"], plan["labels"][sd["id"]], r)
+        reports.append(rep)
+        if not rep["valid_evidence"]:
+            reports.append({"stopped_after": sd["id"], "reason": "invalid_evidence"}); break
+        seq = ((rep.get("quota_observation") or {}).get("sequence") or [{}])[-1]
+        rs = json.dumps(sorted(str(w.get("resets_at")) for w in seq.values() if isinstance(w, dict))) if isinstance(seq, dict) else None
+        if last and rs and rs != last:
+            reports.append({"stopped_after": sd["id"], "reason": "quota_window_reset_detected"}); break
+        last = rs or last
+    ev = {"workload": "pin-triage", "frozen_order": [plan["labels"][s["id"]] for s in plan["schedule"]], "preflight": ck, "sessions": reports, "total_spend_usd": round(cost_of(root), 4),
+          "note": "targeted mechanism benchmark, n=4 per arm: descriptive only. Provider tokens and API-equivalent cost; quota observational; no quota inference from tokens."}
+    Path(out).write_text(json.dumps(ev, indent=1, default=str).replace(str(Path.home()), "~"))
+    return {"sessions": [(x.get("label"), x.get("valid_evidence"), x.get("accepted"), x.get("cost_usd")) for x in reports if "label" in x], "spent": ev["total_spend_usd"], "stopped": [x for x in reports if "reason" in x]}
 
 
 if __name__ == "__main__":
@@ -138,5 +181,5 @@ if __name__ == "__main__":
         _, c = preflight(sys.argv[2], sys.argv[3])
         Path(sys.argv[4]).write_text(json.dumps(c, indent=1, default=str).replace(str(Path.home()), "~"))
         print({k: v for k, v in c.items() if isinstance(v, bool)}, c["engagement_real_hook_chain"])
-    else:
-        raise SystemExit("live execution is not implemented in this offline-preparation commit; it needs separate approval")
+    elif sys.argv[1] == "run":
+        print(json.dumps(execute(sys.argv[2], sys.argv[3], sys.argv[4]), default=str))
