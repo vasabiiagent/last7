@@ -120,7 +120,8 @@ class InstallScript(unittest.TestCase):
     def test_script_is_valid_and_never_weakens_tls_or_uses_sudo(self):
         import subprocess
         self.assertEqual(subprocess.run(["sh", "-n", str(ROOT / "scripts" / "install.sh")]).returncode, 0)
-        self.assertNotRegex(self.sh, r"sudo|--trusted-host|--insecure|curl[^\n]*\s-k\b|PIP_CERT|PYTHONHTTPSVERIFY|verify\s*=\s*False|CERT_NONE")
+        code = "\n".join(l for l in self.sh.splitlines() if not l.lstrip().startswith("#"))   # the header comment may say "no sudo"
+        self.assertNotRegex(code, r"sudo|--trusted-host|--insecure|curl[^\n]*\s-k\b|PIP_CERT|PYTHONHTTPSVERIFY|verify\s*=\s*False|CERT_NONE")
         self.assertIn("mac_ver", self.sh)                      # skips Pythons whose pip cannot verify certificates on macOS
         self.assertIn("--uninstall", self.sh); self.assertIn("LAST7_REF", self.sh)
 
