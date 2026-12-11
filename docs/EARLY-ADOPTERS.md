@@ -20,3 +20,6 @@ Goal: find out whether real work contains waste LAST7 can remove. In every measu
 
 - Only counts are pooled, and only reports you chose to post. A controlled live comparison will be proposed only if real sessions show repeated failures, redundant reads or oversized outputs often enough to matter (suggested threshold: waste present in a meaningful share of at least 20 long sessions).
 - No savings will be claimed from replayed or denied calls. Quota and cost claims need paired, independently accepted, same-task measurements.
+
+## Independent validation (consenting users, weekly quota)
+Weekly quota savings are **unmeasured**. To help measure them without sharing anything sensitive: follow `benchmarks/evidence/mission-14-3-5/weekly-protocol.md` (your own account only, idle account, equal workloads, seeded randomized arm order, no account pooling), run `last7 quota outcome success|failure` after each task, then review `last7 quota evidence --export FILE` (counts, percentages, hashed ids and times only) and send it yourself if you choose. Nothing is uploaded automatically. Session records flagged `eligible_for_controlled_comparison: false` (window reset, several models, overlapping sessions, no recorded outcome) are excluded.

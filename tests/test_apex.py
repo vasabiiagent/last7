@@ -88,6 +88,21 @@ class EndToEnd(unittest.TestCase):
             self.assertIsNone(reduce.post({"tool_name": "Bash", "tool_input": {}, "tool_response": {"stdout": text, "stderr": "", "interrupted": True}}, root))
 
 
+class SpillIntegrity(unittest.TestCase):
+    def test_tampered_same_size_or_lax_file_is_never_reused(self):
+        import os, stat, tempfile
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d).resolve(); (root / ".git").mkdir()
+            text = "\n".join(NOISE)
+            path = reduce._spill(root, text, 1e9)
+            path.chmod(0o600); path.write_text("x" * len(text.encode()))      # same size, different content
+            self.assertEqual(reduce._spill(root, text, 1e9).read_text(), text)
+            path.chmod(0o644)                                                   # right content, lax mode
+            again = reduce._spill(root, text, 1e9)
+            self.assertEqual(stat.S_IMODE(again.stat().st_mode), 0o600)
+            self.assertEqual(again.read_text(), text)
+
+
 class Profile(unittest.TestCase):
     th = intel.thresholds()
 

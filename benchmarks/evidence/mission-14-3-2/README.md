@@ -2,7 +2,7 @@
 
 Run from a plain terminal (Terminal.app / iTerm), with every Claude Code session, desktop app and other device signed in to this account closed or idle (Docker must be running for the independent grader):
 
-    cd /Users/fxteam/last7 && python3 -B -m benchmarks.calibrate run --attest-account-idle --out benchmarks/evidence/mission-14-3-2/calibration.json
+    cd <repo> && python3 -B -m benchmarks.calibrate run --attest-account-idle --out benchmarks/evidence/mission-14-3-2/calibration.json
 
 Re-analyse any saved file offline: `python3 -B -m benchmarks.calibrate analyze benchmarks/evidence/mission-14-3-2/calibration.json`
 

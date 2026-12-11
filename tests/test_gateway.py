@@ -258,15 +258,16 @@ class Execution(Env):
         spill = store._make(self.proj, "spill") / (hashlib.sha256(raw).hexdigest()[:24] + ".txt")
         spill.write_bytes(b"x" * len(raw))                                          # candidate pre-plants a same-size fake at the recovery path
         code, out, err = self.go("git diff a b", DIFF)
-        self.assertEqual((code, out), (0, raw))
-        self.assertIn(b"[LAST7 gateway: delivered unmodified (spill_mismatch)]", err)
+        self.assertEqual(code, 0)
+        self.assertNotEqual(out, raw)                                               # Release hardening: the planted fake is replaced, so the reduction proceeds...
+        self.assertEqual(spill.read_bytes(), raw)                                   # ...and the recovery path holds the exact original
         spill.unlink()
         victim = self.d / "victim"
         victim.write_bytes(raw)                                                     # symlink to a same-size file the candidate controls
         spill.symlink_to(victim)
         code, out, err = self.go("git diff a b", DIFF)
         self.assertEqual((code, out), (0, raw))
-        self.assertIn(b"spill_not_a_plain_file", err)
+        self.assertIn(b"spill_unavailable", err)
         spill.unlink()
         spill.symlink_to(self.d / "nowhere")                                        # dangling symlink: the write is refused
         code, out, err = self.go("git diff a b", DIFF)

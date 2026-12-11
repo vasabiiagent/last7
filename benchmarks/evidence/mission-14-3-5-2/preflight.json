@@ -38,9 +38,9 @@
   },
   "D1": {
    "deny_extra": [
-    "Edit(/private/tmp/claude-501/-Users-fxteam-last7/6b927049-4c04-47cc-9a5d-80ff05381268/scratchpad/rivals/rtk/**)",
+    "Edit(<scratch>/rivals/rtk/**)",
     "Edit(STATE/**)",
-    "Read(/private/tmp/claude-501/-Users-fxteam-last7/6b927049-4c04-47cc-9a5d-80ff05381268/scratchpad/rivals/rtk/**)",
+    "Read(<scratch>/rivals/rtk/**)",
     "Read(STATE/**)"
    ],
    "deny_missing": [],
@@ -70,9 +70,9 @@
   },
   "D2": {
    "deny_extra": [
-    "Edit(/private/tmp/claude-501/-Users-fxteam-last7/6b927049-4c04-47cc-9a5d-80ff05381268/scratchpad/rivals/context-mode/plugins/claude-code/**)",
+    "Edit(<scratch>/rivals/context-mode/plugins/claude-code/**)",
     "Edit(STATE/**)",
-    "Read(/private/tmp/claude-501/-Users-fxteam-last7/6b927049-4c04-47cc-9a5d-80ff05381268/scratchpad/rivals/context-mode/plugins/claude-code/**)",
+    "Read(<scratch>/rivals/context-mode/plugins/claude-code/**)",
     "Read(STATE/**)"
    ],
    "deny_missing": [],

@@ -4,7 +4,7 @@ MIT licensed, local-first, zero telemetry, zero runtime dependencies, no externa
 
 ## What v0.8.1 is, and is not
 
-v0.8.1 makes the v0.8.0 hooks faster and the circuit breaker's message more useful. **It does not prove token, cost or quota savings.** Every economic question below is still open.
+v0.8.1 makes the v0.8.0 hooks faster and the circuit breaker's message more useful. In this release the reducer and gateway are measured on **one workload family** (see [ECONOMICS.md](ECONOMICS.md)): about 35% fewer provider tokens, 25.6% lower cost per accepted task and 28.6% lower observed five-hour consumption for the pre-APEX bundle. **Weekly savings are unmeasured, APEX's own benefit is not established, and nothing here is a universal claim.** The sections below on the circuit breaker remain inconclusive.
 
 ## Measured (offline, reproducible)
 
@@ -22,7 +22,7 @@ Not improved: in-process handler time per call was slightly higher on a replay o
 - **Why retries followed (inferred, not proven):** the v0.8.0 message ended with "run it again (it will be allowed)". v0.8.1 replaces it with short guidance built only from fixed text, the exit code and a fixed failure class (not found, permission, timeout, import error, test failure). No command text or raw output is stored or shown. Offline tests do not show the model will change strategy.
 - Isolation for these runs: OS sandbox with no unsandboxed fallback, no network, private paths denied for Bash and file tools (six sentinel probes blocked).
 
-## Economic benchmarks: all inconclusive
+## Earlier (0.8.0-era circuit-breaker) economic benchmarks: all inconclusive
 
 | Run | Task | Result |
 |---|---|---|

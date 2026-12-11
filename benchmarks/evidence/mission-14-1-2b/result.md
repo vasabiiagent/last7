@@ -5,5 +5,5 @@ Offline numbers: offline.json (bytes, exit status, wall time, exact recovery, pr
 
 Mission 14.1.2.1: offline improvements (offline2.json, preflight2.json), then ONE live gateway canary (canary.json): VALIDATION FAILED, no further sessions.
 The model's `git diff` call returned a 97-byte error twice (rewritten command did not deliver output); no LAST7 marker, no spill, 2 harness rejections after fallback to Read.
-Probable cause (not confirmed from the stream, which stores no error text): the harness sandbox denies reads of /Users/fxteam/last7, the PYTHONPATH the wrapper needs outside site-packages.
+Probable cause (not confirmed from the stream, which stores no error text): the harness sandbox denies reads of <repo>, the PYTHONPATH the wrapper needs outside site-packages.
 Accepted 7/7 through native Reads; cost $0.113. This is NOT evidence for or against the gateway's value.

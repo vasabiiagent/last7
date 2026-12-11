@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.1 - Adaptive execution efficiency (release candidate; notes: docs/RELEASE-0.8.1.md, evidence: docs/ECONOMICS.md)
+
+- Added: pre-execution gateway (`--gateway`), operating profiles (`--profile standard|adaptive|survival`), APEX precision rules in the reducer (one-off exceptional records, command-term lines, density gate, original line numbers on every omission), `last7 quota apex` (advisory profile; measured / estimated / projected capacity), evidence schema 2 (`last7 quota evidence`).
+- Fixed: a spill file of the same name and size could be reused after tampering; it is now trusted only if bytes and 0600 mode are exact, and a symlink at the path is refused (fail open).
+- Evidence: 51-session controlled series (pre-APEX): -25.6% cost per accepted task, -34.6% provider tokens, observed five-hour consumption 14 vs 10 points (28.6%, audited bound ~10%); 12-session six-arm comparison (n=2); APEX incremental value NOT established (pin-triage run stopped, inconclusive); weekly savings UNMEASURED.
+
 ## 0.8.1 (experimental) - direct output reducer
 
 - Added `guard install --claude --reduce` (opt-in, experimental): a `PostToolUse` `updatedToolOutput` rewrite of large

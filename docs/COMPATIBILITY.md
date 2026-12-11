@@ -30,3 +30,6 @@ One historical Claude Code session recorded a reuse advisory and a reply contain
 - Still TESTED WITH FIXTURES only: CAUTION/CRITICAL classification against real data, preserve/continue/share inside a live session.
 - Codex usage monitoring: UNSUPPORTED (no verified local usage source). Cursor: handoff only.
 - Rate-limit fields are provided by Claude Code only for some subscription plans, so readings may be absent even in an interactive session.
+
+## v0.8.1 reducer, gateway and profiles
+Verified on Claude Code 2.1.311, macOS, Python 3.10+ (tests run on 3.14). The reducer and gateway were measured only with the `Bash` tool on `git diff` review workloads; the gateway recognizes `git diff`, `git log` and `pytest` only. Other operating systems, Claude Code versions and other agents are untested for these features; hook behavior may change between Claude Code releases, and every feature fails open.

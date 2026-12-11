@@ -102,7 +102,7 @@ def sandbox_simulation(project, plan, cfg, wrapped):
            "SIM_spill_inside_sandbox_exact": bool(spill) and hashlib.sha256(Path(spill.group(1).decode()).read_bytes()).hexdigest() == hashlib.sha256(native).hexdigest(),
            "SIM_runtime_read_only_to_the_candidate": run_(f"touch {plan['gateway_runtime']}/x").returncode != 0,
            "SIM_unrecognized_command_refused_nothing_ran": bad.returncode == 2 and not bad.stdout and (count.read_text().count("\n") if count.exists() else 0) == calls,
-           "SIM_repo_source_unreadable_so_runtime_is_what_is_used": run_("cat /Users/fxteam/last7/last7/gateway.py").returncode != 0}
+           "SIM_repo_source_unreadable_so_runtime_is_what_is_used": run_("cat " + str(run.HERE.parent / "last7" / "gateway.py")).returncode != 0}
     out["SIM_started_from_fresh_state_no_spill"] = fresh
     out["SIM_no_fail_open_diagnostic"] = b"delivered unmodified" not in r.stderr
     out["SIM_stderr_of_wrapper"] = r.stderr.decode()[:200]

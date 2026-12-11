@@ -61,7 +61,7 @@
     },
     {
      "tool": "Bash",
-     "cmd": "grep '^DIFF' /Users/fxteam/.claude/projects/-private-var-fol",
+     "cmd": "grep '^DIFF' ~/.claude/projects/-private-var-fol",
      "bytes": 97,
      "error": true
     },
