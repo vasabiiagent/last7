@@ -1,0 +1,162 @@
+{
+ "addresses": {
+  "TRC20": "TKQSYggt9xt3aR7qZogEbavr9vsQ9hCVsb",
+  "BEP20": "0xDCb31ba2AE43CFc365E05619067b684482cf00Fd"
+ },
+ "desktop": {
+  "TRC20": {
+   "screenshot": "pay-desktop-TRC20.png",
+   "qr_decodes_to": [
+    "TKQSYggt9xt3aR7qZogEbavr9vsQ9hCVsb"
+   ],
+   "qr_matches_address": true,
+   "dom_qr_addr": "TKQSYggt9xt3aR7qZogEbavr9vsQ9hCVsb",
+   "dom_address": "TKQSYggt9xt3aR7qZogEbavr9vsQ9hCVsb",
+   "dom_contract": "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t",
+   "dom_network": "TRON (TRC20)"
+  },
+  "BEP20": {
+   "screenshot": "pay-desktop-BEP20.png",
+   "qr_decodes_to": [
+    "0xDCb31ba2AE43CFc365E05619067b684482cf00Fd"
+   ],
+   "qr_matches_address": true,
+   "dom_qr_addr": "0xDCb31ba2AE43CFc365E05619067b684482cf00Fd",
+   "dom_address": "0xDCb31ba2AE43CFc365E05619067b684482cf00Fd",
+   "dom_contract": "0x55d398326f99059fF775485246999027B3197955",
+   "dom_network": "BNB Smart Chain (BEP20)"
+  }
+ },
+ "mobile": {
+  "TRC20": {
+   "screenshot": "pay-mobile-TRC20.png",
+   "qr_decodes_to": [
+    "TKQSYggt9xt3aR7qZogEbavr9vsQ9hCVsb"
+   ],
+   "qr_matches_address": true,
+   "dom_qr_addr": "TKQSYggt9xt3aR7qZogEbavr9vsQ9hCVsb",
+   "dom_address": "TKQSYggt9xt3aR7qZogEbavr9vsQ9hCVsb",
+   "dom_contract": "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t",
+   "dom_network": "TRON (TRC20)"
+  },
+  "BEP20": {
+   "screenshot": "pay-mobile-BEP20.png",
+   "qr_decodes_to": [
+    "0xDCb31ba2AE43CFc365E05619067b684482cf00Fd"
+   ],
+   "qr_matches_address": true,
+   "dom_qr_addr": "0xDCb31ba2AE43CFc365E05619067b684482cf00Fd",
+   "dom_address": "0xDCb31ba2AE43CFc365E05619067b684482cf00Fd",
+   "dom_contract": "0x55d398326f99059fF775485246999027B3197955",
+   "dom_network": "BNB Smart Chain (BEP20)"
+  }
+ },
+ "no_stale_after_switching": {
+  "qr_addr_is_bep20": true,
+  "address_is_bep20": true,
+  "tx_input_cleared": true,
+  "txlink_hidden": true,
+  "state_idle": true,
+  "warning_names_bep20": true,
+  "contract_is_bep20": true
+ },
+ "bep20_unconfirmed": {
+  "pay_block_hidden": true,
+  "notice_visible": true,
+  "qr_empty": true,
+  "address_not_in_visible_dom": true
+ },
+ "trc20_default_when_bep20_unconfirmed": {
+  "qr_addr": true,
+  "pay_block_visible": true
+ },
+ "states": {
+  "TRC20:CONFIRMED": {
+   "rendered": "CONFIRMED",
+   "request_names_network": true,
+   "manual_link_labelled_not_automatic": true
+  },
+  "TRC20:PENDING": {
+   "rendered": "PENDING",
+   "request_names_network": true,
+   "manual_link_labelled_not_automatic": true
+  },
+  "TRC20:INVALID": {
+   "rendered": "INVALID",
+   "request_names_network": true,
+   "manual_link_labelled_not_automatic": true
+  },
+  "TRC20:UNAVAILABLE": {
+   "rendered": "UNAVAILABLE",
+   "request_names_network": true,
+   "manual_link_labelled_not_automatic": true
+  },
+  "TRC20:DUPLICATE": {
+   "rendered": "DUPLICATE",
+   "request_names_network": true,
+   "manual_link_labelled_not_automatic": true
+  },
+  "TRC20:DISABLED": {
+   "rendered": "DISABLED",
+   "request_names_network": true,
+   "manual_link_labelled_not_automatic": true
+  },
+  "BEP20:CONFIRMED": {
+   "rendered": "CONFIRMED",
+   "request_names_network": true,
+   "manual_link_labelled_not_automatic": true
+  },
+  "BEP20:PENDING": {
+   "rendered": "PENDING",
+   "request_names_network": true,
+   "manual_link_labelled_not_automatic": true
+  },
+  "BEP20:INVALID": {
+   "rendered": "INVALID",
+   "request_names_network": true,
+   "manual_link_labelled_not_automatic": true
+  },
+  "BEP20:UNAVAILABLE": {
+   "rendered": "UNAVAILABLE",
+   "request_names_network": true,
+   "manual_link_labelled_not_automatic": true
+  },
+  "BEP20:DUPLICATE": {
+   "rendered": "DUPLICATE",
+   "request_names_network": true,
+   "manual_link_labelled_not_automatic": true
+  },
+  "BEP20:DISABLED": {
+   "rendered": "DISABLED",
+   "request_names_network": true,
+   "manual_link_labelled_not_automatic": true
+  }
+ },
+ "layout": {
+  "pay_360": {
+   "scrollWidth": 360,
+   "clientWidth": 360,
+   "fits": true
+  },
+  "pay_1280": {
+   "scrollWidth": 1280,
+   "innerWidth": 1280,
+   "fits": true
+  },
+  "pay_500": {
+   "scrollWidth": 500,
+   "innerWidth": 500,
+   "fits": true
+  },
+  "landing_360": {
+   "scrollWidth": 360,
+   "clientWidth": 360,
+   "fits": true
+  },
+  "landing_1280": {
+   "scrollWidth": 1280,
+   "innerWidth": 1280,
+   "fits": true
+  }
+ }
+}

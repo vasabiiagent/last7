@@ -21,7 +21,7 @@ class RetiredSponsorshipTests(unittest.TestCase):
             self.assertEqual(cli.main(["support"]), 0)
         t = out.getvalue()
         self.assertIn("Pay $5 only if LAST7 earns it", t)
-        self.assertNotIn("15 USDT", t); self.assertNotIn("TRC20", t); self.assertNotIn("TKQSYggt", t)
+        self.assertNotIn("15 USDT", t); self.assertNotIn("Suggested", t)
 
     def test_no_unsolicited_hint_api_remains(self):
         for name in ("hint_lines", "support_text", "dismiss", "PAGE_URL", "SUGGESTED_USDT", "status"):
@@ -32,7 +32,6 @@ class RetiredSponsorshipTests(unittest.TestCase):
         root = Path(__file__).resolve().parent.parent
         for rel in ("site/support", ".github/FUNDING.yml", "docs/SPONSORSHIP.md"):
             self.assertFalse((root / rel).exists(), rel)
-        self.assertNotIn("TRC20", (root / "last7" / "support_config.json").read_text())
 
 
 if __name__ == "__main__":

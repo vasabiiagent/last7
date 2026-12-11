@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from last7 import believer, reduce, value
+from last7 import believer, pay, reduce, value
 
 ROOT = Path(__file__).resolve().parent.parent
 class Tty(io.StringIO):
@@ -98,8 +98,13 @@ class FreeProduct(Env):
         self.assertIn("fully functional without one", r.stdout)
         r = subprocess.run([sys.executable, "-m", "last7", "buy", "--print"], capture_output=True, text=True, env=env, cwd=self.tmp.name)
         self.assertEqual(r.returncode, 0); self.assertIn("Every feature is free. Pay $5 only if LAST7 earns it.", r.stdout)
-        self.assertIn("recovery is not guaranteed", (ROOT / "last7" / "pay_page.html").read_text())
+        for n in pay.NETWORKS.values():
+            pass
+        for w in (c["warning"] for c in pay.page_config()["networks"].values()):
+            self.assertIn("recovery is not guaranteed", w)
         self.assertNotRegex((ROOT / "last7" / "pay_page.html").read_text(), r"cannot be recovered|unlock(s)? nothing")
+        self.assertIn("TKQSYggt9xt3aR7qZogEbavr9vsQ9hCVsb", r.stdout)   # the enabled (owner-confirmed) TRC20 address
+        self.assertNotIn("0xDCb31ba2", r.stdout)                         # BEP20 stays hidden until its own confirmation
 
     def test_license_dependencies_and_no_gating_code(self):
         self.assertIn("MIT License", (ROOT / "LICENSE").read_text())
@@ -117,7 +122,7 @@ class Landing(unittest.TestCase):
             self.assertIn(f'<div class="n"', self.html)
             self.assertIn(f">{n:02d}</div>", self.html)
         for s in ("Your AI is powerful. Make it", "Install LAST7", "$5.", "#FD5603", "Pay $5 only if LAST7 earns it",
-                  "UNMEASURED", "not established", "PROJECTION", "last7 buy", "MIT", "5 USDT", "BEP20"):
+                  "UNMEASURED", "not established", "PROJECTION", "last7 buy", "MIT", "5 USDT", "TRC20", "BEP20"):
             self.assertIn(s, self.html)
         self.assertLess(self.html.index('id="install"'), self.html.index('id="early-believer"'))   # free install precedes pricing
         self.assertNotIn("checkout.json", self.html)                                             # no checkout service: nothing is sold on this site

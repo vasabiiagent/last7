@@ -1,0 +1,30 @@
+{
+ "read_only_engine_validation_on_real_public_transfer": {
+  "note": "NOT a payment to LAST7: a real, confirmed USDT transfer between third parties, used only to exercise the verification engine against the live API; the recipient parameter is that transfer's own recipient",
+  "tx": "846a205f0c49e01901e78875ec55d643a3c3ec4641f4e731111ed0db5bc99542"
+ },
+ "positive_as_recipient": {
+  "state": "CONFIRMED",
+  "reason": "on-chain transfer confirmed in a solidified block. This is a local record of a public transfer, not verified purchaser identity.",
+  "amount_base_units": "11200000000"
+ },
+ "wrong_recipient": {
+  "state": "INVALID",
+  "reason": "no transfer of the official USDT contract to the receiving address in this transaction"
+ },
+ "unknown_tx": {
+  "state": "PENDING",
+  "reason": "no solidified (final) receipt found: still pending, not yet final, or the id is from another network"
+ },
+ "contract": {
+  "address": "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t",
+  "symbol": "USDT",
+  "name": "Tether USD",
+  "decimals": 6,
+  "genesis_blockID": "00000000000000001ebf88508a03865c71d452e25f4d51194196a1d22b6653dc",
+  "source": "live read-only POST /wallet/triggerconstantcontract (symbol/name/decimals) and /wallet/getblockbynum num=0 on api.trongrid.io, Mission 15.4"
+ },
+ "dedup_note": "the positive run was recorded in a temporary config dir; a repeat on the same machine returns DUPLICATE (shown in the first run)",
+ "bep20_real_tx": "not available: public BSC nodes reject eth_getLogs and explorer APIs need a key, so no existing BEP20 payment could be discovered; BEP20 stays fixture-tested only",
+ "owner_trc20_address_incoming_usdt": "0 transfers found via /v1/accounts/<addr>/transactions/trc20 on 2026-12-11: no real payment exists yet"
+}

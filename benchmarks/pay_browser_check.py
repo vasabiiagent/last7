@@ -1,10 +1,11 @@
-"""Mission 15.2: real-browser (headless Chrome) validation of the local payment page and the landing page: desktop + mobile rendering, QR decoded back to the
+"""Mission 15.4 (dual network; originally 15.2): real-browser (headless Chrome) validation of the local payment page and the landing page: desktop + mobile rendering, QR decoded back to the
 address with macOS Vision, and every UI state driven in the real DOM with the verify endpoint replaced by canned replies (no network, no transfers).
 
   python3 -m benchmarks.pay_browser_check OUT_DIR
 """
 import json
 import re
+import urllib.request
 import subprocess
 import sys
 import tempfile
@@ -50,56 +51,99 @@ def narrow(html, width=360):
     return {"scrollWidth": int(m.group(1)), "clientWidth": int(m.group(2)), "fits": int(m.group(1)) <= int(m.group(2))} if m else None
 
 
+def page_variant(base, extra_js="", personal_off=False):
+    """The page as the local server serves it (real config), qrcode.js inlined so it can be opened as a file; optional script appended."""
+    import urllib.request
+    html = urllib.request.urlopen(base).read().decode()
+    html = html.replace('<script src="/qrcode.js"></script>', f'<script>{(Path(pay.__file__).parent / "pay_qrcode.js").read_text()}</script>')
+    f = Path(tempfile.mkdtemp()) / "p.html"
+    f.write_text(html.replace("</body>", f"<script>{extra_js}</script></body>"))
+    return f
+
+
+def dom_of(f, size="1280,900"):
+    return chrome(f"--window-size={size}", "--dump-dom", "--virtual-time-budget=4000", f"file://{f}").stdout
+
+
+def attr(dom, id_, name):
+    m = re.search(rf'id="{id_}"[^>]*?{name}="([^"]*)"', dom)
+    return m.group(1) if m else None
+
+
+def text_of(dom, id_):
+    m = re.search(rf'id="{id_}"[^>]*>(.*?)</', dom, re.S)
+    return re.sub(r"<[^>]+>", "", m.group(1)).strip() if m else None
+
+
+def decode(png, sw):
+    return subprocess.run(["swift", str(sw), str(png)], capture_output=True, text=True, timeout=180).stdout.split()
+
+
 def main(out):
     out = Path(out); out.mkdir(parents=True, exist_ok=True)
-    addr = pay.receiver()[0]
-    srv = pay.make_server(0, rcv=(addr, "enabled"), personal={"operations": 5, "original_bytes": 2855294, "checked": 5, "failed": 0})
-    threading.Thread(target=srv.serve_forever, daemon=True).start()
-    base = f"http://127.0.0.1:{srv.server_address[1]}/"
-    res = {"address": addr}
+    trc, bep = "TKQSYggt9xt3aR7qZogEbavr9vsQ9hCVsb", "0xDCb31ba2AE43CFc365E05619067b684482cf00Fd"
+    both = {"TRC20": (trc, "enabled"), "BEP20": (bep, "enabled")}
+    mixed = {"TRC20": (trc, "enabled"), "BEP20": (bep, "unconfirmed")}
+    personal = {"operations": 5, "original_bytes": 2855294, "checked": 5, "failed": 0}
+    servers = {}
+    for k, rcv in (("both", both), ("mixed", mixed)):
+        srv = pay.make_server(0, rcv=rcv, personal=personal)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        servers[k] = (srv, f"http://127.0.0.1:{srv.server_address[1]}/")
     sw = Path(tempfile.mkdtemp()) / "qr.swift"; sw.write_text(SWIFT)
-    for name, size in (("desktop", "1280,2400"), ("mobile", "500,3400")):
-        png = out / f"pay-{name}.png"
-        chrome(f"--window-size={size}", f"--screenshot={png}", "--virtual-time-budget=4000", base)
-        dec = subprocess.run(["swift", str(sw), str(png)], capture_output=True, text=True, timeout=180).stdout.split()
-        dom = chrome(f"--window-size={size}", "--dump-dom", "--virtual-time-budget=4000", base).stdout
-        res[name] = {"screenshot": png.name, "qr_decodes_to": dec, "qr_matches_address": res["address"] in dec, "dom_has_svg_qr": "<svg" in dom,
-                     "dom_shows_address": res["address"] in dom, "dom_shows_contract": pay.CONTRACT in dom,
-                     "no_horizontal_overflow": None}
-        res[name]["no_horizontal_overflow"] = overflow(base, size)
+    res = {"addresses": {"TRC20": trc, "BEP20": bep}}
+    base = servers["both"][1]
+    # 1. QR decode in the real browser: default network, and after switching, desktop and mobile-width renders
+    for name, size in (("desktop", "1280,2800"), ("mobile", "500,3800")):
+        res[name] = {}
+        for net, want in (("TRC20", trc), ("BEP20", bep)):
+            f = page_variant(base, f'document.getElementById("net-{net}").click()')
+            png = out / f"pay-{name}-{net}.png"
+            chrome(f"--window-size={size}", f"--screenshot={png}", "--virtual-time-budget=4000", f"file://{f}")
+            dom = dom_of(f, size)
+            res[name][net] = {"screenshot": png.name, "qr_decodes_to": decode(png, sw), "qr_matches_address": want in decode(png, sw), "dom_qr_addr": attr(dom, "qr", "data-addr"),
+                              "dom_address": text_of(dom, "addr"), "dom_contract": text_of(dom, "contract"), "dom_network": text_of(dom, "netname")}
+    # 2. no stale content after switching TRC20 -> BEP20 -> typed hash -> TRC20 -> BEP20
+    js = ('var $=function(i){return document.getElementById(i)};$("net-BEP20").click();$("tx").value="0x'+"ab"*32+'";$("tx").oninput();$("net-TRC20").click();$("net-BEP20").click();document.title="TX["+$("tx").value+"]";')
+    dom = dom_of(page_variant(base, js))
+    res["no_stale_after_switching"] = {"qr_addr_is_bep20": attr(dom, "qr", "data-addr") == bep, "address_is_bep20": text_of(dom, "addr") == bep, "tx_input_cleared": "<title>TX[]</title>" in dom,
+                                       "txlink_hidden": bool(re.search(r'id="txlink"[^>]*hidden', dom)), "state_idle": 'data-s="IDLE"' in dom, "warning_names_bep20": "BNB Smart Chain (BEP20)" in (text_of(dom, "warn") or ""),
+                                       "contract_is_bep20": text_of(dom, "contract") == pay.CONTRACT}
+    # 3. network-specific gate: BEP20 unconfirmed shows no address/QR and a notice; TRC20 still works
+    dom = dom_of(page_variant(servers["mixed"][1], 'document.getElementById("net-BEP20").click()'))
+    res["bep20_unconfirmed"] = {"pay_block_hidden": 'id="pay" hidden' in dom, "notice_visible": bool(re.search(r'id="off"[^>]*class="off"(?![^>]*hidden)', dom)) and 'id="off" class="off" hidden' not in dom, "qr_empty": attr(dom, "qr", "data-addr") is None, "address_not_in_visible_dom": bep not in dom.split("<script")[0]}
+    dom = dom_of(page_variant(servers["mixed"][1]))
+    res["trc20_default_when_bep20_unconfirmed"] = {"qr_addr": attr(dom, "qr", "data-addr") == trc, "pay_block_visible": 'id="pay" hidden' not in dom}
+    # 4. every UI state in the real DOM, per network, with the verify endpoint answered by canned replies
     states = {}
-    html = (Path(pay.__file__).parent / "pay_page.html").read_text()
-    for s, reason in (("CONFIRMED", "ok"), ("PENDING", "6 of 15 confirmations"), ("INVALID", "wrong network"), ("UNAVAILABLE", "rpc down"), ("DUPLICATE", "already recorded"), ("DISABLED", "none")):
-        t = html.replace("__CONFIG__", json.dumps({"address": addr, "state": "enabled", "personal": None, "contract": pay.CONTRACT, "required": "5", "network": "n", "chainId": 56, "confirmations": 15, "explorer": pay.EXPLORER, "enabled": True}))
-        t = t.replace('<script src="/qrcode.js"></script>', f'<script>{(Path(pay.__file__).parent / "pay_qrcode.js").read_text()}</script>')
-        t = t.replace("</body>", f'<script>window.fetch=function(){{return Promise.resolve({{json:function(){{return Promise.resolve({{state:"{s}",reason:"{reason}"}})}}}})}};'
-                      f'document.getElementById("tx").value="0x{"ab" * 32}";document.getElementById("tx").oninput();document.getElementById("go").onclick();</script></body>')
-        f = out / f"state-{s}.html"; f.write_text(t)
-        dom = chrome("--dump-dom", "--virtual-time-budget=3000", f"file://{f.resolve()}").stdout
-        m = re.search(r'<div id="state"[^>]*data-s="([A-Z]+)"[^>]*>(.*?)</div>', dom, re.S)
-        states[s] = {"rendered": m.group(1) if m else None, "text": re.sub(r"<[^>]+>", " ", m.group(2)).strip() if m else None,
-                     "explorer_link_shown": bool(re.search(r'id="txlink"[^>]*href="https://bscscan.com/tx/0xabab', dom)), "go_button_reenabled": 'id="go"' in dom and 'id="go" type="button" disabled' not in dom}
-        f.unlink()
+    for net in ("TRC20", "BEP20"):
+        for st, reason in (("CONFIRMED", "ok"), ("PENDING", "waiting"), ("INVALID", "wrong network"), ("UNAVAILABLE", "rate limited"), ("DUPLICATE", "already recorded"), ("DISABLED", "off")):
+            tx = ("ab" * 32) if net == "TRC20" else "0x" + "ab" * 32
+            js = (f'window.fetch=function(u,o){{window.__body=o.body;return Promise.resolve({{json:function(){{return Promise.resolve({{state:"{st}",reason:"{reason}",manual_url:"{"https://tronscan.org/#/transaction/x" if st == "UNAVAILABLE" else ""}"}})}}}})}};'
+                  f'document.getElementById("net-{net}").click();document.getElementById("tx").value="{tx}";document.getElementById("tx").oninput();document.getElementById("go").onclick();'
+                  'setTimeout(function(){document.title=window.__body},50)')
+            dom = dom_of(page_variant(base, js))
+            m = re.search(r'<div id="state"[^>]*data-s="([A-Z]+)"', dom)
+            body = re.search(r"<title>(.*?)</title>", dom, re.S)
+            states[f"{net}:{st}"] = {"rendered": m.group(1) if m else None, "request_names_network": bool(body and f"&quot;network&quot;:&quot;{net}&quot;" in body.group(1).replace('"', "&quot;") or body and f'"network":"{net}"' in body.group(1)),
+                                     "manual_link_labelled_not_automatic": (st != "UNAVAILABLE") or ('id="manual"' in dom and 'id="manual" hidden' not in dom)}
     res["states"] = states
-    page = html.replace("__CONFIG__", json.dumps({"address": addr, "state": "enabled", "personal": None, "contract": pay.CONTRACT, "required": "5", "network": "n", "chainId": 56, "confirmations": 15, "explorer": pay.EXPLORER, "enabled": True}))
-    page = page.replace('<script src="/qrcode.js"></script>', f'<script>{(Path(pay.__file__).parent / "pay_qrcode.js").read_text()}</script>')
-    res["pay_360px"] = narrow(page)
-    res["landing_360px"] = narrow((Path(__file__).resolve().parent.parent / "site" / "index.html").read_text())
-    off = pay.make_server(0, rcv=(addr, "unconfirmed"))
-    threading.Thread(target=off.serve_forever, daemon=True).start()
-    dom = chrome("--window-size=1280,900", "--dump-dom", "--virtual-time-budget=4000", f"http://127.0.0.1:{off.server_address[1]}/").stdout
-    res["unconfirmed_default"] = {"off_notice_visible": bool(re.search(r'id="off"[^>]*class="off"(?![^>]*hidden)|class="off"[^>]*id="off"(?![^>]*hidden)', dom)) and 'id="off" class="off"' in dom and 'id="off" class="off" hidden' not in dom,
-                                  "pay_block_hidden": 'id="pay" hidden' in dom, "address_absent_from_dom_text": addr not in dom.split("<script")[0]}
-    off.shutdown()
+    # 5. layout: no horizontal overflow at 360/500/1280 (real browser; 360 via iframe), landing too
+    pg = urllib.request.urlopen(base).read().decode().replace('<script src="/qrcode.js"></script>', f'<script>{(Path(pay.__file__).parent / "pay_qrcode.js").read_text()}</script>')
+    res["layout"] = {"pay_360": narrow(pg), "pay_1280": overflow("file://" + str(page_variant(base)), "1280,900"), "pay_500": overflow("file://" + str(page_variant(base)), "500,900")}
     land = Path(__file__).resolve().parent.parent / "site" / "index.html"
-    for name, size in (("desktop", "1280,900"), ("mobile", "390,844")):
-        png = out / f"landing-{name}.png"
-        chrome(f"--window-size={size}", f"--screenshot={png}", "--virtual-time-budget=3000", f"file://{land}")
-        res[f"landing_{name}"] = {"screenshot": png.name, "bytes": png.stat().st_size, "overflow": overflow(f"file://{land}", size)}
-    srv.shutdown()
+    res["layout"]["landing_360"] = narrow(land.read_text()); res["layout"]["landing_1280"] = overflow(f"file://{land}", "1280,900")
+    png = out / "landing-desktop.png"; chrome("--window-size=1280,900", f"--screenshot={png}", "--virtual-time-budget=3000", f"file://{land}")
+    for srv, _ in servers.values():
+        srv.shutdown()
     (out / "browser-check.json").write_text(json.dumps(res, indent=1))
-    ok = all(res[n]["qr_matches_address"] and res[n]["dom_has_svg_qr"] for n in ("desktop", "mobile")) and all((res[n]["no_horizontal_overflow"] or {}).get("fits") and (res["landing_" + n]["overflow"] or {}).get("fits") for n in ("desktop", "mobile")) and all((res[k] or {}).get("fits") for k in ("pay_360px", "landing_360px")) and all(res["unconfirmed_default"].values()) and all(v["rendered"] == k for k, v in states.items())
-    print(json.dumps({"qr": {n: res[n]["qr_matches_address"] for n in ("desktop", "mobile")}, "overflow": {n: [res[n]["no_horizontal_overflow"], res["landing_" + n]["overflow"]] for n in ("desktop", "mobile")}, "narrow_360": [res["pay_360px"], res["landing_360px"]], "states": {k: v["rendered"] for k, v in states.items()}, "ALL_OK": ok}))
+    ok = (all(res[w][n]["qr_matches_address"] and res[w][n]["dom_qr_addr"] == res["addresses"][n] and res[w][n]["dom_address"] == res["addresses"][n] for w in ("desktop", "mobile") for n in ("TRC20", "BEP20"))
+          and all(res["no_stale_after_switching"].values()) and all(res["bep20_unconfirmed"].values()) and all(res["trc20_default_when_bep20_unconfirmed"].values())
+          and all(v["rendered"] == k.split(":")[1] and v["manual_link_labelled_not_automatic"] for k, v in states.items()) and all(v["request_names_network"] for v in states.values())
+          and all((v or {}).get("fits") for v in res["layout"].values()))
+    print(json.dumps({"qr": {w: {n: res[w][n]["qr_matches_address"] for n in ("TRC20", "BEP20")} for w in ("desktop", "mobile")}, "no_stale": res["no_stale_after_switching"], "bep20_unconfirmed": res["bep20_unconfirmed"],
+                      "states_ok": all(v["rendered"] == k.split(":")[1] for k, v in states.items()), "request_names_network": all(v["request_names_network"] for v in states.values()),
+                      "layout": {k: (v or {}).get("fits") for k, v in res["layout"].items()}, "ALL_OK": ok}))
     return 0 if ok else 1
 
 

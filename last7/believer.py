@@ -10,8 +10,9 @@ def badge_line():
     r = pay.records()
     if not r:
         return None
-    tx = sorted(r, key=lambda k: r[k].get("recorded_utc", ""))[0]
-    return f"[ LAST7 · EARLY BELIEVER · on-chain transfer confirmed · {tx[:8]}…{tx[-6:]} ]"
+    k = sorted(r, key=lambda x: r[x].get("recorded_utc", ""))[0]
+    net, _, tx = k.rpartition(":")
+    return f"[ LAST7 · EARLY BELIEVER · on-chain transfer confirmed ({net or 'BEP20'}) · {tx[:8]}…{tx[-6:]} ]"
 
 
 def run(argv) -> int:

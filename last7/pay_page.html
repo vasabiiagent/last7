@@ -34,6 +34,7 @@ input{width:100%;font:500 .95rem ui-monospace,Menlo,Consolas,monospace;padding:.
 #state[data-s=CONFIRMED]{border-color:#3ddc84}#state[data-s=PENDING]{border-color:var(--o)}#state[data-s=INVALID],#state[data-s=DISABLED]{border-color:#ff4d4d}#state[data-s=UNAVAILABLE],#state[data-s=DUPLICATE]{border-color:#e0c040}
 #state b{font-family:var(--d);text-transform:uppercase;letter-spacing:.04em;display:block}
 a{color:var(--o)}
+.nets{display:flex;flex-wrap:wrap;gap:.6rem;margin:0 0 .6rem}.net{background:none;color:#fff;border:2px solid #555}.net.on{background:var(--o);color:#000;border-color:var(--o)}
 .note{border:2px solid #fff;padding:.8rem 1rem;margin-top:1.2rem}
 .off{border:2px solid var(--o);padding:1.2rem 1.4rem;margin-top:1rem;max-width:40rem}
 @media (max-width:42rem){.grid{grid-template-columns:minmax(0,1fr)}#qr{max-width:14rem}}
@@ -41,7 +42,7 @@ a{color:var(--o)}
 <p class="k">LAST7 · Early Believer · one time</p>
 <div class="hero"><div class="big" aria-label="5 dollars">$5</div><div class="once">once.<br>For good.</div></div>
 <h1><b>Every feature is free.</b> Back LAST7 with five dollars <i>if it earns its place</i> in your work.</h1>
-<p class="lead">LAST7 stays open source and identical for everyone. Your $5 keeps it independent and shows up as a small badge on your machine. Payment is entirely voluntary: Pay $5 only if LAST7 earns it.</p>
+<p class="lead">LAST7 stays open source and identical for everyone. Your $5 keeps it independent and shows up as a small badge on your machine. Payment is entirely voluntary: Pay $5 only if LAST7 earns it. Choose TRON (TRC20) or BNB Smart Chain (BEP20).</p>
 
 <h2>What it measured</h2>
 <div class="stats">
@@ -54,38 +55,52 @@ a{color:var(--o)}
 <div class="mine" id="mine" hidden><b>Measured on this machine</b><br><span id="minetxt"></span><br><span class="fine">These are measurements of what LAST7 handled here, not a savings figure.</span></div>
 
 <h2>Back it</h2>
-<div id="off" class="off" hidden><b>Payment opens soon.</b> It switches on once the maintainer has confirmed the receiving wallet. Everything in LAST7 is yours in the meantime, free.</div>
+<div class="nets" role="tablist" aria-label="Network"><button type="button" role="tab" id="net-TRC20" class="net">TRC20 · TRON</button><button type="button" role="tab" id="net-BEP20" class="net">BEP20 · BNB Smart Chain</button></div>
+<div id="off" class="off" hidden><b>This network opens soon.</b> It switches on once the maintainer has confirmed its receiving wallet. Everything in LAST7 is yours in the meantime, free. You can choose the other network above.</div>
 <div id="pay">
 <div class="grid">
  <div><div id="qr" role="img" aria-label="QR code of the receiving address"></div></div>
  <div>
-  <dl><dt>Amount</dt><dd><b>5 USDT</b> (at least 5.000000)</dd><dt>Network</dt><dd><b>BNB Smart Chain (BEP20)</b>, chain 56</dd><dt>Token contract</dt><dd id="contract"></dd></dl>
+  <dl><dt>Amount</dt><dd><b>5 USDT</b> (at least 5.000000)</dd><dt>Network</dt><dd><b id="netname"></b></dd><dt>Token contract</dt><dd id="contract"></dd></dl>
   <div class="addr" id="addr" tabindex="0"></div>
   <button id="copy" class="ghost" type="button">Copy address</button> <a id="addrlink" class="fine" target="_blank" rel="noopener noreferrer">View address on explorer</a>
-  <p class="note">Use BNB Smart Chain (BEP20) only. USDT sent on another network may be unrecoverable, and recovery is not guaranteed. Check the address and contract on the explorer before sending.</p>
+  <p class="note" id="warn"></p>
  </div>
 </div>
 <h2>Then verify</h2>
-<label for="tx" class="fine">Transaction hash (0x…)</label>
-<input id="tx" autocomplete="off" spellcheck="false" placeholder="0x…">
+<label for="tx" class="fine" id="txlabel">Transaction hash</label>
+<input id="tx" autocomplete="off" spellcheck="false">
 <button id="go" type="button">Verify payment</button> <a id="txlink" class="fine" target="_blank" rel="noopener noreferrer" hidden>Open this transaction on the explorer</a>
-<div id="state" role="status" aria-live="polite" data-s="IDLE">Verification runs once, when you press the button: a read-only request to a public BNB Smart Chain node. No wallet connection, nothing signed.</div>
+<div id="state" role="status" aria-live="polite" data-s="IDLE"></div>
+<p class="fine" id="manual" hidden>Manual inspection on the explorer is for your own eyes only; LAST7 does not treat it as automatic verification and records nothing from it.</p>
 <p class="fine">A confirmed transfer is a public on-chain fact. It is not proof of who sent it, and a transaction hash can be submitted by anyone. LAST7 keeps a local note that this transfer was seen; nothing is signed or uploaded.</p>
 </div>
 <script src="/qrcode.js"></script>
 <script>
 var C=__CONFIG__;
 var $=function(i){return document.getElementById(i)};
-$("contract").textContent=C.contract;
+var cur=null;
 function setState(s,t){var e=$("state");e.setAttribute("data-s",s);e.innerHTML="";var b=document.createElement("b");b.textContent=s==="IDLE"?"":s;e.appendChild(b);e.appendChild(document.createTextNode(t))}
 if(C.personal&&C.personal.operations>0){var p=C.personal;$("mine").hidden=false;$("minetxt").textContent=p.operations+" optimized operations, "+p.original_bytes.toLocaleString("en-US")+" bytes of originals retained, "+(p.checked-p.failed)+"/"+p.checked+" recoveries intact."}
-if(!C.enabled){$("pay").hidden=true;$("off").hidden=false}
-else{$("addr").textContent=C.address;$("addrlink").href=C.explorer+"/address/"+C.address;
- try{var q=qrcode(0,"M");q.addData(C.address);q.make();$("qr").innerHTML=q.createSvgTag({scalable:true,margin:2})}catch(e){$("qr").textContent="QR unavailable; use the address."}}
-$("copy").onclick=function(){var t=C.address;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){$("copy").textContent="Copied"},function(){var r=document.createRange();r.selectNodeContents($("addr"));var s=getSelection();s.removeAllRanges();s.addRange(r);$("copy").textContent="Selected: press Ctrl/Cmd+C"})};
-$("tx").oninput=function(){var v=this.value.trim(),ok=/^0x[0-9a-fA-F]{64}$/.test(v);$("txlink").hidden=!ok;if(ok)$("txlink").href=C.explorer+"/tx/"+v};
+function render(n){
+ cur=n;var N=C.networks[n];
+ ["TRC20","BEP20"].forEach(function(k){var b=$("net-"+k);b.setAttribute("aria-selected",k===n?"true":"false");b.className="net"+(k===n?" on":"")});
+ $("qr").innerHTML="";$("qr").removeAttribute("data-addr");$("addr").textContent="";$("tx").value="";$("txlink").hidden=true;$("manual").hidden=true;   // nothing from the previous network can remain on screen
+ setState("IDLE","Verification runs once, when you press the button: a read-only request to a public "+N.label+" node. No wallet connection, nothing signed.");
+ $("tx").placeholder=N.hashHint;$("txlabel").textContent="Transaction hash ("+N.hashHint+")";
+ $("netname").textContent=N.label;$("contract").textContent=N.contract;$("warn").textContent=N.warning;
+ if(!N.enabled){$("pay").hidden=true;$("off").hidden=false;return}
+ $("pay").hidden=false;$("off").hidden=true;$("go").disabled=false;
+ $("addr").textContent=N.address;$("addrlink").href=N.explorerAddr.replace("{a}",N.address);
+ try{var q=qrcode(0,"M");q.addData(N.address);q.make();$("qr").innerHTML=q.createSvgTag({scalable:true,margin:2});$("qr").setAttribute("data-addr",N.address)}catch(e){$("qr").textContent="QR unavailable; use the address."}
+}
+["TRC20","BEP20"].forEach(function(k){$("net-"+k).onclick=function(){render(k)}});
+$("copy").onclick=function(){var t=C.networks[cur].address;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){$("copy").textContent="Copied"},function(){var r=document.createRange();r.selectNodeContents($("addr"));var s=getSelection();s.removeAllRanges();s.addRange(r);$("copy").textContent="Selected: press Ctrl/Cmd+C"})};
+$("tx").oninput=function(){var v=this.value.trim(),N=C.networks[cur],ok=cur==="TRC20"?/^[0-9a-fA-F]{64}$/.test(v):/^0x[0-9a-fA-F]{64}$/.test(v);$("txlink").hidden=!ok;if(ok)$("txlink").href=N.explorerTx.replace("{tx}",v)};
 $("go").onclick=function(){
- var v=$("tx").value.trim();$("go").disabled=true;setState("PENDING","Checking once…");
- fetch("/api/verify",{method:"POST",headers:{"content-type":"application/json","X-Last7":"1"},body:JSON.stringify({tx:v})}).then(function(r){return r.json()}).then(function(d){
-  setState(d.state,d.reason)}).catch(function(){setState("UNAVAILABLE","The local LAST7 page could not be reached. Nothing was recorded; LAST7 is unaffected.")}).then(function(){if(C.enabled)$("go").disabled=false})};
+ var v=$("tx").value.trim(),n=cur;$("go").disabled=true;setState("PENDING","Checking once…");$("manual").hidden=true;
+ fetch("/api/verify",{method:"POST",headers:{"content-type":"application/json","X-Last7":"1"},body:JSON.stringify({tx:v,network:n})}).then(function(r){return r.json()}).then(function(d){
+  if(n!==cur)return;   // the user switched networks meanwhile: never show a result under the wrong network
+  setState(d.state,d.reason);if(d.manual_url){$("txlink").href=d.manual_url;$("txlink").hidden=false;$("manual").hidden=false}}).catch(function(){if(n===cur)setState("UNAVAILABLE","The local LAST7 page could not be reached. Nothing was recorded; LAST7 is unaffected.")}).then(function(){if(n===cur&&C.networks[n].enabled)$("go").disabled=false})};
+render(C.default);
 </script></body></html>
