@@ -14,6 +14,7 @@ CM_TOOL_NAMES = ("ctx_execute", "ctx_batch", "ctx_index", "ctx_search", "ctx_res
 CM_TOOLS = tuple(f"mcp__{SERVER}__{t}" for t in CM_TOOL_NAMES)
 NOOP = {"D1": "RTK v1.3.0 has no rewrite rule for `python3 check.py`/`python3 -m unittest`/`python3 replay.py` (rtk rewrite exits 1): NO-OP on those; it rewrites `cat <file>` to `rtk read <file>`"}
 RTK_VERSION, RTK_SHA256 = "1.3.0", "f815ede4d19294150fb4d5cd6be337a2007ac621b8d3f669f5c9dce7996ef134"
+RTK_BIN_SHA256 = "86e575f14dfe86a5c45a8128c8bd956a7160e9fd55b4b41aa682ee7d79c9664a"   # extracted `rtk` binary of the aarch64-apple-darwin archive; RTK_SHA256 above is the ARCHIVE (matches the release checksums.txt)
 RTK_HOOK_SHA256 = "8e8df0b4dda639c8ef33d3e01e0bea22fc261832e6c7bc6378ffef65c8d8d0ac"   # hooks/claude/rtk-rewrite.sh at v1.3.0
 
 
@@ -99,3 +100,19 @@ def evidence(events):
                 t = c if isinstance(c, str) else "\n".join(x.get("text", "") for x in c if isinstance(x, dict)) if isinstance(c, list) else ""
                 cuts += t.lstrip().startswith("Ran ") and "Cut, " in t or t.startswith("Cut, ")
     return {"cut_results": int(cuts), "competitor_tool_calls": calls}
+
+
+def verify_competitors(rival_root, archive_dir=None):
+    """Integrity gate: pinned RTK archive (== release checksums.txt), extracted binary, hook script, and Context Mode commit. Raises on any mismatch."""
+    import hashlib
+    import subprocess
+    h = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()  # noqa: E731
+    r = Path(rival_root).resolve()
+    a = Path(archive_dir).resolve() if archive_dir else r / "rtk"
+    out = {"rtk_binary": h(r / "rtk" / "rtk") == RTK_BIN_SHA256, "rtk_hook": h(r / "rtk" / "rtk-rewrite.sh") == RTK_HOOK_SHA256,
+           "context_mode_commit": subprocess.run(["git", "-C", str(r / "context-mode"), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip() == CM_COMMIT}
+    if (a / "rtk-aarch64-apple-darwin.tar.gz").is_file() and (a / "checksums.txt").is_file():
+        out["rtk_archive"] = h(a / "rtk-aarch64-apple-darwin.tar.gz") == RTK_SHA256 and f"{RTK_SHA256}  rtk-aarch64-apple-darwin.tar.gz" in (a / "checksums.txt").read_text()
+    if not all(out.values()):
+        raise ValueError(f"competitor integrity failure: {out}")
+    return out

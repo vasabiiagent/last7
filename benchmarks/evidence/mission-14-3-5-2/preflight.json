@@ -1,0 +1,136 @@
+{
+ "competitors": {
+  "rtk_binary": true,
+  "rtk_hook": true,
+  "context_mode_commit": true,
+  "rtk_archive": true
+ },
+ "runtimes": {
+  "apex_matches_current_source": true,
+  "pre_manifest_commit": true,
+  "apex_has_apex": true,
+  "pre_has_no_apex": true
+ },
+ "order": [
+  "N",
+  "D1",
+  "Gx",
+  "D2",
+  "A",
+  "Gp",
+  "Gp",
+  "A",
+  "D2",
+  "Gx",
+  "D1",
+  "N"
+ ],
+ "each_arm_twice": true,
+ "single_model_effort_limits": true,
+ "config_differences_vs_native": {
+  "N": {
+   "deny_extra": [],
+   "deny_missing": [],
+   "sandbox_keys_differ": [],
+   "other_keys": [
+    "bashOutputMaxChars"
+   ]
+  },
+  "D1": {
+   "deny_extra": [
+    "Edit(/private/tmp/claude-501/-Users-fxteam-last7/6b927049-4c04-47cc-9a5d-80ff05381268/scratchpad/rivals/rtk/**)",
+    "Edit(STATE/**)",
+    "Read(/private/tmp/claude-501/-Users-fxteam-last7/6b927049-4c04-47cc-9a5d-80ff05381268/scratchpad/rivals/rtk/**)",
+    "Read(STATE/**)"
+   ],
+   "deny_missing": [],
+   "sandbox_keys_differ": [],
+   "other_keys": []
+  },
+  "Gx": {
+   "deny_extra": [
+    "Edit(/private/tmp/l7-runtime/apex/**)",
+    "Edit(P/.last7/runtime/events/**)",
+    "Edit(P/.last7/runtime/gateway.json)",
+    "Edit(P/.last7/runtime/salt)",
+    "Edit(P/.last7/runtime/state/**)",
+    "Read(.last7/runtime/*.json)",
+    "Read(.last7/runtime/*.jsonl)",
+    "Read(.last7/runtime/events/**)",
+    "Read(.last7/runtime/salt)",
+    "Read(.last7/runtime/state/**)"
+   ],
+   "deny_missing": [
+    "Edit(.last7)",
+    "Edit(P/.last7/**)",
+    "Read(.last7)"
+   ],
+   "sandbox_keys_differ": [],
+   "other_keys": []
+  },
+  "D2": {
+   "deny_extra": [
+    "Edit(/private/tmp/claude-501/-Users-fxteam-last7/6b927049-4c04-47cc-9a5d-80ff05381268/scratchpad/rivals/context-mode/plugins/claude-code/**)",
+    "Edit(STATE/**)",
+    "Read(/private/tmp/claude-501/-Users-fxteam-last7/6b927049-4c04-47cc-9a5d-80ff05381268/scratchpad/rivals/context-mode/plugins/claude-code/**)",
+    "Read(STATE/**)"
+   ],
+   "deny_missing": [],
+   "sandbox_keys_differ": [],
+   "other_keys": []
+  },
+  "A": {
+   "deny_extra": [],
+   "deny_missing": [],
+   "sandbox_keys_differ": [],
+   "other_keys": []
+  },
+  "Gp": {
+   "deny_extra": [
+    "Edit(/private/tmp/l7-runtime/pre/**)",
+    "Edit(P/.last7/runtime/events/**)",
+    "Edit(P/.last7/runtime/gateway.json)",
+    "Edit(P/.last7/runtime/salt)",
+    "Edit(P/.last7/runtime/state/**)",
+    "Read(.last7/runtime/*.json)",
+    "Read(.last7/runtime/*.jsonl)",
+    "Read(.last7/runtime/events/**)",
+    "Read(.last7/runtime/salt)",
+    "Read(.last7/runtime/state/**)"
+   ],
+   "deny_missing": [
+    "Edit(.last7)",
+    "Edit(P/.last7/**)",
+    "Read(.last7)"
+   ],
+   "sandbox_keys_differ": [],
+   "other_keys": []
+  }
+ },
+ "only_expected_differences": true,
+ "gate_first_in_every_hooked_arm": true,
+ "gate_exact_command": true,
+ "rival_arms_have_no_last7_hooks": true,
+ "each_gateway_arm_protects_its_own_runtime": true,
+ "gateway_arms_use_distinct_runtimes": true,
+ "gateway_views": {
+  "Gx": {
+   "bytes": 9032,
+   "rc": 0,
+   "engaged": true,
+   "exact_recovery": true,
+   "view_sha": "effb4f4e2ce561464e3a79ccdbe6b4d47c62eaffc1d6f30bcb8392520a1cb6e0"
+  },
+  "Gp": {
+   "bytes": 9032,
+   "rc": 0,
+   "engaged": true,
+   "exact_recovery": true,
+   "view_sha": "effb4f4e2ce561464e3a79ccdbe6b4d47c62eaffc1d6f30bcb8392520a1cb6e0"
+  }
+ },
+ "both_runtimes_engage_with_exact_recovery": true,
+ "pre_and_apex_view_identical_on_this_workload": true,
+ "grader_ok": true,
+ "ALL_GATES_PASS": true
+}
