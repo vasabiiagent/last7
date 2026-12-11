@@ -103,8 +103,8 @@ class FreeProduct(Env):
         for w in (c["warning"] for c in pay.page_config()["networks"].values()):
             self.assertIn("recovery is not guaranteed", w)
         self.assertNotRegex((ROOT / "last7" / "pay_page.html").read_text(), r"cannot be recovered|unlock(s)? nothing")
-        self.assertIn("TKQSYggt9xt3aR7qZogEbavr9vsQ9hCVsb", r.stdout)   # the enabled (owner-confirmed) TRC20 address
-        self.assertNotIn("0xDCb31ba2", r.stdout)                         # BEP20 stays hidden until its own confirmation
+        self.assertIn("TKQSYggt9xt3aR7qZogEbavr9vsQ9hCVsb", r.stdout)   # the owner-confirmed TRC20 address (default network)
+        self.assertIn("0xDCb31ba2AE43CFc365E05619067b684482cf00Fd", r.stdout)   # BEP20 alternative, owner-confirmed
 
     def test_license_dependencies_and_no_gating_code(self):
         self.assertIn("MIT License", (ROOT / "LICENSE").read_text())

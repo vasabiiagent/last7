@@ -112,10 +112,9 @@ class Pay(unittest.TestCase):
     def test_configuration_is_exact(self):
         self.assertEqual(pay.CONTRACT, "0x55d398326f99059fF775485246999027B3197955")
         self.assertEqual((pay.CHAIN_ID, pay.DECIMALS, pay.REQUIRED), (56, 18, 5000000000000000000))
-        self.assertEqual(pay.receiver("BEP20"), (TO, "unconfirmed"))   # shipped: BEP20 address configured but NOT enabled until the maintainer confirms it
-        self.assertIsNone(pay.recipient("BEP20"))
-        self.assertEqual(pay.verify(TX, "BEP20", call=chain())["state"], "DISABLED")
-        self.assertEqual(pay.receiver("TRC20"), (TRON_TO, "enabled"))  # owner-provided and confirmed in Mission 15.4
+        self.assertEqual(pay.receivers(), {"TRC20": (TRON_TO, "enabled"), "BEP20": (TO, "enabled")})   # both owner-confirmed (Missions 15.4 and 15.5); TRC20 is the default
+        self.assertEqual(pay.page_config()["default"], "TRC20")
+        self.assertEqual((pay.recipient("TRC20"), pay.recipient("BEP20")), (TRON_TO, TO))
         ev = json.loads((Path(__file__).resolve().parent.parent / "benchmarks/evidence/mission-15-2/token-contract-check.json").read_text())
         for u in pay.RPCS:
             self.assertEqual((ev[u]["chainId"], ev[u]["symbol"], ev[u]["decimals"]), ("0x38", "USDT", 18))   # independent read-only check, two endpoints

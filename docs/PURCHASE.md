@@ -12,9 +12,9 @@ Every LAST7 capability is free forever (MIT). Payment is optional, one-time, and
 | Token contract | `TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t` (official Tether USDT, 6 decimals) | `0x55d398326f99059fF775485246999027B3197955` (Binance-Peg USDT, 18 decimals) |
 | Required | 5,000,000 base units | 5 × 10^18 base units |
 | Finality | solidified (final) receipt | 15 confirmations |
-| Gate in `last7/support_config.json` | `USDT_TRC20_RECEIVER_CONFIRMED` = the address: **set** (owner-provided, Mission 15.4) | `USDT_BEP20_RECEIVER_CONFIRMED`: **not set, so BEP20 is DISABLED** |
+| Gate in `last7/support_config.json` | `USDT_TRC20_RECEIVER_CONFIRMED` = the address: **set** (owner-confirmed, Mission 15.4) | `USDT_BEP20_RECEIVER_CONFIRMED` = the address: **set** (owner-confirmed, Mission 15.5) |
 
-A network is enabled only when its address validates AND its own confirmation key equals the address exactly. A confirmation for one network never enables the other. A disabled network shows no address or QR and returns DISABLED on verification. To enable BEP20, check the address in your own wallet and set its confirmation key to the identical string.
+A network is enabled only when its address validates AND its own confirmation key equals the address exactly. A confirmation for one network never enables the other. A network whose gate is unset shows no address or QR and returns DISABLED on verification. Both gates are set in this release; the owner stated that both addresses belong to their wallet.
 Both contracts were checked independently with read-only calls (symbol, decimals, name, code present): `benchmarks/evidence/mission-15-2/token-contract-check.json` (BSC, two RPC endpoints) and `benchmarks/evidence/mission-15-4/tron-real-chain-check.json` (TRON mainnet genesis block id and USDT contract). Confirm both contracts on the explorers yourself too.
 
 ## How verification works (`last7 buy`, or `last7 buy --verify TX --network TRC20|BEP20`)
@@ -31,7 +31,7 @@ A confirmed public transfer, **not verified purchaser identity or globally uniqu
 Use the network you chose only. USDT sent on another network will not verify and may be unrecoverable; recovery is not guaranteed.
 
 ## Validation status
-Offline fixtures cover both engines (wrong network/contract/recipient, insufficient amount, failed and unsolidified transactions, rate limits, duplicates, cross-network hashes). The TRON engine was also run read-only against a real, confirmed third-party USDT transfer (positive, and negative with the wrong recipient): `mission-15-4/tron-real-chain-check.json`. **No payment to either configured address exists yet**, so neither address has been validated with a real payment to it; no BEP20 transaction could be discovered with keyless infrastructure.
+Offline fixtures cover both engines (wrong network/contract/recipient, insufficient amount, failed and unsolidified transactions, rate limits, duplicates, cross-network hashes). The TRON engine was also run read-only against a real, confirmed third-party USDT transfer (positive, and negative with the wrong recipient): `mission-15-4/tron-real-chain-check.json`. The BEP20 engine was likewise run read-only against a real confirmed third-party USDT transfer on BNB Smart Chain (positive with that transfer's own recipient, negative with the configured address): `mission-15-4/bep20-real-chain-check.json`. **Tested verification is not payments received:** no payment to either configured address exists yet, so neither address has been validated with a real payment to it. Nothing here reports or implies that any payment was received.
 
 ## Retired
 The signed-receipt design and the legacy sponsorship flow were removed (Missions 15.2 and 15.3).

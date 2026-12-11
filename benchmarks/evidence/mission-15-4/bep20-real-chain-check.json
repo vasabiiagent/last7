@@ -1,0 +1,13 @@
+{
+ "note": "NOT a payment to LAST7: a real confirmed third-party USDT transfer on BSC, used read-only to exercise the verification engine; the positive run uses that transfer's own recipient",
+ "tx": "0xce54acd7ce7020db0bb0e049af720b0515fbbb260062f732ecd970f0bbfe73a4",
+ "amount_usdt": 22.49,
+ "positive_as_recipient": {
+  "state": "CONFIRMED",
+  "confirmations": 46
+ },
+ "wrong_recipient_(owner_bep20_address)": {
+  "state": "INVALID",
+  "reason": "no transfer of the configured USDT token to the receiving address in this transaction"
+ }
+}
