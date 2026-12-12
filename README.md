@@ -1,8 +1,84 @@
-<h1 align="center"><span style="color:#fb923c">[ LAST7 ]</span></h1>
-<h2 align="center">Make every token count.</h2>
-<p align="center"><b>Same model. Less waste.</b><br><sub>Limited Usage. Unlimited Ambition.</sub></p>
+<p align="center">
+  <img src=".github/assets/hero.svg" alt="LAST7. Make every token count. Same model. Less waste. Open-source AI efficiency engine: free, local-first, MIT licensed." width="100%">
+</p>
+
+<p align="center">
+  <a href="#install">Install</a> · <a href="#how-it-works">How It Works</a> · <a href="#evidence">Evidence</a> · <a href="#compatibility">Compatibility</a> · <a href="#public-arena">Public Arena</a> · <a href="docs/README.md">Docs</a> · <a href="#optional-support">Support</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/vasabiiagent/last7/releases"><img src="https://img.shields.io/github/v/release/vasabiiagent/last7?color=FD5603&labelColor=080808" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/vasabiiagent/last7?color=FD5603&labelColor=080808" alt="MIT license"></a>
+  <a href="https://github.com/vasabiiagent/last7/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/vasabiiagent/last7/ci.yml?branch=main&label=CI&labelColor=080808" alt="CI status"></a>
+  <a href="https://github.com/vasabiiagent/last7/stargazers"><img src="https://img.shields.io/github/stars/vasabiiagent/last7?color=FD5603&labelColor=080808" alt="GitHub stars"></a>
+  <a href="https://github.com/vasabiiagent/last7/graphs/contributors"><img src="https://img.shields.io/github/contributors/vasabiiagent/last7?color=FD5603&labelColor=080808" alt="Contributors"></a>
+</p>
 
 **LAST7 is a free, local-first tool that trims the large command output your coding agent reads, keeps the exact original recoverable, and makes no AI calls of its own.** MIT, no signup, no telemetry. v0.8.4 *Experimental Early Access*.
+
+<a id="install"></a>
+## Install (free, about 20 seconds; needs Python 3.10+)
+
+No sudo.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/vasabiiagent/last7/v0.8.4/scripts/install.sh | sh
+```
+
+Prefer to read it first: `curl -fsSLO https://raw.githubusercontent.com/vasabiiagent/last7/v0.8.4/scripts/install.sh && less install.sh && sh install.sh`. TLS is never weakened, your `~/.last7` data is never touched, a failed upgrade restores the previous install. If `last7: command not found`, add `~/.local/bin` to your PATH (the installer prints the line).
+
+<img src=".github/assets/onboarding.svg" alt="Onboarding: install, activate, verify, work, measure. Three states: Installed, Observing, Gateway engaged." width="100%">
+
+### Quickstart
+
+```sh
+last7 doctor     # 1. checks Python, PATH and setup; prints the fix for anything off
+last7 demo       # 2. offline, synthetic, no setup
+last7 guard install --claude --profile adaptive   # 3. in your project: wire the Claude Code hooks
+```
+
+Then **restart Claude Code** in that project so the hooks load.
+
+### Installed is not engaged
+
+1. **Installed:** `last7 doctor` is green. Nothing is optimized yet.
+2. **Observing:** the guard hooks are registered in the project; LAST7 reads local measurements.
+3. **Gateway engaged:** only when the project's `.claude/settings.local.json` *visibly allows* both an exact read-only command and its LAST7 wrapper. LAST7 never grants permissions and stands down otherwise. `last7 doctor` prints the exact two rules for your project; example shape (copy yours from doctor):
+
+```json
+{"permissions": {"allow": ["Bash(git diff HEAD~3 HEAD)", "Bash(<launcher printed by doctor> git diff HEAD~3 HEAD)"]}}
+```
+
+Exact commands only: never wildcards, never broad `Bash`, no sandbox changes. Only git diff/log and pytest output of 8,000+ characters is reduced; everything else is delivered unchanged, and any uncertainty fails open.
+
+**Real eligible test:** after the restart, ask Claude Code to run the exact `git diff` command you allowed, on a diff large enough to exceed 8,000 characters. Then run `last7 status` and `last7 value` to confirm the Gateway engaged.
+
+## How It Works
+
+<img src=".github/assets/architecture.svg" alt="Architecture: AI coding agent, LAST7 intelligence layer with nine capabilities classified active, advisory or experimental, efficient workflow." width="100%">
+
+| Capability | Class | What it is |
+|---|---|---|
+| Output Optimization (Reducer, Gateway) | Experimental, opt-in | Reduces large read-only command output; exact original is kept. Live-verified once, see below |
+| Loop Prevention | Experimental, opt-in | Denies once a command that failed 3+ times identically. Off until `last7 guard intervene --on`; no live cost evidence |
+| Precision Retrieval | Advisory | Next-action ladder suggestions; never blocks |
+| Waste Detection | Advisory | Flags repeated reads and oversized output as *suspected* |
+| Budget Intelligence | Advisory | `last7 quota apex` pressure level; never changes model or limits |
+| Economic Evidence | Active (on demand) | Benchmark and live-evidence records |
+| Intelligence Continuity | Active (on demand) | `last7 preserve` / `last7 continue` |
+| Time Machine | Active (on demand) | `last7 snapshot`, `timeline`, `rewind`, `replay` |
+| Agent Handoff | Active (on demand) | Claude-oriented; Codex text is experimental |
+| Cursor, Antigravity adapters | Planned | Not available |
+
+Deeper detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/USAGE.md](docs/USAGE.md).
+
+## Evidence
+
+Two separate records. Do not mix them.
+
+### Historical benchmark (pre-APEX LAST7)
+
+<img src=".github/assets/benchmark.svg" alt="51-session controlled benchmark: 34.6% fewer provider tokens, 25.6% lower estimated cost, 32.9% lower completion time, 58.2% fewer tool calls, 28.6% lower observed five-hour quota. One workload family, pre-APEX, estimated cost, weekly unmeasured, APEX unproven." width="100%">
 
 | Controlled workload (51 Claude Code sessions, pre-APEX bundle) | Native | + LAST7 | Change |
 |---|---|---|---|
@@ -12,55 +88,36 @@
 | Tool calls | 12.2 | 5.1 | **-58.2%** |
 | Observed five-hour quota (1-pt readings) | 14 pts | 10 pts | **-28.6%** |
 
-Measured on one workload (reviewing a 35-54 KB `git diff`); about **1.40x** task capacity is a *projection*, not a measurement. **Weekly quota savings are unmeasured**, APEX's added value is unproven, and other workloads may see no benefit. Not a universal claim. Details and negative results: [docs/ECONOMICS.md](docs/ECONOMICS.md).
+Measured on one workload (reviewing a 35-54 KB `git diff`); about **1.40x** task capacity is a *projection*, not a measurement. **Weekly quota savings are unmeasured**, APEX's added value is unproven, and other workloads may see no benefit. Cost is an API-equivalent estimate, not subscription billing. Not a universal claim, and no superiority over RTK or any other tool is implied. Details and negative results: [docs/ECONOMICS.md](docs/ECONOMICS.md).
 
-**Think we're wrong? [Beat our benchmarks in the Public Arena](https://github.com/vasabiiagent/last7/discussions/10)** ([protocol and scoreboard](docs/PUBLIC-ARENA.md)). Wins and losses welcome.
+### Current v0.8.4 live evidence
 
-## Install (free, about 20 seconds; needs Python 3.10+)
+<img src=".github/assets/before-after.svg" alt="v0.8.4 live Gateway session: original 35,088 characters, reduced view 27,665 characters, 21.16 percent character reduction, original SHA-256 verified." width="100%">
 
-```sh
-curl -fsSL https://raw.githubusercontent.com/vasabiiagent/last7/v0.8.4/scripts/install.sh | sh
-```
+**Verified live (v0.8.4, one Mac):** Gateway engaged, original SHA-256 matched the retained spill, 7/7 retained-file integrity checks, 35,088 -> 27,665 characters (-21.16%), 0 AI requests, 0 new malformed inputs. This is character reduction, *not* measured token savings, and 7/7 is not seven agent recovery operations. [Sanitized evidence](docs/EVIDENCE-0.8.4.md).
 
-Prefer to read it first: `curl -fsSLO https://raw.githubusercontent.com/vasabiiagent/last7/v0.8.4/scripts/install.sh && less install.sh && sh install.sh`. No sudo, TLS never weakened, your `~/.last7` data is never touched, a failed upgrade restores the previous install. If `last7: command not found`, add `~/.local/bin` to your PATH (the installer prints the line).
+## Measure your own value
 
-## Quickstart
-
-```sh
-last7 doctor     # 1. checks Python, PATH and setup; prints the fix for anything off
-last7 demo       # 2. offline, synthetic, no setup
-last7 guard install --claude --profile adaptive   # 3. in your project: wire the Claude Code hooks
-```
-
-### Installed is not engaged
-
-1. **Installed:** `last7 doctor` is green.
-2. **Observing:** the guard hooks are registered in the project; LAST7 reads local measurements.
-3. **Gateway engaged:** only when the project's `.claude/settings.local.json` *visibly allows* both an exact read-only command and its LAST7 wrapper. LAST7 never grants permissions and stands down otherwise. `last7 doctor` prints the exact two rules for your project; example shape (copy yours from doctor):
-
-```json
-{"permissions": {"allow": ["Bash(git diff HEAD~3 HEAD)", "Bash(<launcher printed by doctor> git diff HEAD~3 HEAD)"]}}
-```
-
-Exact commands only: never wildcards, never broad `Bash`, no sandbox changes. Only git diff/log and pytest output of 8,000+ characters is reduced; everything else is delivered unchanged, and any uncertainty fails open. Confirm with `last7 status` and `last7 value`.
-
-**Verified live (v0.8.4, one Mac):** Gateway engaged, original SHA-256 matched the retained spill, 7/7 recoveries, 35,088 -> 27,665 characters (-21.16%), 0 AI requests, 0 new malformed inputs. This is character reduction, *not* measured token savings. [Sanitized evidence](docs/EVIDENCE-0.8.4.md).
-
-## Commands
+<img src=".github/assets/terminal.svg" alt="Synthetic offline demo output of last7 status, showing measured, estimated, projected and unavailable metrics kept separate." width="100%">
 
 | Command | Does |
 |---|---|
-| `last7 doctor` | Diagnose install, PATH, Gateway gates |
-| `last7 demo` | Offline synthetic demo |
 | `last7 status` | Intelligence status and next action |
 | `last7 quota` | Quota readings: measured / estimated / projected, kept separate |
 | `last7 value` | What LAST7 did in this project (measured values only) |
+| `last7 live` | Live dashboard of the current session |
+| `last7 preserve` | Save a checkpoint of goal, notes and next steps |
+| `last7 continue` | Print a handoff to resume in a new session |
+| `last7 share` | Local, privacy-safe progress artifact (nothing sent) |
+| `last7 doctor` / `last7 demo` | Diagnose setup / offline synthetic demo |
 | `last7 guard install --claude --profile adaptive` | Enable hooks in this project |
 | `last7 buy` | Optional one-time payment page (local) |
 
-More: [docs/USAGE.md](docs/USAGE.md) (checkpoints, Time Machine, handoffs, optimizer).
+More: [docs/USAGE.md](docs/USAGE.md).
 
 ## Compatibility
+
+<img src=".github/assets/compatibility.svg" alt="Verified: Claude Code on macOS. Experimental: Codex handoff text. Planned: Cursor, Antigravity. Gemini, Grok and others are not integrated." width="100%">
 
 | Integration | Status |
 |---|---|
@@ -69,6 +126,18 @@ More: [docs/USAGE.md](docs/USAGE.md) (checkpoints, Time Machine, handoffs, optim
 | Other Claude Code versions | Unverified; features fail open |
 | Codex handoff text | **Experimental**, not verified live |
 | Cursor, Antigravity | **Planned**, not available |
+
+Gemini, Grok and other agents are not integrated. No partnerships or endorsements. Details: [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
+
+## Public Arena
+
+<img src=".github/assets/arena.svg" alt="Public Arena: Native Claude vs RTK vs Context Mode vs LAST7. Don't trust our benchmarks. Run your own." width="100%">
+
+Run the same task with each tool, then publish the result, win or loss. Privacy-safe screenshots, independent videos and reproducible benchmarks are welcome, voluntarily. Independent submissions so far: **0**.
+
+- [Public Arena discussion](https://github.com/vasabiiagent/last7/discussions/10) · [protocol and scoreboard](docs/PUBLIC-ARENA.md)
+- [Official Challenge](https://github.com/vasabiiagent/last7/discussions/9)
+- [First 100 Early Adopters](https://github.com/vasabiiagent/last7/issues/7) · [docs/EARLY-ADOPTERS.md](docs/EARLY-ADOPTERS.md)
 
 ## Reproduce
 
@@ -80,10 +149,17 @@ Zero runtime dependencies, zero external AI requests, no telemetry. Originals ar
 
 **Older releases:** upgrade or uninstall with the v0.8.2 installer could use `~/.last7` (LAST7's data folder) as its install folder, so `--uninstall` could delete data. Back up `~/.last7` before upgrading from v0.8.2 or earlier; v0.8.3+ installs to `~/.local/share/last7`. **Known issue:** on macOS 26 the Homebrew Pythons observed (3.13.18, 3.15.2) crash pip/pipx; the installer skips them and picks e.g. python.org 3.14. Details: [SECURITY.md](SECURITY.md), [CHANGELOG.md](CHANGELOG.md).
 
+<a id="optional-support"></a>
 ## Optional: pay $5 only if LAST7 earns it
+
+<img src=".github/assets/pay.svg" alt="$5. Once. For good. Every feature is free. MIT, no signup, no subscription, no paywall, payment unlocks nothing." width="100%">
 
 **Every feature is free. Pay $5 only if LAST7 earns it.** MIT, no signup, no subscription, no paywall, no license key, no artificial limits; payment unlocks nothing; nothing in installation or execution asks for payment, and it never appears in model-facing output. A confirmed on-chain transfer is not proof of who sent it. `last7 buy` opens a local page for one optional 5 USDT payment on **TRC20 (primary)** or **BEP20**. No payment to LAST7 has been verified end to end yet. [docs/PURCHASE.md](docs/PURCHASE.md)
 
-## Early adopters
+## Community
 
-Try it on real work and share privacy-safe evidence (counts and outcomes, never code, prompts or paths): [docs/EARLY-ADOPTERS.md](docs/EARLY-ADOPTERS.md) · weekly-quota validation protocol included. [Issues](https://github.com/vasabiiagent/last7/issues/new/choose) · [Contributing](CONTRIBUTING.md) · [MIT License](LICENSE)
+Stars and contributors are shown live by the badges above; nothing here is curated social proof. Try LAST7 on real work and share privacy-safe evidence (counts and outcomes, never code, prompts or paths): [Early adopters](docs/EARLY-ADOPTERS.md) · [Issues](https://github.com/vasabiiagent/last7/issues/new/choose) · [Contributing](CONTRIBUTING.md) · [All documentation](docs/README.md) · [MIT License](LICENSE)
+
+Founder: **Mehrad Arbab**, Founder of LAST7.
+
+**LAST7. Limited Usage. Unlimited Ambition.**

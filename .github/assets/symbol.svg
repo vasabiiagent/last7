@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 140" width="200" height="140" role="img" aria-labelledby="t d">
+<title id="t">LAST7 pulse symbol</title><desc id="d">LAST7 pulse and seven symbol.</desc>
+<defs><pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#FFFFFF" stroke-opacity="0.045" stroke-width="1"/></pattern></defs>
+<rect width="200" height="140" fill="#080808"/><rect width="200" height="140" fill="url(#g)"/>
+<g transform="translate(30,18) scale(1.0)" fill="none" stroke="#FD5603" stroke-width="7" stroke-linecap="square" stroke-linejoin="miter"><path d="M0 50 H20 L30 20 L44 80 L54 50 H70"/><path d="M82 14 H134 L100 100"/></g>
+</svg>
