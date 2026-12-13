@@ -24,6 +24,10 @@ class TryTests(TempDirCase):
 
     def repo(self, lines):
         self.git("init", "-q")
+        # `git commit` starts detached maintenance that keeps rewriting .git after it returns,
+        # which would race the read-only snapshot below.
+        self.git("config", "maintenance.auto", "false")
+        self.git("config", "gc.auto", "0")
         self.commit("seed.txt", "seed\n")
         for name in ("private_a.py", "private_b.py"):
             self.write(name, "".join(f"SECRET_{i} = 'hunter2-{i}'\n" for i in range(lines)))
@@ -40,7 +44,9 @@ class TryTests(TempDirCase):
         self.assertEqual(rc, 0)
         self.assertIn("recovery: verified", out)
         self.assertIn("not measured token", out)
-        self.assertEqual(before, self.snapshot())
+        after = self.snapshot()
+        changed = sorted(k for k in before.keys() | after.keys() if before.get(k) != after.get(k))
+        self.assertEqual(changed, [])
         shared = out.split("--- optional", 1)[1]
         for leak in ("SECRET", "hunter2", "private_", str(self.root), self.root.name):
             self.assertNotIn(leak, shared)
