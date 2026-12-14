@@ -19,7 +19,7 @@
 <a id="install"></a>
 ## Install (free, about 20 seconds; macOS or Linux, Python 3.10+ and Git)
 
-No sudo.
+No sudo. Debian/Ubuntu: if creating the virtual environment fails, install the `venv` package matching the selected Python (for example `python3.13-venv`) and run the installer again.
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/vasabiiagent/last7/v0.8.6/scripts/install.sh | sh
