@@ -153,7 +153,7 @@ last7 replay --open           # or: last7 replay --share
 last7 rewind <id>             # preview; add --to ../restored --yes to recover
 ```
 
-Add `.last7/` to your `.gitignore` if you track a custom ignore policy (LAST7 also self-ignores it). Windows: use `py -3 -m last7 ...` for the source route.
+Add `.last7/` to your `.gitignore` if you track a custom ignore policy (LAST7 also self-ignores it).
 ### Also in LAST7
 
 - **Context recovery and agent handoffs:** `last7 checkpoint --goal "..." --next "..."`, then `last7 resume` in the next session or agent. Notes are labelled unsigned and untrusted.
@@ -171,7 +171,7 @@ python3 -m venv .venv
 .venv/bin/last7 init
 ```
 
-On Windows use `py -3 -m venv .venv` and the executables in `.venv\Scripts\`, such as `.venv\Scripts\last7.exe`.
+macOS and Linux are the supported platforms. Windows support is deferred to a future release.
 
 Examples pin the v0.8.5 tag. Drop `@v0.8.5` to track the default branch:
 

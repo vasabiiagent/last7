@@ -17,7 +17,7 @@
 **LAST7 is a free, local-first tool that trims the large command output your coding agent reads, keeps the exact original recoverable, and makes no AI calls of its own.** MIT, no signup, no telemetry. v0.8.5 *Experimental Early Access*.
 
 <a id="install"></a>
-## Install (free, about 20 seconds; needs Python 3.10+)
+## Install (free, about 20 seconds; macOS or Linux, Python 3.10+)
 
 No sudo.
 
@@ -123,9 +123,9 @@ More: [docs/USAGE.md](docs/USAGE.md).
 
 | Integration | Status |
 |---|---|
-| Claude Code 2.1.311 on macOS, Python 3.10+ | **Verified** live |
-| Linux | Test suite in CI; live behavior **unverified** |
-| Windows | **Not supported for output reduction**: recovery cannot be verified, so output is left unchanged; the test suite has known failures |
+| Claude Code 2.1.311 on macOS, Python 3.10+ | **Supported**, **Verified** live |
+| Linux | **Supported**: test suite in CI; live behavior **unverified** |
+| Windows | **Deferred** to a future release: not supported and not tested in CI |
 | Other Claude Code versions | Unverified; features fail open |
 | Codex handoff text | **Experimental**, not verified live |
 | Cursor, Antigravity | **Planned**, not available |

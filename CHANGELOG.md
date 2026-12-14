@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Platform scope: macOS and Linux are supported; Windows is deferred to a future release. CI no longer runs Windows jobs, and the Windows installation instructions were removed from the usage guide.
+- `guard exec` no longer assumes POSIX-only process APIs (`SIGHUP`, `killpg`), and Gateway diagnostics no longer assume `O_NOFOLLOW`. This does not make Windows supported.
+- Tests read repository files as UTF-8, and hash-pinned arena fixtures keep their line endings on checkout.
+
 ## 0.8.5 - Instant preview
 
 - Added `last7 try`: a read-only preview of the reducer on a real `git diff` of your repository (last 1, 3, 10 or 30 commits; committed changes only). No hooks, permission changes, AI calls or network requests. Numbers are shown only after a temporary copy of the original matches byte for byte; the copy is then deleted.
