@@ -805,6 +805,14 @@ def diff_text(plan: dict, root: Path) -> str:
         fromfile=f"a/{rel}", tofile=f"b/{rel}"))
 
 
+def _keep_mode(path: Path) -> int:
+    """Settings files keep the permissions they already have (a 0640 or 0600 file is never widened); a new file gets 0644."""
+    try:
+        return stat.S_IMODE(path.stat().st_mode)
+    except OSError:
+        return 0o644
+
+
 def apply_install(root: Path, plan: dict) -> Optional[Path]:
     """Back up, write atomically, and record a manifest. Returns the backup path (or None)."""
     path = plan["path"]
@@ -834,7 +842,7 @@ def apply_install(root: Path, plan: dict) -> Optional[Path]:
                 "installed_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                 **rec, "sig": trust.sign(rec)}
     store.atomic_write(manifest_path, json.dumps(manifest, indent=2) + "\n")
-    store.atomic_write(path, plan["new_text"], mode=0o644)
+    store.atomic_write(path, plan["new_text"], mode=_keep_mode(path))
     return backup
 
 
@@ -883,7 +891,7 @@ def uninstall(root: Path, purge_runtime: bool = False, plan: Optional[tuple] = N
         if data is None:
             path.unlink()
         else:
-            store.atomic_write(path, json.dumps(data, indent=2) + "\n", mode=0o644)
+            store.atomic_write(path, json.dumps(data, indent=2) + "\n", mode=_keep_mode(path))
     mpath = store._safe_dir(root) / "guard.json"
     if entries and not mpath.is_symlink():
         mpath.unlink(missing_ok=True)
