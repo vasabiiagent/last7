@@ -5,7 +5,24 @@
 
 Same task, different engines: Native Claude, RTK, Context Mode, LAST7, any other tool. Publish wins and losses. No account, payment, star or external website is required, and every LAST7 capability stays free.
 
-## Protocol
+## Choose your path
+
+| Path | Time | Cost | What you do | What you post |
+|---|---|---|---|---|
+| **Quick Explorer** | ~5 min | Free, no AI calls | `last7 try` on a repo with large commits (installs nothing), optionally `last7 try --share` | The printed summary. Character reduction only; token savings are `not measured` |
+| **Independent Tester** | hours | Your own provider usage | Run the protocol below, Native Claude Code vs LAST7, at least 4 balanced pairs | The [submission template](ARENA-SUBMISSION-TEMPLATE.md), including losses and failed attempts |
+| **Research Contributor** | days | Your own provider usage | Publish a reproducible workload and independent correctness tests; add more arms (Native Optimized, RTK, Context Mode); or run the [weekly-quota protocol](EARLY-ADOPTERS.md) | Template plus commands, workload and test suite so others can rerun it |
+
+## Standard head-to-head protocol (Native Claude Code vs LAST7)
+
+1. **Identical task, model, effort and starting state:** the same commit/checkout (record the SHA), same prompt text, same model and effort, a fresh session per trial, same OS.
+2. **Independent correctness test:** a test or check written before the run and not by the agent under test. Record pass/fail per trial. A fast wrong answer is a failure, not a win.
+3. **Pairs with balanced A/B order:** at least 4 pairs, half Native-first and half LAST7-first (for example N-L, L-N, L-N, N-L), or randomize the order with a recorded seed. Say exactly how many ran; an odd count must be disclosed as unbalanced.
+4. **Measure:** provider tokens (input, output, cache read, cache write) from the provider's usage report; cost labeled **actual** or **estimated** (state the price table); wall-clock completion time; tool calls.
+5. **Report everything:** failed attempts, aborted runs, losses and trials where LAST7 never engaged (`last7 doctor`). Dropping bad trials invalidates the result.
+6. Anything not measured is written `not measured`. Never infer tokens from characters.
+
+## Full protocol
 
 1. **Pick one workload** and use it for every arm. Never rank different workloads together.
 2. **Arms:** Native (no tool), Native Optimized (your best manual settings, described), and each tool you test, with versions. LAST7: `curl -fsSL https://raw.githubusercontent.com/vasabiiagent/last7/v0.10.0/scripts/install.sh | sh`, then `last7 doctor` ([README](../README.md)). A Gateway only engages when `last7 doctor` says so; report what was engaged.
@@ -18,7 +35,7 @@ Rules: character reduction is never token savings. Never fill in a missing measu
 
 ## Submission template
 
-Reply in [Discussion #10](https://github.com/vasabiiagent/last7/discussions/10) with the template pinned in its body (copy it from there).
+Reply in [Discussion #10](https://github.com/vasabiiagent/last7/discussions/10) with the [submission template](ARENA-SUBMISSION-TEMPLATE.md).
 
 ## Result status
 
