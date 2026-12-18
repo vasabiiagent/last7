@@ -1,5 +1,5 @@
 # Windows installer lifecycle in an isolated folder: previous release -> this tree -> hook -> failed upgrade -> rollback -> uninstall.
-# Needs network access to GitHub and PyPI. Usage: powershell -NoProfile -File scripts\ci-lifecycle.ps1 -Tag NAME
+# Needs network access to GitHub and PyPI. The previous release comes from one verified, time-bounded checkout (PREV_SRC, or fetched here). Usage: powershell -NoProfile -File scripts\ci-lifecycle.ps1 -Tag NAME
 param([string]$Tag = 'ps')
 $ErrorActionPreference = 'Continue'
 $root = Split-Path -Parent $PSScriptRoot
@@ -13,6 +13,9 @@ $ver = & $env:LAST7_PYTHON -c "import sys; print('%d.%d' % sys.version_info[:2])
 $policy = (Get-ExecutionPolicy -List | Out-String)
 $self = (Get-Process -Id $PID).Path   # the PowerShell running this script: the installer is tested under both 5.1 and 7
 $gitBash = Join-Path $env:ProgramFiles 'Git\bin\bash.exe'
+. (Join-Path $PSScriptRoot 'ci-net.ps1')
+$prevDir = if ($env:PREV_SRC) { $env:PREV_SRC } else { Join-Path $work 'prev-src' }
+if (-not (Test-Path -LiteralPath $prevDir) -or ((& git -C $prevDir rev-parse HEAD 2>$null) -ne $PrevSha)) { Get-PinnedRelease $prevDir $PrevSha }
 function Install($ref, $src) {
     $env:LAST7_REF = $ref; $env:LAST7_SRC = $src
     $out = & $self -NoProfile -File (Join-Path $root 'scripts\install.ps1') 2>&1 | Out-String
@@ -20,7 +23,7 @@ function Install($ref, $src) {
     ($out -split "`n" | Where-Object { $_ -match 'installed' }) -join ''
 }
 function Version { (& (Join-Path $env:LAST7_BIN 'last7.exe') --version) }
-Write-Host "== install $prev"; Install $prev ''; if ((Version) -ne "LAST7 $prev") { throw "wrong version $(Version)" }
+Write-Host "== install $prev"; Install $prev $prevDir; if ((Version) -ne "LAST7 $prev") { throw "wrong version $(Version)" }
 Write-Host '== upgrade to this tree'; Install $prev $root; $up = Version; Write-Host $up; if ($up -eq "LAST7 $prev") { throw 'upgrade did not change the version' }
 Write-Host '== a failed upgrade keeps the previous install'
 $env:LAST7_SRC = Join-Path $work 'does-not-exist'
@@ -31,7 +34,7 @@ Write-Host (Version)
 Write-Host '== hook under Git Bash and cmd.exe'
 & (Join-Path $env:LAST7_HOME 'Scripts\python.exe') (Join-Path $root 'scripts\ci_hook_check.py') $env:LAST7_BIN $gitBash (Join-Path $work 'hook')
 if ($LASTEXITCODE -ne 0) { throw 'hook check failed' }
-Write-Host "== rollback to $prev"; Install $prev ''; if ((Version) -ne "LAST7 $prev") { throw "rollback gave $(Version)" }
+Write-Host "== rollback to $prev"; Install $prev $prevDir; if ((Version) -ne "LAST7 $prev") { throw "rollback gave $(Version)" }
 Write-Host (Version)
 Write-Host '== uninstall'
 $env:LAST7_SRC = ''
