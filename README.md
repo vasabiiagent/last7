@@ -14,7 +14,9 @@
   <a href="https://github.com/vasabiiagent/last7/graphs/contributors"><img src="https://img.shields.io/github/contributors/vasabiiagent/last7?color=FD5603&labelColor=080808" alt="Contributors"></a>
 </p>
 
-**LAST7 is a free, local-first tool that trims large output from a few recognized commands your coding agent runs, keeps the exact original recoverable, and makes no AI calls of its own.** MIT, no signup, no telemetry. v0.9.1 *Experimental Early Access*.
+**LAST7 is a free, local-first tool that trims large output from a few recognized commands your coding agent runs, keeps the exact original recoverable, and makes no AI calls of its own.** MIT, no signup, no telemetry. v0.10.0 *Experimental Early Access*.
+
+> **Test it, then tell us what happened.** Run `last7 try` (read-only, installs nothing) on a repository with large commits, then post your result, win, loss or failure, in the [Public Arena (Discussion #10)](https://github.com/vasabiiagent/last7/discussions/10). Evidence is counts and outcomes only. Reproduction: [docs/BENCHMARK.md](docs/BENCHMARK.md).
 
 <a id="install"></a>
 ## Install (free, about 20 seconds; macOS, Linux or Windows x64, Python 3.10+ and Git)
@@ -47,7 +49,7 @@ last7 guard install --claude --profile adaptive   # 3. in your project: wire the
 
 Then **restart Claude Code** in that project so the hooks load.
 
-`last7 try` compares characters before and after on recent commits, checks that the original is recoverable, and installs nothing. It is not a token-savings measurement. `last7 try --share` prints a counts-only summary you may post to [Discussion #10](https://github.com/vasabiiagent/last7/discussions/10). No large diff? `last7 demo` shows a synthetic example.
+`last7 try` compares characters before and after on recent commits, checks that the original is recoverable, and installs nothing. It is not a token-savings measurement. `last7 try --share` prints a short summary you may post to [Discussion #10](https://github.com/vasabiiagent/last7/discussions/10). It contains only the LAST7 version, your OS name, the `git diff HEAD~N HEAD` label, before/after character counts and "token savings: not measured"; never code, paths, hashes or prompts. Nothing is sent; you decide whether to post it. No large diff? `last7 demo` shows a synthetic example.
 
 ### Installed is not engaged
 
@@ -101,7 +103,7 @@ Two separate records. Do not mix them.
 
 Measured on one workload (reviewing a 35-54 KB `git diff`); about **1.40x** task capacity is a *projection*, not a measurement. **Weekly quota savings are unmeasured**, APEX's added value is unproven, and other workloads may see no benefit. Cost is an API-equivalent estimate, not subscription billing. Not a universal claim, and no superiority over RTK or any other tool is implied. Details and negative results: [docs/ECONOMICS.md](docs/ECONOMICS.md).
 
-### Current v0.8.4 live evidence
+### Latest live Gateway evidence (v0.8.4; not re-measured on v0.10.0)
 
 <img src=".github/assets/before-after.svg" alt="v0.8.4 live Gateway session: original 35,088 characters, reduced view 27,665 characters, 21.16 percent character reduction, original SHA-256 verified." width="100%">
 
