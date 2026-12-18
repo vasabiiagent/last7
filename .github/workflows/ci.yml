@@ -62,12 +62,22 @@ jobs:
         run: |
           python -c "import tempfile, pathlib; from last7 import store; r = pathlib.Path(tempfile.mkdtemp()); d = store._make(r, 'spill'); print(store.acl_report(d)); raise SystemExit(0 if store.owner_only(d) else 1)"
       - run: last7 --version
+      - name: Fetch the pinned previous release once (time-bounded, retried, SHA-verified)
+        shell: powershell
+        run: |
+          . .\scripts\ci-net.ps1
+          $d = Join-Path $env:RUNNER_TEMP 'last7-prev-src'
+          Get-PinnedRelease $d $PrevSha
+          "PREV_SRC=$d" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
       - name: Installer lifecycle, Windows PowerShell 5.1 (install, upgrade, failed upgrade, hook under Git Bash and cmd, rollback, uninstall)
         shell: powershell
         run: .\scripts\ci-lifecycle.ps1 -Tag ps51
       - name: Installer lifecycle, PowerShell 7
         shell: pwsh
         run: .\scripts\ci-lifecycle.ps1 -Tag ps7
+      - name: Remote install from GitHub (default installer path, time-bounded, retried, diagnostics on failure)
+        shell: powershell
+        run: .\scripts\ci-remote-install.ps1
   docker-grading:
     runs-on: ubuntu-latest
     steps:
