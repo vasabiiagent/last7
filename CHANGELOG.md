@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The shell installer skips Python builds missing `venv` or `ensurepip` before moving an existing installation. If none works, it suggests the matching Debian/Ubuntu package when either module is missing.
+
 ## 0.10.0 - Windows x64 support (CI-validated) and macOS CI
 
 - New: native Windows x64 (Preview, CI-validated) install, upgrade, rollback and uninstall with `scripts/install.ps1` (PowerShell 5.1 and 7; no administrator rights; no PATH, execution-policy or Claude-settings changes).
