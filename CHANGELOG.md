@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.1 - Installer fix for Debian/Ubuntu (refs #16)
+
+- Fixed: `install.sh` now skips a Python that cannot import `ensurepip`/`venv` and picks a later usable one. If none is usable it stops before changing anything and tells you to run `apt install python3-venv` (or `python3.X-venv`).
+- The Homebrew note now prints only on macOS.
+- Verified: CI on Linux, macOS and Windows; installer in clean Debian 12 and 13 containers. No change to the reducer, Gateway or Windows installer behavior.
+- Roll back: `LAST7_REF=v0.10.0`.
+
 ## 0.10.0 - Windows x64 support (CI-validated) and macOS CI
 
 - New: native Windows x64 (Preview, CI-validated) install, upgrade, rollback and uninstall with `scripts/install.ps1` (PowerShell 5.1 and 7; no administrator rights; no PATH, execution-policy or Claude-settings changes).
