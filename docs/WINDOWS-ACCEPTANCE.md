@@ -2,7 +2,7 @@
 
 Purpose: confirm that a real Claude Code session on Windows x64 runs LAST7's hook. CI used simulated payloads only. Use a throwaway Git project; send nothing anywhere.
 
-1. Install (PowerShell, normal user): `irm https://raw.githubusercontent.com/vasabiiagent/last7/v0.10.0/scripts/install.ps1 | iex`, then follow its PATH line. Expect `LAST7 0.10.0 installed`.
+1. Install (PowerShell, normal user): `irm https://raw.githubusercontent.com/vasabiiagent/last7/v0.10.1/scripts/install.ps1 | iex`, then follow its PATH line. Expect `LAST7 0.10.1 installed`.
 2. In a throwaway repo with at least three commits: `last7 guard install --claude --reduce --yes`, then `last7 doctor`.
 3. Start Claude Code in that folder. Ask it to run exactly: `git log -p` (a command that prints well over 100 lines).
 4. Pass if the result ends with `[LAST7 reduced ... Full output: <path>]`.

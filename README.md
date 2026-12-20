@@ -14,7 +14,7 @@
   <a href="https://github.com/vasabiiagent/last7/graphs/contributors"><img src="https://img.shields.io/github/contributors/vasabiiagent/last7?color=FD5603&labelColor=080808" alt="Contributors"></a>
 </p>
 
-**LAST7 is a free, local-first tool that trims large output from a few recognized commands your coding agent runs, keeps the exact original recoverable, and makes no AI calls of its own.** MIT, no signup, no telemetry. v0.10.0 *Experimental Early Access*.
+**LAST7 is a free, local-first tool that trims large output from a few recognized commands your coding agent runs, keeps the exact original recoverable, and makes no AI calls of its own.** MIT, no signup, no telemetry. v0.10.1 *Experimental Early Access*.
 
 > **Test it, then tell us what happened.** Run `last7 try` (read-only, installs nothing) on a repository with large commits, then post your result, win, loss or failure, in the [Public Arena (Discussion #10)](https://github.com/vasabiiagent/last7/discussions/10). Evidence is counts and outcomes only. Reproduction: [docs/BENCHMARK.md](docs/BENCHMARK.md).
 
@@ -24,18 +24,18 @@
 No sudo. Debian/Ubuntu: if creating the virtual environment fails, install the `venv` package matching the selected Python (for example `python3.13-venv`) and run the installer again.
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/vasabiiagent/last7/v0.10.0/scripts/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/vasabiiagent/last7/v0.10.1/scripts/install.sh | sh
 ```
 
 **Windows x64** (PowerShell 5.1 or 7; no administrator rights; it never edits PATH, the execution policy or Claude settings; it prints the folder to add to PATH):
 
 ```powershell
-irm https://raw.githubusercontent.com/vasabiiagent/last7/v0.10.0/scripts/install.ps1 | iex
+irm https://raw.githubusercontent.com/vasabiiagent/last7/v0.10.1/scripts/install.ps1 | iex
 ```
 
 Windows x64 is a **Preview**: CI-validated, not yet accepted in a live Claude Code session: see [Windows](docs/COMPATIBILITY.md#windows) and [the acceptance procedure](docs/WINDOWS-ACCEPTANCE.md).
 
-Prefer to read it first: `curl -fsSLO https://raw.githubusercontent.com/vasabiiagent/last7/v0.10.0/scripts/install.sh && less install.sh && sh install.sh`. TLS is never weakened, your `~/.last7` data is never touched, a failed upgrade restores the previous install. If `last7: command not found`, add `~/.local/bin` to your PATH (the installer prints the line).
+Prefer to read it first: `curl -fsSLO https://raw.githubusercontent.com/vasabiiagent/last7/v0.10.1/scripts/install.sh && less install.sh && sh install.sh`. TLS is never weakened, your `~/.last7` data is never touched, a failed upgrade restores the previous install. If `last7: command not found`, add `~/.local/bin` to your PATH (the installer prints the line).
 
 <img src=".github/assets/onboarding.svg" alt="Onboarding: install, activate, verify, work, measure. Three states: Installed, Observing, Gateway engaged." width="100%">
 
@@ -103,7 +103,7 @@ Two separate records. Do not mix them.
 
 Measured on one workload (reviewing a 35-54 KB `git diff`); about **1.40x** task capacity is a *projection*, not a measurement. **Weekly quota savings are unmeasured**, APEX's added value is unproven, and other workloads may see no benefit. Cost is an API-equivalent estimate, not subscription billing. Not a universal claim, and no superiority over RTK or any other tool is implied. Details and negative results: [docs/ECONOMICS.md](docs/ECONOMICS.md).
 
-### Latest live Gateway evidence (v0.8.4; not re-measured on v0.10.0)
+### Latest live Gateway evidence (v0.8.4; not re-measured on v0.10.1)
 
 <img src=".github/assets/before-after.svg" alt="v0.8.4 live Gateway session: original 35,088 characters, reduced view 27,665 characters, 21.16 percent character reduction, original SHA-256 verified." width="100%">
 
