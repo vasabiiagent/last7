@@ -32,13 +32,24 @@ import sys, platform
 sys.exit(0 if sys.version_info >= (3, 10) and (sys.platform != "darwin" or platform.mac_ver()[0]) else 1)
 PY
 }
-PY=""
+has_venv() { "$1" -c 'import ensurepip, venv' >/dev/null 2>&1; }   # the interpreter must be able to build a venv with pip (Debian/Ubuntu split this into python3-venv)
+PY=""; NOVENV=""
 for c in python3.14 python3.13 python3.12 python3.11 python3.10 python3 python3.15 /Library/Frameworks/Python.framework/Versions/3.14/bin/python3.14 /Library/Frameworks/Python.framework/Versions/3.13/bin/python3.13 /Library/Frameworks/Python.framework/Versions/3.12/bin/python3.12 /usr/local/bin/python3.14 /usr/local/bin/python3.13; do
-  if command -v "$c" >/dev/null 2>&1 && usable "$c"; then PY="$(command -v "$c")"; break; fi
+  if command -v "$c" >/dev/null 2>&1 && usable "$c"; then
+    if has_venv "$c"; then PY="$(command -v "$c")"; break; fi
+    [ -n "$NOVENV" ] || NOVENV="$(command -v "$c")"   # first interpreter that is new enough but cannot create a virtual environment
+  fi
 done
 if [ -z "$PY" ]; then
-  say "Note: some Homebrew Pythons on macOS 26 (seen: 3.13.18, 3.15.2) report an empty macOS version, which makes pip crash before installing anything."
-  die "no usable Python 3.10+ found; nothing was changed. macOS: install Python 3.14 from https://www.python.org/downloads/macos/ and run this again"
+  if [ -n "$NOVENV" ]; then   # Debian/Ubuntu ship python3 without ensurepip/venv; say so before anything is changed
+    v="$("$NOVENV" -c 'import sys; print("%d.%d" % sys.version_info[:2])' 2>/dev/null || true)"
+    die "$NOVENV (Python ${v:-3.10+}) cannot create virtual environments (ensurepip/venv missing); nothing was changed. Install the venv package for it (Debian/Ubuntu: apt install python3-venv${v:+, or python$v-venv}) and run this again"
+  fi
+  if [ "$(uname -s)" = "Darwin" ]; then
+    say "Note: some Homebrew Pythons on macOS 26 (seen: 3.13.18, 3.15.2) report an empty macOS version, which makes pip crash before installing anything."
+    die "no usable Python 3.10+ found; nothing was changed. macOS: install Python 3.14 from https://www.python.org/downloads/macos/ and run this again"
+  fi
+  die "no usable Python 3.10+ found; nothing was changed. Install Python 3.10+ with venv support (Debian/Ubuntu: apt install python3 python3-venv) and run this again"
 fi
 if [ -e "$DEST" ] && ! owned "$DEST"; then die "$DEST exists and was not created by this script; nothing was changed. Set LAST7_HOME to another folder"; fi
 

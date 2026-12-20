@@ -144,6 +144,32 @@ class InstallScript(unittest.TestCase):
         r = subprocess.run(["sh", str(ROOT / "scripts" / "install.sh"), "--uninstall"], env={**env, "LAST7_HOME": str(dest)}, capture_output=True, text=True)
         self.assertEqual((home / ".last7" / "key").read_text(encoding="utf-8"), "k"); self.assertFalse(dest.exists())
 
+    def test_script_checks_venv_support_and_gates_macos_guidance(self):
+        self.assertIn("import ensurepip, venv", self.sh)           # Debian/Ubuntu: python3 without python3-venv must be skipped, not selected (issue #16)
+        self.assertIn("python3-venv", self.sh)
+        self.assertIn('uname -s', self.sh)                          # the Homebrew/macOS note must not be printed on Linux
+        self.assertLess(self.sh.index("has_venv()"), self.sh.index('rm -rf "$DEST.prev"'))   # the check runs before anything on disk is changed
+
+    @unittest.skipIf(os.name == "nt", "install.sh is POSIX-only")
+    def test_python_without_venv_fails_early_with_actionable_message_and_changes_nothing(self):
+        import os, subprocess, sys, tempfile
+        absolute = ("/Library/Frameworks/Python.framework/Versions/3.14/bin/python3.14", "/Library/Frameworks/Python.framework/Versions/3.13/bin/python3.13",
+                    "/Library/Frameworks/Python.framework/Versions/3.12/bin/python3.12", "/usr/local/bin/python3.14", "/usr/local/bin/python3.13")
+        if any(Path(a).exists() for a in absolute): self.skipTest("a real absolute-path Python candidate exists on this machine")
+        t = Path(tempfile.mkdtemp()); fake = t / "fakebin"; fake.mkdir(); home = t / "h"; home.mkdir()
+        py = fake / "python3"   # new enough (reads stdin, exit 0) but `import ensurepip, venv` fails, like Debian/Ubuntu without python3-venv
+        py.write_text('#!/bin/sh\ncase "$1" in -) cat >/dev/null; exit 0;; -c) case "$2" in *ensurepip*) exit 1;; *) echo 3.12; exit 0;; esac;; esac\nexit 0\n'); py.chmod(0o755)
+        dest = t / "share" / "last7"
+        for tool in ("dirname", "mkdir", "rm", "mv", "ln", "uname", "cat", "readlink", "sed", "tail"):   # hermetic PATH: only the fake python3 plus plain utilities, so a real Python on the host cannot be selected
+            import shutil; (fake / tool).symlink_to(shutil.which(tool))
+        env = {"HOME": str(home), "PATH": str(fake), "LAST7_HOME": str(dest), "LAST7_BIN": str(t / "bin"), "LAST7_SRC": str(t / "nonexistent-src")}
+        import shutil
+        r = subprocess.run([shutil.which("sh"), str(ROOT / "scripts" / "install.sh")], env=env, capture_output=True, text=True)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("nothing was changed", r.stderr); self.assertIn("python3-venv", r.stderr); self.assertIn("python3.12-venv", r.stderr)
+        self.assertNotIn("Homebrew", r.stdout + r.stderr) if sys.platform != "darwin" else None   # macOS-only note is not shown on Linux
+        self.assertFalse(dest.exists()); self.assertFalse(Path(str(dest) + ".prev").exists()); self.assertFalse((t / "bin").exists())
+
     def test_script_default_ref_matches_the_release_version(self):
         from last7 import __version__
         self.assertIn(f'LAST7_REF:-v{__version__}', self.sh)
