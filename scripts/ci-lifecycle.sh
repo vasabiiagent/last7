@@ -15,7 +15,22 @@ PATH="$T/shim:/usr/bin:/bin"; export PATH
 install() { LAST7_REF="$1" LAST7_SRC="$2" sh "$ROOT/scripts/install.sh" >"$T/log" 2>&1 || { cat "$T/log"; exit 1; }; grep "installed (Python $VER)" "$T/log" || { echo "expected Python $VER:"; cat "$T/log"; exit 1; }; }
 
 echo "== install $PREV"; install "$PREV" ""
-echo "== upgrade to this tree"; install "$PREV" "$ROOT"
+# Issue #16: the preferred Python passes the version check but lacks ensurepip.
+# Keep the real interpreter available as python3 even on Python 3.14 runners.
+mkdir "$T/incomplete"
+ln -s "$T/shim/python$VER" "$T/incomplete/python3"
+cat > "$T/incomplete/python3.14" <<'SH'
+#!/bin/sh
+case "$1" in
+  -) cat >/dev/null; exit 0 ;;
+  -c) case "$2" in *ensurepip*) touch "$HOME/venv-probed" ;; esac ;;
+esac
+exit 1
+SH
+chmod +x "$T/incomplete/python3.14"
+echo "== upgrade to this tree with a missing-venv candidate first"
+PATH="$T/incomplete:$PATH" install "$PREV" "$ROOT"
+test -f "$HOME/venv-probed" || { echo "missing-venv candidate was never checked"; exit 1; }
 echo "== a failed upgrade keeps the previous install"
 if LAST7_SRC="$T/does-not-exist" sh "$ROOT/scripts/install.sh" >"$T/log" 2>&1; then echo "broken source installed"; exit 1; fi
 "$T/bin/last7" --version
