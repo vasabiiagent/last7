@@ -14,6 +14,16 @@
   <a href="https://github.com/vasabiiagent/last7/graphs/contributors"><img src="https://img.shields.io/github/contributors/vasabiiagent/last7?color=FD5603&labelColor=080808" alt="Contributors"></a>
 </p>
 
+## Press & Recognition
+
+LAST7 has received independent editorial coverage from TrendingTech Daily:
+
+- [English technical spotlight — LAST7](https://www.trendingtechdaily.com/dev/last7-open-source-context-reduction-coding-agents)
+- [Hebrew technical spotlight — LAST7](https://www.trendingtechdaily.com/he/dev/last7-open-source-context-reduction-coding-agents)
+- [LAST7 in the AI Tools Directory](https://www.trendingtechdaily.com/ai-tools/last7)
+
+The publication confirmed that this coverage was independent editorial coverage with no placement fee or sponsorship. Editorial coverage is not an independent validation of benchmark results or an endorsement. See the articles for the scope, methodology, limitations and project status.
+
 **LAST7 is a free, local-first tool that trims large output from a few recognized commands your coding agent runs, keeps the exact original recoverable, and makes no AI calls of its own.** MIT, no signup, no telemetry. v0.10.1 *Experimental Early Access*.
 
 > **Test it, then tell us what happened.** Run `last7 try` (read-only, installs nothing) on a repository with large commits, then post your result, win, loss or failure, in the [Public Arena (Discussion #10)](https://github.com/vasabiiagent/last7/discussions/10). Evidence is counts and outcomes only. Reproduction: [docs/BENCHMARK.md](docs/BENCHMARK.md).
