@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://last7.localdesk.dev">Website</a> · <a href="https://last7.localdesk.dev/newsletter">Newsletter</a> · <a href="#install">Install</a> · <a href="#how-it-works">How It Works</a> · <a href="#evidence">Evidence</a> · <a href="#compatibility">Compatibility</a> · <a href="#public-arena">Public Arena</a> · <a href="docs/README.md">Docs</a> · <a href="#optional-support">Support</a>
+  <a href="https://last7.localdesk.dev">Website</a> · <a href="https://last7.localdesk.dev/press">Press & Recognition</a> · <a href="https://last7.localdesk.dev/newsletter">Newsletter</a> · <a href="#install">Install</a> · <a href="#how-it-works">How It Works</a> · <a href="#evidence">Evidence</a> · <a href="#compatibility">Compatibility</a> · <a href="#public-arena">Public Arena</a> · <a href="docs/README.md">Docs</a> · <a href="#optional-support">Support</a>
 </p>
 
 <p align="center">
