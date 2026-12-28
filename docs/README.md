@@ -12,6 +12,7 @@
 | Privacy and security | [ARCHITECTURE.md](ARCHITECTURE.md), [../SECURITY.md](../SECURITY.md) |
 | Troubleshooting and recovery | `last7 doctor`, [USAGE.md](USAGE.md) (missions and recovery), [../CHANGELOG.md](../CHANGELOG.md) |
 | Public Arena | [PUBLIC-ARENA.md](PUBLIC-ARENA.md), [ARENA.md](ARENA.md) |
+| **Open Lab** | [OPEN-LAB.md](OPEN-LAB.md) |
 | Early Adopters | [EARLY-ADOPTERS.md](EARLY-ADOPTERS.md) |
 | Contributing | [../CONTRIBUTING.md](../CONTRIBUTING.md) |
 | Optional support | [PURCHASE.md](PURCHASE.md) |
