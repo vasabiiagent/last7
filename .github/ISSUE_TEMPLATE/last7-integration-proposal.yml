@@ -1,0 +1,46 @@
+name: "Open Lab: Integration proposal"
+description: "Propose an AI coding agent or developer-tool integration with a real use case."
+title: "[Integration] "
+labels: ["open-lab", "integration"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Propose an integration only when it solves a real workflow problem. No support claim is made until compatibility tests pass.
+  - type: input
+    id: tool
+    attributes:
+      label: Tool / agent and version
+      placeholder: "Exact tool name and version, if known"
+    validations:
+      required: true
+  - type: textarea
+    id: workflow
+    attributes:
+      label: User workflow and problem
+      description: "What does a developer do today, and what breaks or costs time?"
+    validations:
+      required: true
+  - type: textarea
+    id: events
+    attributes:
+      label: Relevant lifecycle / extension points
+      description: "Documented hooks, events, APIs or links. Do not guess."
+    validations:
+      required: false
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance tests
+      description: "Install, activation, fail-open, permissions, uninstall, rollback and privacy checks."
+    validations:
+      required: true
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety and privacy
+      options:
+        - label: I will not include prompts, source code, credentials, private paths or customer data.
+          required: true
+        - label: I understand this proposal does not mean the integration is supported or approved.
+          required: true
