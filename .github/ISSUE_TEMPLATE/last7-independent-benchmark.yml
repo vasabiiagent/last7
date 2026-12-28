@@ -1,0 +1,63 @@
+name: "Open Lab: Independent benchmark submission"
+description: "Submit a reproducible evaluation, including losses and inconclusive results."
+title: "[Arena] "
+labels: ["open-lab", "benchmark"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Follow docs/PUBLIC-ARENA.md. Do not submit private source, prompts, credentials or account details. Missing values must be "not measured".
+  - type: input
+    id: versions
+    attributes:
+      label: LAST7 / agent / model versions
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: Result
+      options:
+        - win
+        - loss
+        - tie
+        - failed attempt
+        - inconclusive
+    validations:
+      required: true
+  - type: textarea
+    id: workload
+    attributes:
+      label: Generic workload and comparison design
+      description: "Same task, model, effort and starting state? Number of balanced pairs?"
+    validations:
+      required: true
+  - type: textarea
+    id: correctness
+    attributes:
+      label: Independent correctness check
+      description: "How was correctness tested independently of the agent?"
+    validations:
+      required: true
+  - type: textarea
+    id: measurements
+    attributes:
+      label: Measurements and provenance
+      description: "Provider tokens, time, tool calls, actual/estimated cost. Write not measured when unavailable."
+    validations:
+      required: true
+  - type: textarea
+    id: limitations
+    attributes:
+      label: Failures, confounders and limitations
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: I removed prompts, source, paths, repository identity, credentials and personal/customer data.
+          required: true
+        - label: I disclosed whether I am affiliated with LAST7 or a compared tool.
+          required: true
