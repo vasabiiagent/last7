@@ -3,7 +3,7 @@ import io
 import os
 import unittest
 
-from last7 import cli
+from last7 import __version__, cli
 from tests.helpers import TempDirCase, needs_git
 
 
@@ -67,7 +67,7 @@ class CliTests(TempDirCase):
 
     def test_version_and_help(self):
         code, out, _ = run("--version")
-        self.assertEqual((code, out.strip()), (0, "LAST7 v0.10.1"))
+        self.assertEqual((code, out.strip()), (0, f"LAST7 v{__version__}"))
         code, out, _ = run("--help")
         self.assertEqual(code, 0)
         self.assertIn("--dry-run", out)

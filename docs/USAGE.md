@@ -1,5 +1,27 @@
 # LAST7 command reference
 
+## Interactive coding terminal
+
+Run `last7 code` from your workspace root or any subdirectory. From a source checkout, use `python3 -m last7 code`. Install the official provider CLIs separately and put them on PATH. Use `--provider codex` or `--provider claude` for a launch override, and `--plain` to disable LAST7 color.
+
+LAST7 opens a full-screen terminal when your shell supports it. **F2** opens the provider picker, **F3** opens the model picker, and **F10** exits. Use **Enter** to send, **Ctrl+J** to insert a newline, **Tab** to complete a slash command, and **Page Up / Page Down** to scroll the conversation. **Ctrl+C** cancels a structured turn. Native sign-in and coding use the original provider terminal, then return to the LAST7 screen. Conversation scrollback stays in memory. Use `--plain` for line mode or `NO_COLOR=1` for a color-free full-screen view.
+
+
+- `/connect codex` opens Codex sign-in. Type a prompt for a read-only turn with streamed messages, or use `/start` for the native coding terminal with its approval controls. Cancel a structured turn with Ctrl-C. Use `/resume` for the last recorded structured thread and `/resume native` for the provider session picker. If the CLI reports that its app-server could not initialize, `codex doctor` can diagnose the parent terminal's runtime restrictions. [Codex non-interactive mode](https://developers.openai.com/codex/noninteractive)
+- `/connect claude` opens Anthropic sign-in. `/start` opens the native Claude Code terminal, where you enter prompts and see live output. Verify the plan there before sending a prompt. Fresh sessions accept bounded LAST7 metadata through Claude Code's documented append flag. `/resume` opens its picker and leaves the existing conversation context under Claude Code's control. [Claude Code CLI reference](https://code.claude.com/docs/en/cli-reference) · [Anthropic legal and compliance](https://code.claude.com/docs/en/legal-and-compliance)
+- Fresh structured Codex and native Claude sessions receive allowlisted Git and checkpoint metadata when available. LAST7 classifies tasks locally and selects relevant progress counts. `/context off` disables new attachments. Native Codex and resumed native sessions use manual handoff.
+- `/note objective|decision|done|pending|evidence|next TEXT` records developer annotations in a local checkpoint. Evidence entered here is user-reported. `/checkpoint` saves workspace state and native terminal returns save it automatically. `/resume workspace` previews continuity across providers. `/handoff share` previews the handoff and requires confirmation for a one-time structured Codex attachment. To share with a native session, paste the reviewed text yourself.
+- `/usage` shows local preparation time, pre/post context bytes, approximate context tokens (UTF-8 bytes divided by four), observed process time, and provider turn tokens when reported. Account usage and billing are unavailable here.
+- `/switch`, `/model`, `/status`, and `/doctor` manage provider selection and diagnostics. In an interactive terminal with readline, Tab completes commands and arrow keys recall commands from this process. `/multiline` collects a prompt until a line containing only a period. LAST7 stores provider and model preferences, context settings, session outcomes, and the most recent structured thread ID under `.last7/runtime/code/`. Prompts, provider output, and credentials stay outside LAST7 storage.
+
+Run `python3 -m benchmarks.code_context` from the source checkout for the reproducible offline handoff comparison. It measures rendering time, context bytes, and retention on a synthetic fixture.
+
+### Updating LAST7 Code
+
+`/update` checks the official GitHub release. Type the displayed version to confirm installation. It requires the GitHub CLI and release wheels with published SHA-256 digests and GitHub build attestations for both versions. Source checkouts, system installs, and installations without suitable artifacts use their original update method. The updater supports private pip environments, the LAST7 installer, and pipx environments backed by pip or uv. It preserves the launcher, provider authentication, and workspace state.
+
+After staging both wheels and saving a workspace checkpoint, LAST7 installs and checks the target version and command. A handled failure restores the previous verified wheel. `/rollback` reinstalls the retained verified version after confirmation. A successful install restarts with the selected workspace, provider, and active Codex thread. The wheel cache and rollback record live inside the installation environment. [Official release source](https://github.com/vasabiiagent/last7/releases)
+
 ## Setup and configuration
 
 | Profile | Behavior |

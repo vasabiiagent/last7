@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.11.0rc1
+
+- Added the LAST7 Code terminal, workspace continuity, and verified stable-wheel updates.
+- Restricted the coding terminal to POSIX platforms. Existing Windows commands remain available.
+
 ## 0.10.1 - Installer fix for Debian/Ubuntu (refs #16)
 
 - Fixed: `install.sh` now skips a Python that cannot import `ensurepip`/`venv` and picks a later usable one. If none is usable it stops before changing anything and tells you to run `apt install python3-venv` (or `python3.X-venv`).
