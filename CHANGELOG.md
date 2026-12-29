@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.11.0rc1
+## 0.11.0rc2 - LAST7 Code release candidate
 
 - Added the LAST7 Code terminal, workspace continuity, and verified stable-wheel updates.
 - Restricted the coding terminal to POSIX platforms. Existing Windows commands remain available.

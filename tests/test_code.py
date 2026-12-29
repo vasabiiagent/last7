@@ -7,6 +7,7 @@ if os.name != "posix":
 import contextlib
 import io
 import json
+import shutil
 import subprocess
 import sys
 from unittest.mock import Mock, patch
@@ -162,7 +163,7 @@ class TerminalTests(TempDirCase):
 class ProviderTests(TempDirCase):
     def test_discovery_uses_path(self):
         with patch.dict(os.environ, {"PATH": ".::tools:/bin"}, clear=True), \
-                patch("last7.code.providers.shutil.which", side_effect=[None, "/bin/claude"]) as which:
+                patch.object(shutil, "which", side_effect=[None, "/bin/claude"]) as which:
             self.assertIsNone(Codex().detect())
             self.assertEqual(Claude().detect(), "/bin/claude")
             which.assert_called_with("claude", path="/bin")
