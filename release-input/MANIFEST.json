@@ -1,0 +1,56 @@
+{
+  "candidate": "0.11.0rc3",
+  "files": {
+    "RELEASE-NOTES.md": {
+      "bytes": 1655,
+      "sha256": "8b08d37a5c4fcb98d5a25f3d9375a28f9a26976d7928b60cfc6f04ed099bf130"
+    },
+    "SHA256SUMS": {
+      "bytes": 350,
+      "sha256": "88fa089a03929d4cc4904dbf8f7c59c6d3052ad2b52bb3167db5ec80c79b2e50"
+    },
+    "SOURCE.patch": {
+      "bytes": 13491,
+      "sha256": "9271442e03c2d0f28087f199431aaaa6f000a51c3a3130f5fc31c40f66898dee"
+    },
+    "last7-0.11.0rc3-py3-none-any.whl": {
+      "bytes": 651074,
+      "sha256": "441939d83931c3b3fe325c2cb27fc16ab9f9225fb98c86a449375135de6fb830"
+    },
+    "last7-0.11.0rc3.tar.gz": {
+      "bytes": 1208473,
+      "sha256": "b405fad98d6c970609d115220f14f3ff44c93dd7b6b79ceb24ba06dffded12b1"
+    }
+  },
+  "parent_commit": "d10c5913ec44a5bb5af449e821bd5fd91614a5a5",
+  "source_commit": "571d95d3a362d11a5e1e0582ccd1b96df945c2c8",
+  "source_date_epoch": 1798616385,
+  "source_files": {
+    "CHANGELOG.md": "f974c1a82c9e381975c7533a6834512e79fc2a9461af6cfa3b2f0662abc622fd",
+    "MANIFEST.in": "9d3add2395ad21348a8bf9c837c39402d179ee1a336bb9c0a4236a80ee03743d",
+    "README.md": "2412e563e9a3e369034c07e4459f8a3ec341a32f463e873da823f538cf0b5be9",
+    "last7/__init__.py": "689a1d674d6db1ff95debf7b59348dbc07b8a1accaa50804f90cde149ba5f186",
+    "pyproject.toml": "a94f6769b15a75780b521a3aec28e68583583578dd6ad9dd12d67a185534f875",
+    "scripts/build-release.py": "f0eff4ce24ef1e9470da857032e40b122665817dad8b82b63fe3a8c6d591f74c",
+    "scripts/install.ps1": "ebf183f1d9b1120a143d393818b7125c65ebce1580755bce942bd7c283f4add2",
+    "scripts/install.sh": "15e0379673abbb6ac82f5ecedbccde4b0350aaf10e9be98e41f2b97236e2197e",
+    "tests/test_continuity.py": "f0a74fa327469d08556183132db4afce2deb188d5af67d6b1fbd5324ac54e04a",
+    "tests/test_handoff.py": "8f0e5f24698c67dfdf05a3ef58317a865a98b27319045938a2d4aaa89084b6c9"
+  },
+  "source_tree": "d413dcbdeede994fc7437a05ac305058ca058f40",
+  "status": "local; approval pending",
+  "toolchain": {
+    "python": "3.12.13",
+    "setuptools": "84.2.1",
+    "setuptools_wheel_sha256": "ca140b45d5325a9478f880e351484f62fef15f336462e449ca0c03c873d589c2"
+  },
+  "validation": {
+    "host": "macOS arm64",
+    "hosted_ci": "pending",
+    "independent_clean_builds": 2,
+    "metadata_checks_passed": 2,
+    "sdist_sha256_match": true,
+    "wheel_install": true,
+    "wheel_sha256_match": true
+  }
+}

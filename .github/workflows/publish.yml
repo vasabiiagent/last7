@@ -1,0 +1,83 @@
+name: Publish approved LAST7 0.11.0rc3
+
+"on":
+  push:
+    branches: [release-infra/0.11.0rc3-publish]
+
+permissions: {}
+
+jobs:
+  publish:
+    if: github.repository == 'vasabiiagent/last7' && github.event.created && !github.event.deleted
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: pypi
+    permissions:
+      contents: read
+      attestations: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Verify the approved RC3 manifest, artifacts, and signed provenance
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo=vasabiiagent/last7
+          source=571d95d3a362d11a5e1e0582ccd1b96df945c2c8
+          source_tree=d413dcbdeede994fc7437a05ac305058ca058f40
+          workflow=15a7f7f43ab9c69e1c606534b669848ad8b0d1c5
+          manifest=d036382e2496790b7a260dbeb5265d6f5238e2b5e6d14e4d126b5726f37302a0
+          tag=refs/tags/v0.11.0rc3
+          run=52715389912
+          test "$(gh api "repos/$repo/git/ref/tags/v0.11.0rc3" --jq .object.sha)" = "$source"
+          gh api "repos/$repo/rulesets/30876695" | jq -e --arg tag "$tag" '
+            .target == "tag" and .enforcement == "active"
+            and .conditions.ref_name.include == [$tag]
+            and .conditions.ref_name.exclude == []
+            and (.bypass_actors // []) == []
+            and ([.rules[].type] | sort) == ["deletion", "update"]
+          ' >/dev/null
+
+          printf '%s  %s\n' "$manifest" release-input/MANIFEST.json | sha256sum -c -
+          jq -e --arg source "$source" --arg tree "$source_tree" '
+            .candidate == "0.11.0rc3" and .source_commit == $source and .source_tree == $tree
+          ' release-input/MANIFEST.json >/dev/null
+          dist="$RUNNER_TEMP/last7-rc3"
+          mkdir "$dist"
+          for file in last7-0.11.0rc3-py3-none-any.whl last7-0.11.0rc3.tar.gz; do
+            cp "release-input/$file" "$dist/$file"
+            digest="$(jq -er --arg file "$file" '.files[$file].sha256' release-input/MANIFEST.json)"
+            printf '%s  %s\n' "$digest" "$dist/$file" | sha256sum -c -
+            args=(--repo "$repo" --signer-workflow "$repo/.github/workflows/rc-attest.yml"
+                  --signer-digest "$workflow" --source-digest "$workflow"
+                  --source-ref refs/heads/release-infra/0.11.0rc3-attest
+                  --deny-self-hosted-runners --format json)
+
+            gh attestation verify "$dist/$file" "${args[@]}" --predicate-type https://slsa.dev/provenance/v1 |
+              jq -e --arg run "https://github.com/$repo/actions/runs/$run/attempts/1" '
+                any(.[].verificationResult.statement.predicate;
+                    .buildDefinition.buildType == "https://actions.github.io/buildtypes/workflow/v1"
+                    and .runDetails.metadata.invocationId == $run)
+              ' >/dev/null
+            gh attestation verify "$dist/$file" "${args[@]}" \
+              --predicate-type "https://github.com/$repo/attestations/source-binding/v1" |
+              jq -e --arg source "$source" --arg tree "$source_tree" --arg tag "$tag" \
+                   --arg workflow "$workflow" --arg manifest "$manifest" --arg run "$run" \
+                   --arg repo "https://github.com/$repo" '
+                any(.[].verificationResult.statement.predicate;
+                    .sourceRepository == $repo and .sourceCommit == $source
+                    and .sourceTree == $tree and .sourceRef == $tag
+                    and .workflowCommit == $workflow and .approvedManifestSHA256 == $manifest
+                    and .runId == $run and .runAttempt == "1")
+              ' >/dev/null
+          done
+
+      - name: Publish the two verified prerelease files to PyPI
+        uses: pypa/gh-action-pypi-publish@ed0c53931b1dc9bd32cbe73a98c7f6766f8a527e
+        with:
+          packages-dir: ${{ runner.temp }}/last7-rc3/
