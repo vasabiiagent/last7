@@ -1,8 +1,9 @@
 # Changelog
 
-## 0.11.0rc2 - LAST7 Code release candidate
+## 0.11.0rc3 - LAST7 Code release candidate
 
 - Added the LAST7 Code terminal, workspace continuity, and verified stable-wheel updates.
+- Normalized release archive metadata for reproducible packaging.
 - Restricted the coding terminal to POSIX platforms. Existing Windows commands remain available.
 
 ## 0.10.1 - Installer fix for Debian/Ubuntu (refs #16)

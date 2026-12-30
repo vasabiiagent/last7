@@ -1,3 +1,4 @@
 include CHANGELOG.md docs/USAGE.md
 include benchmarks/__init__.py benchmarks/code_context.py
 include tests/__init__.py tests/helpers.py
+include scripts/build-release.py
