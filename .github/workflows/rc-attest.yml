@@ -1,0 +1,126 @@
+name: Attest LAST7 0.11.0rc3
+
+"on":
+  push:
+    branches: [release-infra/0.11.0rc3-attest]
+
+permissions: {}
+
+jobs:
+  attest:
+    if: github.repository == 'vasabiiagent/last7' && github.event.created && !github.event.deleted
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    env:
+      SOURCE_COMMIT: 571d95d3a362d11a5e1e0582ccd1b96df945c2c8
+      SOURCE_TREE: d413dcbdeede994fc7437a05ac305058ca058f40
+      SOURCE_TAG: v0.11.0rc3
+      MANIFEST_SHA256: d036382e2496790b7a260dbeb5265d6f5238e2b5e6d14e4d126b5726f37302a0
+      SOURCE_DATE_EPOCH: "1798616385"
+    steps:
+      - name: Confirm the protected tag resolves to the approved commit
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$SOURCE_TAG" --jq .sha)" = "$SOURCE_COMMIT"
+          rule_id="$(gh api "repos/$GITHUB_REPOSITORY/rulesets?includes_parents=true" | jq -er '
+            [.[] | select(.name == "Protect LAST7 v0.11.0rc3" and .target == "tag" and .enforcement == "active")]
+            | if length == 1 then .[0].id else error("Expected one active RC3 ruleset") end
+          ')"
+          gh api "repos/$GITHUB_REPOSITORY/rulesets/$rule_id" | jq -e --arg ref "refs/tags/$SOURCE_TAG" '
+            .enforcement == "active" and .target == "tag"
+            and .conditions.ref_name.include == [$ref]
+            and .conditions.ref_name.exclude == []
+            and (if has("bypass_actors") then .bypass_actors == [] else true end)
+            and ([.rules[].type] | sort) == ["deletion", "update"]
+          ' >/dev/null
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.SOURCE_COMMIT }}
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12.13"
+
+      - name: Build both artifacts from the approved source tree
+        shell: bash
+        env:
+          PIP_CONFIG_FILE: /dev/null
+          PIP_DISABLE_PIP_VERSION_CHECK: "1"
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_COMMIT"
+          test "$(git rev-parse 'HEAD^{tree}')" = "$SOURCE_TREE"
+          mkdir "$RUNNER_TEMP/rc-source" "$RUNNER_TEMP/rc-dist"
+          umask 022
+          git archive "$SOURCE_COMMIT" | tar -xf - -C "$RUNNER_TEMP/rc-source"
+          cd "$RUNNER_TEMP/rc-source"
+          printf '%s\n' 'setuptools==84.2.1 --hash=sha256:ca140b45d5325a9478f880e351484f62fef15f336462e449ca0c03c873d589c2' > "$RUNNER_TEMP/rc-build-requirements.txt"
+          python -m pip --isolated install --index-url https://pypi.org/simple --only-binary=:all: --no-deps --require-hashes -r "$RUNNER_TEMP/rc-build-requirements.txt"
+          TZ=UTC python scripts/build-release.py "$RUNNER_TEMP/rc-dist"
+
+      - name: Require byte-for-byte equality with the approved candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/rc-dist"
+          printf '%s\n' \
+            '441939d83931c3b3fe325c2cb27fc16ab9f9225fb98c86a449375135de6fb830  last7-0.11.0rc3-py3-none-any.whl' \
+            'b405fad98d6c970609d115220f14f3ff44c93dd7b6b79ceb24ba06dffded12b1  last7-0.11.0rc3.tar.gz' \
+            | sha256sum -c -
+          test "$(find . -type f | wc -l | tr -d '[:space:]')" = 2
+
+      - name: Record the build source separately from the workflow ref
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+
+          e = os.environ
+          repo = f"{e['GITHUB_SERVER_URL']}/{e['GITHUB_REPOSITORY']}"
+          run = f"{repo}/actions/runs/{e['GITHUB_RUN_ID']}/attempts/{e['GITHUB_RUN_ATTEMPT']}"
+          build_type = f"{repo}/blob/{e['GITHUB_SHA']}/.github/workflows/rc-attest.yml"
+          predicate = {
+              "buildDefinition": {
+                  "buildType": build_type,
+                  "externalParameters": {
+                      "sourceRef": f"refs/tags/{e['SOURCE_TAG']}",
+                      "sourceCommit": e["SOURCE_COMMIT"],
+                      "sourceTree": e["SOURCE_TREE"],
+                      "approvedManifestSHA256": e["MANIFEST_SHA256"],
+                  },
+                  "resolvedDependencies": [
+                      {"uri": f"git+{repo}@refs/tags/{e['SOURCE_TAG']}",
+                       "digest": {"gitCommit": e["SOURCE_COMMIT"]}},
+                      {"uri": f"git+{repo}@{e['GITHUB_REF']}",
+                       "digest": {"gitCommit": e["GITHUB_SHA"]}},
+                  ],
+              },
+              "runDetails": {
+                  "builder": {"id": "https://github.com/actions/runner/github-hosted"},
+                  "metadata": {"invocationId": run},
+              },
+          }
+          Path(e["RUNNER_TEMP"], "rc-provenance.json").write_text(json.dumps(predicate))
+          PY
+
+      - name: Sign and store GitHub provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          subject-path: |
+            ${{ runner.temp }}/rc-dist/last7-0.11.0rc3-py3-none-any.whl
+            ${{ runner.temp }}/rc-dist/last7-0.11.0rc3.tar.gz
+          predicate-type: https://slsa.dev/provenance/v1
+          predicate-path: ${{ runner.temp }}/rc-provenance.json
+          push-to-registry: false
+          create-storage-record: false
