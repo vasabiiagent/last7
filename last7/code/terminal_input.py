@@ -22,8 +22,8 @@ def editor(enabled, commands):
     readline.parse_and_bind(binding)
 
     choices = ("/connect codex", "/connect claude", "/switch codex", "/switch claude",
-               "/context on", "/context off", "/resume native", "/resume workspace",
-               "/handoff share", "/model default")
+               "/context on", "/context off", "/memory on", "/memory off", "/observe on", "/observe off", "/resume native", "/resume workspace",
+               "/handoff share", "/handoff cancel", "/checkpoint list", "/model default")
 
     def complete(text, index):
         options = choices if " " in text else commands

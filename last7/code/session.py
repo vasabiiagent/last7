@@ -5,15 +5,20 @@ import json
 import os
 import re
 from dataclasses import dataclass
+from itertools import islice
 from pathlib import Path
 from typing import Optional
 
-from .. import checkpoint, continuity, git, store
+from .. import checkpoint, continuity, git, privacy, store
 from ..handoff import clean
 from .intelligence import NOTE_TYPES, baseline_metadata, commit_id, render_metadata
 from .providers import thread_id
 
 MODEL = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:/@-]{0,119}")
+
+
+def valid_model(value):
+    return isinstance(value, str) and MODEL.fullmatch(value) is not None and privacy.scrub(value) == value
 
 
 def workspace(path: Path) -> Path:
@@ -31,6 +36,7 @@ class Session:
     provider: str
     model: Optional[str] = None
     thread: Optional[str] = None
+    invalid_model: bool = False
 
 
 class LocalState:
@@ -48,10 +54,18 @@ class LocalState:
         value = self.read("selection").get("provider")
         return value if isinstance(value, str) else None
 
+    def has_preferences(self, providers):
+        return any(self.read(key) for key in ("context", "memory", "observe", *(f"{name}-model" for name in providers)))
+
     def session(self, provider: str) -> Session:
-        value = self.read(f"{provider}-model").get("model")
-        model = value if isinstance(value, str) and MODEL.fullmatch(value) else None
-        return Session(provider, model)
+        path = store.runtime_dir(self.root, "code") / f"{provider}-model.json"
+        saved = store.read_json(path)
+        if saved is None:
+            return Session(provider, invalid_model=path.exists() or path.is_symlink())
+        value = saved.get("model")
+        if value is not None and not valid_model(value):
+            return Session(provider, invalid_model=True)
+        return Session(provider, value)
 
     def recover(self, provider: str) -> Optional[str]:
         data = self.read(f"{provider}-thread")
@@ -75,7 +89,7 @@ class Engine:
     def __init__(self, root: Path):
         self.root = root
 
-    def latest(self) -> Optional[dict]:
+    def checkpoint_entries(self):
         directory = checkpoint.checkpoint_dir(self.root)
         entries = []
         for path in directory.glob("*.json"):
@@ -84,14 +98,23 @@ class Engine:
             except FileNotFoundError:
                 continue
             entries.append((path.name.split("-", 1)[0], modified, path))
-        for _, _, path in sorted(entries, reverse=True):
+        return tuple(path for _, _, path in sorted(entries, reverse=True))
+
+    def recent(self, *, scan_limit=None, skip_id=None, entries=None):
+        if entries is None:
+            entries = self.checkpoint_entries()
+        paths = (path for path in entries if path.stem != skip_id) if skip_id is not None else iter(entries)
+        identity = checkpoint.identity(self.root)
+        for path in islice(paths, scan_limit):
             try:
                 cp = checkpoint.load(self.root, path.stem)
             except checkpoint.CheckpointError:
                 continue
-            if cp["project"].get("identity") == checkpoint.identity(self.root):
-                return cp
-        return None
+            if cp["project"].get("identity") == identity:
+                yield cp
+
+    def latest(self, *, entries=None) -> Optional[dict]:
+        return next(self.recent(entries=entries), None)
 
     def preserve(self, note=None, *, annotation=None) -> Path:
         import fcntl
@@ -137,8 +160,17 @@ class Engine:
         return continuity.build_continue(cp, git.collect(self.root), True, provider,
                                          continuity.mission_notes(self.root))
 
-    def snapshot(self):
-        return self.latest(), commit_id(git.run(self.root, "rev-parse", "--short", "HEAD"))
+    def selected_checkpoint(self, checkpoint_id):
+        cp = checkpoint.load(self.root, checkpoint_id)
+        if cp["project"].get("identity") != checkpoint.identity(self.root):
+            raise checkpoint.CheckpointError("Checkpoint belongs to another workspace.")
+        return cp
+
+    def head(self):
+        return commit_id(git.run(self.root, "rev-parse", "--short", "HEAD"))
+
+    def snapshot(self, *, entries=None):
+        return self.latest(entries=entries), self.head()
 
     def context(self) -> Optional[str]:
         cp, head = self.snapshot()

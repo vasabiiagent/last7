@@ -12,6 +12,7 @@ import sysconfig
 import tempfile
 import zipfile
 from contextlib import contextmanager
+from email.parser import BytesParser
 from dataclasses import asdict, dataclass
 from importlib.metadata import PackageNotFoundError, distribution
 from importlib.util import find_spec
@@ -37,6 +38,24 @@ def version_key(version):
     if not isinstance(version, str) or not VERSION.fullmatch(version):
         raise UpdateError("The updater requires stable major.minor.patch releases.")
     return tuple(map(int, version.split(".")))
+
+
+def release_channel(version):
+    if VERSION.fullmatch(version):
+        return "stable"
+    if re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+rc[0-9]+", version):
+        return "experimental prerelease"
+    return "development or unknown"
+
+
+def _wheel_headers(wheel, member):
+    if sum(info.filename == member for info in wheel.infolist()) != 1:
+        raise UpdateError("Wheel has missing or ambiguous package metadata.")
+    with wheel.open(member) as file:
+        data = file.read(65537)
+    if len(data) > 65536:
+        raise UpdateError("Wheel package metadata exceeds the verification limit.")
+    return BytesParser().parsebytes(data, headersonly=True)
 
 
 @dataclass(frozen=True)
@@ -158,26 +177,44 @@ class Installation:
         python = Path(sys.executable)
         purelib = Path(sysconfig.get_path("purelib")).resolve()
         module = Path(__file__).resolve()
-        if (sys.prefix == sys.base_prefix or not (prefix / "pyvenv.cfg").is_file()
-                or not python.parent.resolve().is_relative_to(prefix)
-                or not purelib.is_relative_to(prefix) or not module.is_relative_to(purelib)
-                or not os.access(purelib, os.W_OK)):
-            raise UpdateError("Source checkouts, system installs and read-only installs use their original update method.")
         try:
             package = distribution("last7")
-            origin = json.loads(package.read_text("direct_url.json") or "{}")
-            if (not isinstance(origin, dict) or origin.get("dir_info", {}).get("editable")
-                    or package.version != __version__):
-                raise UpdateError("Editable or mismatched installations cannot be updated here.")
-        except (PackageNotFoundError, ValueError, AttributeError) as exc:
-            raise UpdateError("Unable to identify the installed LAST7 package.") from exc
-        if (prefix / "pipx_metadata.json").is_file():
+        except PackageNotFoundError:
+            package = None
+        try:
+            origin = json.loads(package.read_text("direct_url.json") or "{}") if package else {}
+            if not isinstance(origin, dict) or not isinstance(origin.get("dir_info", {}), dict):
+                raise ValueError
+        except (ValueError, AttributeError) as exc:
+            raise UpdateError("Unknown or malformed installation metadata. Use the original installer.") from exc
+        if origin.get("dir_info", {}).get("editable") is True:
+            raise UpdateError("Editable development installation. Update the development environment explicitly.")
+        if not module.is_relative_to(purelib):
+            raise UpdateError("Source checkouts use their original update method.")
+        if (sys.prefix == sys.base_prefix or not (prefix / "pyvenv.cfg").is_file()
+                or not python.parent.resolve().is_relative_to(prefix)
+                or not purelib.is_relative_to(prefix) or not os.access(purelib, os.W_OK)):
+            raise UpdateError("System, shared, or read-only installation. Use the original installer.")
+        if package is None or package.version != __version__:
+            raise UpdateError("Unknown or mismatched installation metadata. Use the original installer.")
+        pipx_metadata = prefix / "pipx_metadata.json"
+        if pipx_metadata.exists() or pipx_metadata.is_symlink():
+            data = store.read_json(pipx_metadata) or {}
+            main = data.get("main_package")
+            if not isinstance(main, dict) or main.get("package") != "last7":
+                raise UpdateError("Unverified pipx ownership. Inspect the installation with pipx.")
             kind = "pipx"
         elif (prefix / ".last7-venv").is_file():
             kind = "LAST7 installer"
         else:
             kind = "pip virtual environment"
-        backend = "pip" if find_spec("pip") else "uv"
+        installer = (package.read_text("INSTALLER") or "").strip()
+        if installer == "uv" and find_executable("uv"):
+            backend = "uv"
+        elif installer == "pip" and find_spec("pip"):
+            backend = "pip"
+        else:
+            raise UpdateError(f"{kind}: installation backend unavailable or unverified. Use its original installer.")
         return cls(kind, prefix, python, backend=backend)
 
     def install(self, wheel):
@@ -191,7 +228,7 @@ class Installation:
         else:
             command = [str(self.python), "-I", "-m", "pip", "--isolated", "install",
                        "--no-index", "--no-deps", "--force-reinstall", "--no-input",
-                       "--disable-pip-version-check", str(wheel)]
+                       "--disable-pip-version-check", "--no-cache-dir", str(wheel)]
         _checked(command, wheel.parent, "The installer could not install the verified wheel.",
                  installer=self.backend)
 
@@ -236,10 +273,20 @@ class Updater:
             raise UpdateError("Release wheel failed its SHA-256 integrity check.")
         try:
             with zipfile.ZipFile(path) as wheel:
-                required = {"last7/code/__init__.py", "last7/code/updater.py",
-                            f"last7-{artifact.version}.dist-info/WHEEL"}
+                dist = f"last7-{artifact.version}.dist-info"
+                required = {"last7/code/__init__.py", "last7/code/updater.py"}
                 if not required.issubset(wheel.namelist()):
                     raise UpdateError("Release wheel does not contain the expected LAST7 Code package.")
+                metadata = _wheel_headers(wheel, f"{dist}/METADATA")
+                wheel_meta = _wheel_headers(wheel, f"{dist}/WHEEL")
+                if metadata.get_all("Name") != ["last7"] or metadata.get_all("Version") != [artifact.version]:
+                    raise UpdateError("Wheel package identity or version does not match the release.")
+                if wheel_meta.get_all("Tag") != ["py3-none-any"]:
+                    raise UpdateError("Wheel platform tag is unsupported.")
+                requirements = metadata.get_all("Requires-Python", [])
+                minimum = re.fullmatch(r">=\s*([0-9]+)\.([0-9]+)(?:\.([0-9]+))?", requirements[0]) if len(requirements) == 1 else None
+                if minimum is None or tuple(sys.version_info[:3]) < tuple(int(n or 0) for n in minimum.groups()):
+                    raise UpdateError("Wheel Python compatibility could not be verified for this environment.")
         except zipfile.BadZipFile as exc:
             raise UpdateError("Release artifact is not a valid wheel.") from exc
 
@@ -268,13 +315,20 @@ class Updater:
 
     def _targets(self, data):
         try:
+            if "phase" in (data or {}) and data["phase"] not in ("in_progress", "validated"):
+                raise UpdateError("Rollback record has an unknown transaction phase.")
             return Artifact(**data["previous"]), Artifact(**data["target"])
         except (TypeError, KeyError) as exc:
             raise UpdateError("No verified rollback is recorded for this installation.") from exc
 
+    def _recovery_pending(self, state):
+        return state.get("phase") == "in_progress"
+
     def rollback_version(self):
-        previous, target = self._targets(self._read_journal())
-        if self.installation.version != target.version:
+        state = self._read_journal()
+        previous, target = self._targets(state)
+        allowed = {previous.version, target.version} if self._recovery_pending(state) else {target.version}
+        if self.installation.version not in allowed:
             raise UpdateError("Rollback record does not match this running installation.")
         return previous.version
 
@@ -284,7 +338,8 @@ class Updater:
     def _apply(self, target, previous, prior):
         target_path = self._wheel(target)
         previous_path = self._wheel(previous)
-        self._write_journal({"previous": asdict(previous), "target": asdict(target)})
+        transaction = {"previous": asdict(previous), "target": asdict(target), "phase": "in_progress"}
+        self._write_journal(transaction)
         try:
             self.installation.install(target_path)
             self.installation.validate(target.version, self.cache)
@@ -300,28 +355,45 @@ class Updater:
             else:
                 self._write_journal(prior)
             raise UpdateError(f"Installation failed. Restored LAST7 {previous.version}.") from exc
+        self._write_journal({**transaction, "phase": "validated"})
         return target.version
 
     def update(self, release, checkpoint_workspace):
         with self._locked():
+            prior = self._read_journal()
+            if prior and self._recovery_pending(prior):
+                raise UpdateError("An interrupted update needs recovery. Use /rollback before updating.")
             self.installation.validate(self.installation.version, self.cache)
             if version_key(release.version) <= version_key(self.installation.version):
                 raise UpdateError("The official release is not newer than this installation.")
             previous = self.source.release(self.installation.version).wheel
-            if release.wheel is None or previous is None:
+            if (release.wheel is None or previous is None or release.wheel.version != release.version
+                    or previous.version != self.installation.version):
                 raise UpdateError("A verified wheel is required for both update and rollback.")
             self._stage(release.wheel)
             self._stage(previous)
             checkpoint_workspace()
-            return self._apply(release.wheel, previous, self._read_journal())
+            return self._apply(release.wheel, previous, prior)
 
     def rollback(self, checkpoint_workspace, *, expected_version=None):
         with self._locked():
             prior = self._read_journal()
             previous, target = self._targets(prior)
-            if self.installation.version != target.version:
+            pending = self._recovery_pending(prior)
+            allowed = {previous.version, target.version} if pending else {target.version}
+            if self.installation.version not in allowed:
                 raise UpdateError("Rollback record does not match this running installation.")
             if expected_version is not None and previous.version != expected_version:
                 raise UpdateError("The rollback target changed. Run /rollback to confirm again.")
             checkpoint_workspace()
+            if pending:
+                # The interrupted target was never confirmed healthy. Do not retry it on failure.
+                wheel = self._wheel(previous)
+                try:
+                    self.installation.install(wheel)
+                    self.installation.validate(previous.version, self.cache)
+                except (OSError, UpdateError, KeyboardInterrupt) as exc:
+                    raise UpdateError(f"Recovery failed. The verified {previous.version} wheel is at {wheel}.") from exc
+                self.journal.unlink()
+                return previous.version
             return self._apply(previous, target, prior)

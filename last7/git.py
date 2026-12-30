@@ -40,8 +40,8 @@ def collect(root: Path) -> Optional[dict]:
 
     cats = {"staged": [], "modified": [], "added": [], "deleted": [], "untracked": []}
     hidden = 0
-    status = run(root, "status", "--porcelain=v1", "-z", "--untracked-files=all") or ""
-    entries = status.split("\0")
+    status = run(root, "status", "--porcelain=v1", "-z", "--untracked-files=all")
+    entries = (status or "").split("\0")
     i = 0
     while i < len(entries):
         entry = entries[i]
@@ -72,6 +72,7 @@ def collect(root: Path) -> Optional[dict]:
         "recent_commits": recent,
         **cats,
         "hidden_sensitive": hidden,
+        "change_counts_available": status is not None,
         "diffstat_unstaged": (run(root, "diff", "--shortstat") or "").strip(),
         "diffstat_staged": (run(root, "diff", "--cached", "--shortstat") or "").strip(),
     }

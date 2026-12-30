@@ -104,7 +104,7 @@ class TerminalTests(TempDirCase):
         self.assertNotIn("local goal", submitted)
         self.terminal("/context off\nexplain again\n/exit\n").run()
         self.assertEqual(codex.stream.call_args.args[2], "explain again")
-        self.assertIn("Including LAST7 workspace metadata", self.output.getvalue())
+        self.assertIn("LAST7 workspace metadata prepared", self.output.getvalue())
 
     def test_multiline_input_and_diagnostics(self):
         codex = self.adapters["codex"]
@@ -246,7 +246,7 @@ print(json.dumps({{"type": "turn.completed"}}))
                 patch.object(codex, "cancel", wraps=codex.cancel) as cancel:
             events = list(codex.stream(self.root, "example", "prompt over stdin", THREAD))
             self.assertEqual(events, [Event("thread", THREAD), Event("message", "prompt over stdin"),
-                                      Event("completed")])
+                                      Event("completed"), Event("prompt_dispatched")])
             with contextlib.closing(codex.stream(self.root, None, "cancel", THREAD)) as active:
                 self.assertEqual(next(active), Event("thread", THREAD))
             cancel.assert_called_once()

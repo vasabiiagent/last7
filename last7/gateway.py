@@ -347,6 +347,8 @@ def _view(root, raw, rc, command=None):
         if len(text) < reduce.MIN_CHARS or sum(c < " " and c not in "\n\r\t\x1b" for c in text[:2000]) > 20 or reduce._structured(text):
             return None, "not_eligible"
         ls = text.split("\n")
+        if rc and reduce._is_unittest_report(ls, command):
+            return None, "failed_unittest"
         probe = (lambda ref: reduce.reduce(text, ref, 0, command=command)) if rc == 0 else (lambda ref: reduce._structured_view(text, ls, ref) or None)
         if not probe(""):
             return None, "declined"

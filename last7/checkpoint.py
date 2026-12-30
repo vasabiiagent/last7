@@ -37,6 +37,22 @@ def identity(root: Path) -> str:
     return hashlib.sha256(str(root.resolve()).encode("utf-8", "replace")).hexdigest()[:16]
 
 
+def change_total(cp: dict, category: str):
+    """Return a recorded exact total, or None for historical snapshots."""
+    total = (cp.get("changed_file_totals") or {}).get(category)
+    return total if type(total) is int else None
+
+
+def change_count_label(cp: dict, category: str) -> str:
+    sample = len((cp.get("changed_files") or {}).get(category, []))
+    total = change_total(cp, category)
+    if total is None:
+        return f"{sample} saved paths; total unknown"
+    if sample < total:
+        return f"{total} total; {sample} saved paths (truncated)"
+    return f"{total} total"
+
+
 def checkpoint_dir(root: Path, create: bool = False) -> Path:
     """Return .last7/checkpoints, refusing symlinks and escapes from the project."""
     root = root.resolve()
@@ -86,6 +102,8 @@ def create(root: Path, scan: dict, git_info: Optional[dict], goal=None, notes=No
     now = now or datetime.now(timezone.utc)
     changed = {c: [clean(p) for p in (git_info[c] if git_info else [])][:FILE_CAP]
                for c in CATEGORIES}
+    totals = ({c: len(git_info[c]) for c in CATEGORIES}
+              if git_info and git_info.get("change_counts_available", True) else {})
     data = {
         "schema": SCHEMA,
         "schema_version": SCHEMA_VERSION,
@@ -95,6 +113,7 @@ def create(root: Path, scan: dict, git_info: Optional[dict], goal=None, notes=No
         "git": None if not git_info else {
             "branch": clean(git_info["branch"]), "commit": git_info["commit"]},
         "changed_files": changed,
+        "changed_file_totals": totals,
         "diffstat": None if not git_info else clean(
             "; ".join(x for x in (git_info["diffstat_staged"], git_info["diffstat_unstaged"]) if x)),
         "goal": clean(goal, MAX_NOTE_CHARS) if goal and clean(goal) else None,
@@ -164,6 +183,11 @@ def _validate(data: object, cid: str) -> dict:
     if not isinstance(ch, dict) or not all(
             isinstance(v, list) and all(isinstance(i, str) for i in v) for v in ch.values()):
         bad("changed_files is malformed")
+    totals = data.get("changed_file_totals", {})
+    if not isinstance(totals, dict) or any(
+            k not in CATEGORIES or type(v) is not int or v < len(ch.get(k, []))
+            for k, v in totals.items()):
+        bad("changed_file_totals is malformed")
     if data.get("goal") is not None and not isinstance(data["goal"], str):
         bad("goal must be a string")
     g = data.get("git")
@@ -250,10 +274,10 @@ def render_resume(cp: dict, current: Optional[dict], same_project: bool) -> list
                 lines.append(f"  ({len(items) - DISPLAY_NOTE_CAP} more omitted)")
     ch = cp.get("changed_files") or {}
     shown = [(k, ch[k]) for k in CATEGORIES if ch.get(k)]
-    lines += ["", "Changed files at checkpoint time (metadata only):"]
+    lines += ["", "Changed files at checkpoint time (metadata only; sensitive paths excluded):"]
     if shown:
         for k, v in shown:
-            lines.append(f"  {clean(k, 20)} ({len(v)}): " + ", ".join(clean(x, 100) for x in v[:10])
+            lines.append(f"  {clean(k, 20)} ({change_count_label(cp, k)}): " + ", ".join(clean(x, 100) for x in v[:10])
                          + (" ..." if len(v) > 10 else ""))
     else:
         lines.append("  none recorded")

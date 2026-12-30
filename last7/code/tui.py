@@ -28,6 +28,8 @@ AUTH_LABELS = {
     "Claude account signed in; subscription unverified": "Plan unverified",
     "account sign-in expired": "Sign-in expired",
     "authentication status unavailable": "Auth unavailable",
+    "authentication expiry unavailable": "Expiry unknown",
+    "unsupported CLI version for account status": "Unsupported CLI",
 }
 
 
@@ -228,11 +230,12 @@ class Screen:
             elif kind == "prepared":
                 elapsed = value["prepare_ns"] / 1e6
                 before, after = value["context_before"], value["context_after"]
+                before = "?" if before is None else before
                 tokens = value["estimated_context_tokens"]
-                self.measurement_short = f"{elapsed:.2f} ms | {before}->{after} B | ~{tokens} tok"
+                self.measurement_short = f"{elapsed:.2f} ms | {before}->{after} B prepared | ~{tokens} tok"
                 recovered = " | checkpoint loaded" if value["checkpoint_recovered"] else ""
                 self.measurement = (f"{elapsed:.2f} ms  {before} -> {after} B  "
-                                    f"~{tokens} context tokens{recovered}")
+                                    f"~{tokens} local metadata tokens{recovered}")
                 if self.phase != "Cancelling":
                     self.phase = "Provider running"
             elif kind == "done":
@@ -277,7 +280,7 @@ class Screen:
 
         session = self.terminal.session
         active = "Codex" if session.provider == "codex" else "Claude"
-        selection = f"{active} / {session.model or 'default'}"
+        selection = f"{active} / {'invalid model' if session.invalid_model else session.model or 'default'}"
         project = visible(str(self.terminal.root))
         project = project if cell_count(project) <= usable - 2 else ".../" + visible(self.terminal.root.name)
         self.add(0, 1, "[ LAST7 ]  CODE", "brand")
@@ -412,15 +415,16 @@ class Screen:
         if session.model:
             options.append((f"Current: {session.model}", f"/model {session.model}"))
         if session.provider == "claude":
-            options.extend((alias.title(), f"/model {alias}") for alias in ("sonnet", "opus", "haiku")
-                           if alias != session.model)
-        options.append(("Enter model ID...", "model-id"))
-        self.menu = Menu("Select model", options)
+            options.extend((f"{alias.title()} (request)", f"/model {alias}")
+                           for alias in ("sonnet", "opus", "haiku") if alias != session.model)
+        options.append(("Enter model ID", "model-id"))
+        active = "Codex" if session.provider == "codex" else "Claude"
+        self.menu = Menu(f"Select model · {active}", options)
 
     def complete(self):
         choices = COMMANDS + ("/connect codex", "/connect claude", "/switch codex", "/switch claude",
-                             "/resume native", "/resume workspace", "/context on", "/context off",
-                             "/handoff share", "/model default")
+                             "/resume native", "/resume workspace", "/context on", "/context off", "/memory on", "/memory off", "/observe on", "/observe off",
+                             "/handoff share", "/handoff cancel", "/checkpoint list", "/model default")
         text = self.composer.text
         if not text.startswith("/"):
             self.composer.insert("    ")
@@ -502,7 +506,8 @@ class Screen:
         name = line.split(maxsplit=1)[0]
         if name in COMMANDS:
             self.history.append(line if line in ("/switch codex", "/switch claude", "/resume workspace",
-                                                  "/resume native", "/context on", "/context off") else name)
+                                                  "/resume native", "/context on", "/context off",
+                                                  "/memory on", "/memory off", "/observe on", "/observe off") else name)
         if line == "/switch":
             self.provider_menu()
         elif line == "/connect":
@@ -571,22 +576,17 @@ class Screen:
 
     def probe(self):
         for provider in self.terminal.adapters.values():
-            self.terminal.auth(provider)
+            if self.terminal.first_run and provider.detect():
+                self.write(self.terminal.provider_details(provider))
+            else:
+                self.terminal.auth(provider)
 
     def run(self):
         curses.nonl()
         self.screen.timeout(50)
         self.terminal.view = self
         try:
-            if self.terminal.first_run:
-                self.write("Choose a provider with F2. Use /connect for official sign-in, then /start.")
-                for name in self.terminal.adapters:
-                    self.terminal.install_hint(name)
-                if self.terminal.save_default:
-                    try:
-                        self.terminal.state.write("selection", provider=self.terminal.session.provider)
-                    except (OSError, store.StoreError):
-                        self.write("Provider selection could not be saved.", "error")
+            self.terminal.onboarding(keys=True)
             self.terminal.recovery_hint()
             self.draw()
             threading.Thread(target=self.probe, daemon=True).start()

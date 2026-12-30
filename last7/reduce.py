@@ -15,7 +15,11 @@ _DIAG = re.compile(
 
 
 _KV = re.compile(r"[A-Za-z_][\w.-]*=\S*")
-_TESTLINE = re.compile(r"(?:\.\.\. |::\S+ )(\w+)\s*(?:\[\s*\d+%\])?\s*$")   # unittest `name ... ok` and pytest -v `path::test PASSED [ 3%]`
+_PYTEST_LINE = re.compile(r"::\S+ (\w+)\s*(?:\[\s*\d+%\])?\s*$")
+_UNITTEST_ROW = re.compile(r"[\w.]+ \([\w.]+\) \.\.\. ")
+_UNITTEST_SUMMARY = re.compile(r"Ran ([0-9]+) tests? in [0-9]+(?:\.[0-9]+)?s")
+_UNITTEST_COMMAND_PREFIX = re.compile(r"python3? -m unittest(?: |$)")
+_UNITTEST_INVALID_TEXT = re.compile(r"[\x00-\x08\x0b-\x1f\x7f\ud800-\udfff]")
 _FOLD_NOTE = "[folded %d '%s' %s with no exceptional content; line numbers are original]"
 
 
@@ -114,15 +118,59 @@ def _table(ls):
     return out
 
 
-def _fold_tests(ls):
-    """Verbose test reports ('name ... ok'): runs of passing test lines are counted, everything else is kept."""
-    cls = [(_TESTLINE.search(l) or [None, None])[1] for l in ls]
+def _is_unittest_report(ls, command=None):
+    if isinstance(command, str):
+        wrapped = _WRAPPED.fullmatch(command.strip())
+        if wrapped and _UNITTEST_COMMAND_PREFIX.match(wrapped.group(1)):
+            return True
+    return any(_UNITTEST_ROW.match(line) or _UNITTEST_SUMMARY.fullmatch(line) for line in ls)
+
+
+def _fold_unittest(ls):
+    """Fold only successful rows of a complete, internally consistent unittest report."""
+    nonblank = [line for line in ls if line.strip()]
+    if len(nonblank) < 2 or nonblank[-1] != "OK":
+        return None
+    summary = _UNITTEST_SUMMARY.fullmatch(nonblank[-2])
+    if not summary:
+        return None
+    rows = []
+    for index, line in enumerate(ls):
+        if _UNITTEST_INVALID_TEXT.search(line):
+            return None
+        match = _UNITTEST_ROW.match(line)
+        if match:
+            if line[match.end():] != "ok":
+                return None
+            rows.append((index, line[:match.end() - len(" ... ")]))
+        elif " ... " in line or line.startswith(("FAILED", "FAIL:", "ERROR:", "Traceback")):
+            return None
+    if len(rows) < 30 or summary[1] != str(len(rows)):
+        return None
+    keep = {index for index, label in rows if not _DIAG.search(label)}
+    if not keep:
+        return None
+    out, omitted = [], 0
+    for index, line in enumerate(ls):
+        if index in keep:
+            omitted += 1
+            continue
+        if omitted:
+            out.append(_Note(f"[... {omitted} 'ok' test lines omitted ...]"))
+            omitted = 0
+        out.append(line)
+    return out
+
+
+def _fold_pytest(ls):
+    """Fold the dominant class in a verbose pytest report."""
+    cls = [(_PYTEST_LINE.search(l) or [None, None])[1] for l in ls]
     top = Counter(c for c in cls if c).most_common(1)
     if not top or sum(1 for c in cls if c) < 30 or top[0][1] < 0.5 * sum(1 for c in cls if c):
         return None
     out, run = [], 0
     for l, c in zip(ls, cls):
-        if c == top[0][0] and not _DIAG.search(_TESTLINE.sub("", l.rsplit("...", 1)[0])):
+        if c == top[0][0] and not _DIAG.search(_PYTEST_LINE.sub("", l.rsplit("...", 1)[0])):
             run += 1
             continue
         if run:
@@ -272,8 +320,11 @@ def _git_log(ls):
     return out if sum(1 for l in out if _COMMIT.match(l)) == sum(1 for l in ls if _COMMIT.match(l)) else None
 
 
-def _structured_view(text, ls, ref):
-    out = _table(ls) or _fold_tests(ls)
+def _structured_view(text, ls, ref, command=None):
+    unittest_report = _is_unittest_report(ls, command)
+    out = _fold_unittest(ls) if unittest_report else _table(ls) or _fold_pytest(ls)
+    if unittest_report and not out:
+        return False
     share, d = 0.4, None
     if not out:
         d = _git_diff(ls)
@@ -284,7 +335,7 @@ def _structured_view(text, ls, ref):
         return None
     body = "\n".join(out)
     if len(body) > share * len(text) and not (len(text) > HOST_LIMIT and len(body) + 400 < HOST_LIMIT):   # above the host limit a view that fits under it beats the host's preview, whatever the ratio
-        return False if share >= 0.5 else None   # git views that do not shrink enough are delivered untouched (the generic preview drops identifiers)
+        return False if unittest_report or share >= 0.5 else None   # git views that do not shrink enough are delivered untouched (the generic preview drops identifiers)
     return body + "\n[LAST7 reduced successful output: %d of %d chars shown, %d of %d lines. Full output: %s]" % (len(body), len(text), sum(not isinstance(l, _Note) for l in out), len(ls) - text.endswith("\n"), ref)
 
 
@@ -293,8 +344,10 @@ def reduce(text, ref, limit=4000, structured=True, command=None):
     if len(text) <= limit or "\x00" in text[:4096]:
         return None
     ls = text.split("\n")
+    if not structured and _is_unittest_report(ls, command):
+        return None
     if structured:
-        v = _structured_view(text, ls, ref)
+        v = _structured_view(text, ls, ref, command)
         if v is False:
             return None
         if v:

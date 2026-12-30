@@ -57,16 +57,34 @@ class Structured(unittest.TestCase):
         t = "\n".join(f"note {i:040x}\nwriter: someone\n\n    message number {i} touching files\n" for i in range(300))
         self.assertEqual(reduce.reduce(t, REF, 0), reduce.reduce(t, REF, 0, structured=False))
 
-    def test_verbose_test_report_counts_passes_and_keeps_failures(self):
-        ls = [f"test_case_{i:03d} (pkg.Mod.test_case_{i:03d}) ... ok" for i in range(300)]
-        ls[120] = "test_case_120 (pkg.Mod.test_case_120) ... FAIL"
-        t = "\n".join(ls) + "\n\nFAIL: test_case_120\nAssertionError: 1 != 2\n\nRan 300 tests in 0.1s\n\nFAILED (failures=1)\n"
-        v = reduce.reduce(t, REF, 0)
-        self.assertIn("test_case_120 (pkg.Mod.test_case_120) ... FAIL", v)
-        self.assertIn("AssertionError: 1 != 2", v)
-        self.assertIn("Ran 300 tests", v)
-        self.assertIn("120 'ok' test lines omitted", v)
-        self.assertIn("179 'ok' test lines omitted", v)
+    def test_successful_unittest_report_retains_warning_and_count(self):
+        rows = [f"test_case_{i:03d} (pkg.Mod.test_case_{i:03d}) ... ok" for i in range(300)]
+        warning = "pkg/mod.py:120: RuntimeWarning: stale parser cache"
+        report = "\n".join(rows[:120] + [warning] + rows[120:] + ["Ran 300 tests in 0.1s", "OK", ""])
+        view = reduce.reduce(report, REF, 0)
+        self.assertIn(warning, view.splitlines())
+        self.assertIn("Ran 300 tests in 0.1s", view.splitlines())
+        self.assertIn("120 'ok' test lines omitted", view)
+        self.assertIn("180 'ok' test lines omitted", view)
+        for ambiguous in (report.replace("Ran 300", "Ran 301"), report.replace("... ok", "... o??", 1),
+                          report.replace("... ok", "... FAIL", 1)):
+            self.assertIsNone(reduce.reduce(ambiguous, REF, 0))
+
+    def test_unittest_dominant_errors_and_unknown_output_stay_raw(self):
+        from benchmarks.reduce_unittest_acceptance import cases, measure
+
+        examples = {case.name: case for case in cases()}
+        with tempfile.TemporaryDirectory() as directory:
+            for name in ("dominant_errors", "unsupported_output"):
+                with self.subTest(name=name):
+                    case = examples[name]
+                    row = measure(case, Path(directory), repetitions=1)
+                    self.assertTrue(row["raw_fallback"])
+                    self.assertEqual(row["critical_retained"], row["critical_total"])
+                    self.assertIsNone(reduce.reduce(case.raw.decode(), REF, 0,
+                                                    command="python -m unittest -v"))
+                    self.assertIsNone(reduce.reduce(case.raw.decode(), REF, 0, structured=False,
+                                                    command="python -m unittest -v"))
 
     def test_hook_path_exact_recovery_and_fail_open(self):
         with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"HOME": d}):

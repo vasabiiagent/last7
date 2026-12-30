@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.11.0rc4 - LAST7 Code experimental prerelease
+
+- Adds workspace onboarding, explicit provider/model settings, reviewed handoff, and transparent usage.
+- Opt-in structured Codex memory includes bounded source cues and optional local timing.
+- Stable updates verify wheel identity and provenance and preserve explicit recovery after interruption.
+- Claude live delivery and trusted exit-status binding remain pending. Gateway replacement is disabled.
+- Use an explicitly verified RC4 wheel only in a disposable environment. Stable update and installer defaults are unchanged.
+
 ## 0.11.0rc3 - LAST7 Code release candidate
 
 - Added the LAST7 Code terminal, workspace continuity, and verified stable-wheel updates.

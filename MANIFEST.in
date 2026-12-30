@@ -2,3 +2,6 @@ include CHANGELOG.md docs/USAGE.md
 include benchmarks/__init__.py benchmarks/code_context.py
 include tests/__init__.py tests/helpers.py
 include scripts/build-release.py
+include benchmarks/adaptive_context.py benchmarks/code_timing.py
+include benchmarks/matched.py benchmarks/matched_fixture.py benchmarks/reduce_unittest_acceptance.py
+include benchmarks/apex_eval.py benchmarks/measure.py benchmarks/run.py benchmarks/structured_eval.py

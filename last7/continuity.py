@@ -64,7 +64,7 @@ def build_continue(cp: dict, current: dict, same: bool, agent: str, objectives: 
     section("Objective status (measured)", objectives, "- no mission recorded")
     ch = cp.get("changed_files") or {}
     section("Changes at preservation (metadata only)",
-            [f"{k} ({len(ch[k])}): " + ", ".join(clean(x, 100) for x in ch[k][:10])
+            [f"{k} ({checkpoint.change_count_label(cp, k)}): " + ", ".join(clean(x, 100) for x in ch[k][:10])
              for k in CATEGORIES if ch.get(k)], "- none recorded")
     section("Verification status", [f"NOT VERIFIED: {c}" for c in cp.get("unverified_claims") or []],
             "- no claims recorded; nothing here was verified by LAST7")

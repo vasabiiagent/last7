@@ -484,7 +484,9 @@ def _handle_hook(raw: str, inject: bool, now: float, observe_only: bool, verify_
             if out:
                 return json.dumps(out)
         return "" if observe_only or (gateway and not verify_reads) else _pre(payload, root, now)
-    policy = policy_of(reduce_tools)
+    # Direct callers may supply conflicting flags; observation never rewrites.
+    reduce = reduce and not observe_only
+    policy = None if observe_only else policy_of(reduce_tools)
     rt = (rtools_classic if policy == "classic" else rtools) if policy else None
     red = reducer.post(payload, root, now) if reduce and payload["hook_event_name"] == "PostToolUse" and (
         policy != "adaptive" or payload.get("tool_name") != "Bash" or rtools.bash_allowed(payload, root, now)) else None

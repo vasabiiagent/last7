@@ -14,6 +14,8 @@ from pathlib import Path
 from typing import Iterator, Optional
 from uuid import UUID
 
+from .timing import capture
+
 
 def executable_path() -> str:
     """Ignore cwd-relative PATH entries before selecting or launching helper tools."""
@@ -27,6 +29,23 @@ def find_executable(name: str) -> Optional[str]:
 
 def process_environment() -> dict:
     return {**os.environ, "PATH": executable_path() or os.defpath}
+
+
+AUTH_UNAVAILABLE = "authentication status unavailable"
+UNSUPPORTED_AUTH = "unsupported CLI version for account status"
+AUTH_STATES = frozenset({
+    "account signed in", "signed out", "other or unrecognized authentication",
+    "Claude account signed in; subscription unverified", "account sign-in expired",
+    "authentication expiry unavailable", AUTH_UNAVAILABLE, UNSUPPORTED_AUTH,
+})
+
+
+def _unsupported_account_command(result):
+    if not result.returncode:
+        return False
+    return any(re.search(
+        r"(?i)\b(?:unknown|unrecognized|invalid) (?:sub)?command\s+['\"`]?\s*(?:login|auth|status)\b", line
+    ) for line in (result.stdout + "\n" + result.stderr).splitlines())
 
 
 class ProviderError(Exception):
@@ -145,6 +164,7 @@ class Codex(Provider):
     executable = "codex"
     label = "OpenAI Codex"
     capabilities = Provider.capabilities | {"structured read-only", "thread recovery"}
+    supports_timing = True
     login_args = ("login",)
     routing = ("-c", 'model_provider="openai"')
     account = routing + ("-c", 'forced_login_method="chatgpt"')
@@ -156,6 +176,8 @@ class Codex(Provider):
         # Use the provider's report before enforcing an account on execution. The
         # enforcement switch can log out a credential of the wrong type.
         result = self._probe(root, "login", "status")
+        if _unsupported_account_command(result):
+            return UNSUPPORTED_AUTH
         lines = (result.stdout + "\n" + result.stderr).splitlines()
         if result.returncode == 0 and "Logged in using ChatGPT" in {x.strip() for x in lines}:
             return "account signed in"
@@ -174,7 +196,7 @@ class Codex(Provider):
         return self._native(root, self.account + ("resume",) + self.model_args(model))
 
     def stream(self, root: Path, model: Optional[str], prompt: str,
-               session_id: Optional[str], *, cancel=None) -> Iterator[Event]:
+               session_id: Optional[str], *, cancel=None, timing=None) -> Iterator[Event]:
         if cancel is not None and cancel.is_set():
             raise KeyboardInterrupt
         self._check_account(root)
@@ -186,16 +208,28 @@ class Codex(Provider):
                 raise ProviderError("Invalid Codex thread ID.")
             args += ("resume", session_id)
         cmd = self._command(*self.account, "-c", 'sandbox_mode="read-only"', *args, "-")
-        with subprocess.Popen(cmd, cwd=root, env=self._environment(),
+        env = self._environment()
+        if timing is not None:
+            capture(timing, "mark", "process_launch")
+        with subprocess.Popen(cmd, cwd=root, env=env,
                               stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                               stderr=subprocess.PIPE, text=True, encoding="utf-8",
                               errors="replace", start_new_session=True) as child:
+            if timing is not None:
+                capture(timing, "mark", "process_started")
+            prompt_dispatched = threading.Event()
+
             def write_prompt():
                 try:
                     with child.stdin:
-                        child.stdin.write(prompt)
+                        written = child.stdin.write(prompt)
+                    if written == len(prompt):
+                        prompt_dispatched.set()
                 except OSError:
                     pass
+                finally:
+                    if timing is not None:
+                        capture(timing, "mark", "stdin_dispatched" if prompt_dispatched.is_set() else "stdin_failed")
 
             diagnostics = set()
 
@@ -227,14 +261,18 @@ class Codex(Provider):
                 if watcher:
                     watcher.start()
                 for line in child.stdout:
-                    event = decode_event(line)
+                    event = decode_event(line) if timing is None else decode_event(line, timing)
                     if event is None:
                         continue
                     completed |= event.kind == "completed"
                     failed |= event.kind == "failed"
                     yield event
                 result = child.wait()
+                if timing is not None:
+                    capture(timing, "mark", "process_exit")
                 finished = True
+                writer.join()
+                yield Event("prompt_dispatched" if prompt_dispatched.is_set() else "prompt_dispatch_failed")
                 stderr.join()
                 if cancel is not None and cancel.is_set():
                     raise KeyboardInterrupt
@@ -251,6 +289,8 @@ class Codex(Provider):
                 try:
                     if not finished:
                         self.cancel(child)
+                        if timing is not None and child.poll() is not None:
+                            capture(timing, "mark", "process_exit")
                 finally:
                     if writer.ident is not None:
                         writer.join()
@@ -258,13 +298,15 @@ class Codex(Provider):
                         stderr.join()
 
 
-def decode_event(line: str) -> Optional[Event]:
+def decode_event(line: str, timing=None) -> Optional[Event]:
     try:
         data = json.loads(line)
     except (ValueError, RecursionError):
         return None
     if not isinstance(data, dict):
         return None
+    if timing is not None:
+        capture(timing, "event", data)
     kind = data.get("type")
     if kind == "thread.started":
         sid = thread_id(data.get("thread_id"))
@@ -300,6 +342,8 @@ class Claude(Provider):
 
     def status(self, root: Path) -> str:
         result = self._probe(root, "auth", "status", "--json")
+        if _unsupported_account_command(result):
+            return UNSUPPORTED_AUTH
         try:
             data = json.loads(result.stdout)
         except (ValueError, RecursionError):

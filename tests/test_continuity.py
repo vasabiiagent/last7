@@ -1,11 +1,12 @@
 import contextlib
 import io
+import json
 import os
 import tempfile
 import unittest
 from pathlib import Path
 
-from last7 import cli
+from last7 import checkpoint, cli
 
 
 def run(argv):
@@ -33,6 +34,30 @@ class ContinuityTests(unittest.TestCase):
                        "NOT VERIFIED: tests pass", "untrusted"):
             self.assertIn(needle, out)
         self.assertEqual(len(list((self.root / ".last7" / "checkpoints").iterdir())), 1)
+
+    def test_checkpoint_counts_distinguish_truncated_legacy_and_unavailable(self):
+        git_info = {key: [] for key in checkpoint.CATEGORIES}
+        git_info.update(branch="main", commit="1234abcd",
+                        diffstat_staged="", diffstat_unstaged="")
+        git_info["untracked"] = [f"file-{i}" for i in range(400)]
+        scan = {"name": "fixture", "todo_total": None}
+        path = checkpoint.create(self.root, scan, git_info)
+        saved = checkpoint.load(self.root, path.stem)
+        self.assertEqual(len(saved["changed_files"]["untracked"]), 200)
+        self.assertEqual(saved["changed_file_totals"]["untracked"], 400)
+        code, output, _ = run(["continue", "--path", str(self.root), "--id", path.stem])
+        self.assertEqual(code, 0)
+        self.assertIn("400 total; 200 saved paths (truncated)", output)
+
+        saved.pop("changed_file_totals")
+        path.write_text(json.dumps(saved))
+        code, output, _ = run(["continue", "--path", str(self.root), "--id", path.stem])
+        self.assertEqual(code, 0)
+        self.assertIn("200 saved paths; total unknown", output)
+
+        git_info["change_counts_available"] = False
+        path = checkpoint.create(self.root, scan, git_info)
+        self.assertEqual(checkpoint.load(self.root, path.stem)["changed_file_totals"], {})
 
     def test_continue_missing_data_fails_safely(self):
         code, out, err = run(["continue", "--path", str(self.root)])
@@ -89,4 +114,4 @@ class ReleaseTests(unittest.TestCase):
 
     def test_version(self):
         from last7 import __version__
-        self.assertEqual(__version__, "0.11.0rc3")
+        self.assertEqual(__version__, "0.11.0rc4")

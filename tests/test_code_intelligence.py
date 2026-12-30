@@ -132,6 +132,76 @@ class IntelligenceTests(TempDirCase):
         cli.command("/start")
         claude.start.assert_called_with(self.root, None)
 
+    def test_attachment_states_track_dispatch_evidence_and_separate_provider_usage(self):
+        cli = self.terminal()
+        cli.command("/note objective Retain this objective")
+        codex = self.adapters["codex"]
+        def events(*args):
+            yield Event("thread", THREAD)
+            yield Event("completed", usage={
+                "input_tokens": 15, "cached_input_tokens": 9, "output_tokens": 2,
+            })
+            yield Event("prompt_dispatched")
+
+        codex.stream = Mock(side_effect=events)
+
+        def progress():
+            return cli.state.read("codex-progress")
+
+        cli.run_prompt("Verify first")
+        self.assertEqual(progress()["preparation"], "fresh_metadata_prepared")
+        self.assertEqual(progress()["attachment"], "fresh_metadata_attached")
+        self.assertEqual(progress()["context_dispatched"], progress()["context_after"])
+        cli.usage()
+        self.assertIn("Derived uncached provider input tokens: 6", self.output.getvalue())
+
+        cli.run_prompt("Verify resumed")
+        self.assertEqual(progress()["attachment"], "resumed_metadata_skipped")
+        self.assertEqual(progress()["context_dispatched"], 0)
+
+        cli.queued_handoff = cli.pipeline.review()
+        cli.run_prompt("Verify handoff")
+        self.assertEqual(progress()["attachment"], "reviewed_handoff_attached")
+        self.assertIn("Retain this objective", codex.stream.call_args.args[2])
+
+        cli.command("/context off")
+        cli.run_prompt("Verify disabled")
+        self.assertEqual(progress()["attachment"], "metadata_disabled")
+        self.assertEqual(progress()["context_dispatched"], 0)
+
+    def test_unknown_failed_and_unsupported_attachment_remain_distinct(self):
+        cli = self.terminal()
+        cli.command("/note objective Fixture")
+        codex = self.adapters["codex"]
+        def completed(*args):
+            yield Event("completed")
+
+        codex.stream = Mock(side_effect=completed)
+        cli.run_prompt("Unknown delivery")
+        progress = cli.state.read("codex-progress")
+        self.assertEqual(progress["attachment"], "attachment_unknown")
+        self.assertIsNone(progress["context_dispatched"])
+        self.assertIsNone(progress["provider_tokens"])
+
+        def failed(*args):
+            yield Event("prompt_dispatch_failed")
+
+        codex.stream.side_effect = failed
+        cli.run_prompt("Failed delivery")
+        self.assertEqual(cli.state.read("codex-progress")["attachment"], "attachment_failed")
+
+        with patch.object(cli.engine, "snapshot", side_effect=OSError):
+            cli.run_prompt("Failed preparation")
+        progress = cli.state.read("codex-progress")
+        self.assertEqual(progress["attachment"], "preparation_failed")
+        self.assertIsNone(progress["context_before"])
+        self.assertEqual(progress["context_dispatched"], 0)
+
+        cli.interactive = True
+        codex.start = Mock(return_value=0)
+        cli.command("/start")
+        self.assertEqual(cli.state.read("codex-progress")["attachment"], "unsupported")
+
     def test_startup_does_not_prepare_context_or_probe_authentication(self):
         with patch("last7.code.intelligence.Pipeline.prepare") as prepare, \
                 patch("last7.code.session.git.run") as git_run, \
