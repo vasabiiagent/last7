@@ -2,12 +2,16 @@ import io
 import json
 from datetime import datetime, timezone
 import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 from unittest.mock import Mock, patch
 
 from last7 import checkpoint
 from last7.code import Terminal
 from last7.code.intelligence import coalesce_record_text
 from last7.code.providers import Event, providers
+from last7.code.session import Engine
 from tests.helpers import TempDirCase
 
 THREAD = "00000000-0000-0000-0000-000000000123"
@@ -74,6 +78,40 @@ class ContinuityControlsTests(TempDirCase):
             self.cli.run_prompt("Verify reviewed context")
             self.assertIn("Changed fixture objective", codex.stream.call_args.args[2])
         self.assertIsNone(self.cli.queued_handoff)
+
+    def test_checkpoint_lock_serializes_writers_and_recovers_after_exit(self):
+        original = self.save(1, "Preserve this checkpoint")
+        original_bytes = original.read_bytes()
+        runner = """
+import os
+import sys
+import time
+from pathlib import Path
+from last7.code.session import Engine
+
+class FixtureEngine(Engine):
+    def _preserve(self, note, annotation):
+        if note == "crash":
+            os._exit(17)
+        time.sleep(0.1)
+        return super()._preserve(note, annotation)
+
+FixtureEngine(Path(sys.argv[1])).preserve(sys.argv[2])
+"""
+        def write(note):
+            return subprocess.run(
+                [sys.executable, "-c", runner, str(self.root), note],
+                cwd=Path(__file__).resolve().parents[1], timeout=30, capture_output=True,
+            )
+
+        self.assertEqual(write("crash").returncode, 17)
+        with ThreadPoolExecutor(2) as writers:
+            for result in writers.map(write, ("first writer", "second writer")):
+                self.assertEqual(result.returncode, 0, result.stderr)
+        latest = Engine(self.root).latest()
+        self.assertIn("first writer", latest["notes"])
+        self.assertIn("second writer", latest["notes"])
+        self.assertEqual(original.read_bytes(), original_bytes)
 
     def test_source_cue_requires_tracked_unmodified_path_and_matching_head(self):
         for args in (["init", "-q"],):

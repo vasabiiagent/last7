@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.11.0rc5 - Corrective experimental prerelease
+
+- Serialize checkpoint writes on Windows using a native file lock.
+- Document the candidate version separately from the published installer default.
+
 ## 0.11.0rc4 - LAST7 Code experimental prerelease
 
 - Adds workspace onboarding, explicit provider/model settings, reviewed handoff, and transparent usage.

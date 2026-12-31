@@ -14,7 +14,7 @@
   <a href="https://github.com/vasabiiagent/last7/graphs/contributors"><img src="https://img.shields.io/github/contributors/vasabiiagent/last7?color=FD5603&labelColor=080808" alt="Contributors"></a>
 </p>
 
-**LAST7 is a free, local-first tool that trims large output from a few recognized commands your coding agent runs, keeps the exact original recoverable, and makes no AI calls of its own.** MIT, no signup, no telemetry. v0.11.0rc3 *Release candidate*.
+**LAST7 is a free, local-first tool that trims large output from a few recognized commands your coding agent runs, keeps the exact original recoverable, and makes no AI calls of its own.** MIT, no signup, no telemetry. v0.11.0rc5 *Experimental release candidate*. The default installer remains pinned to the previously published v0.11.0rc3; preview installation requires an explicit version pin.
 
 > **Test it, then tell us what happened.** Run `last7 try` (read-only, installs nothing) on a repository with large commits, then post your result, win, loss or failure, in the [Public Arena (Discussion #10)](https://github.com/vasabiiagent/last7/discussions/10). Evidence is counts and outcomes only. Reproduction: [docs/BENCHMARK.md](docs/BENCHMARK.md).
 

@@ -170,10 +170,15 @@ class InstallScript(unittest.TestCase):
         self.assertNotIn("Homebrew", r.stdout + r.stderr) if sys.platform != "darwin" else None   # macOS-only note is not shown on Linux
         self.assertFalse(dest.exists()); self.assertFalse(Path(str(dest) + ".prev").exists()); self.assertFalse((t / "bin").exists())
 
-    def test_script_default_ref_matches_the_release_version(self):
-        from last7 import __version__
-        self.assertIn(f'LAST7_REF:-v{__version__}', self.sh)
-        self.assertIn(f"/v{__version__}/scripts/install.sh", (ROOT / "README.md").read_text(encoding="utf-8"))
+    def test_script_default_refs_match_the_documented_published_release(self):
+        published_ref = "v0.11.0rc3"
+        self.assertIn(f"LAST7_REF:-{published_ref}", self.sh)
+        powershell = (ROOT / "scripts/install.ps1").read_text(encoding="utf-8")
+        self.assertIn(f"else {{ '{published_ref}' }}", powershell)
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        for script in ("install.sh", "install.ps1"):
+            self.assertIn(f"/{published_ref}/scripts/{script}", readme)
+
 
 
 class Landing(unittest.TestCase):

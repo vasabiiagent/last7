@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import stat
 from dataclasses import dataclass
 from itertools import islice
 from pathlib import Path
@@ -117,15 +118,41 @@ class Engine:
         return next(self.recent(entries=entries), None)
 
     def preserve(self, note=None, *, annotation=None) -> Path:
-        import fcntl
-
         lock = store._make(self.root, "code") / "checkpoint.lock"
-        fd = os.open(lock, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+        windows = os.name == "nt"
+        flags = os.O_CREAT | os.O_RDWR | getattr(os, "O_NOFOLLOW", 0)
+        if windows:
+            self._check_windows_lock(lock, allow_missing=True)
+        fd = os.open(lock, flags, 0o600)
         try:
-            fcntl.flock(fd, fcntl.LOCK_EX)
+            if windows:
+                import msvcrt
+
+                info = self._check_windows_lock(lock)
+                if not os.path.samestat(info, os.fstat(fd)):
+                    raise checkpoint.CheckpointError("Checkpoint lock changed while opening")
+                # Lock the first byte even on an empty file. Closing the descriptor
+                # releases the lock, including when the owning process exits.
+                msvcrt.locking(fd, msvcrt.LK_LOCK, 1)
+            else:
+                import fcntl
+
+                fcntl.flock(fd, fcntl.LOCK_EX)
             return self._preserve(note, annotation)
         finally:
             os.close(fd)
+
+    @staticmethod
+    def _check_windows_lock(path, *, allow_missing=False):
+        try:
+            info = path.lstat()
+        except FileNotFoundError:
+            if allow_missing:
+                return None
+            raise
+        if not stat.S_ISREG(info.st_mode) or info.st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+            raise checkpoint.CheckpointError("Unsafe checkpoint lock file")
+        return info
 
     def _preserve(self, note, annotation):
         # The existing checkpoint accepts an unavailable task-comment count.
