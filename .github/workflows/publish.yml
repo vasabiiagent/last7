@@ -1,0 +1,113 @@
+name: Publish approved LAST7 0.11.0rc5
+
+"on":
+  push:
+    branches: [release-infra/0.11.0rc5-publish]
+
+permissions: {}
+
+jobs:
+  publish:
+    if: github.repository == 'vasabiiagent/last7' && github.event.created && !github.event.deleted
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: pypi
+    permissions:
+      contents: read
+      attestations: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Verify the approved RC5 manifest, artifacts, and signed provenance
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo=vasabiiagent/last7
+          source=9f98e192b8d67f9179937d17c184066c55b7b9f6
+          source_tree=23fbc801e4cd55c31fb324c722f73ecfa15a19b8
+          workflow=5ab619ae1640f482fc90d5e92b40e4e6a11e700c
+          manifest=e647063949a427b989201d70067298e01e6f97d18367d9e9827dc6b0d1baad65
+          tag=refs/tags/v0.11.0rc5
+          run=52967314942
+          test "$(gh api "repos/$repo/git/ref/tags/v0.11.0rc5" --jq .object.sha)" = "$source"
+          gh api "repos/$repo/rulesets/30974889" | jq -e --arg tag "$tag" '
+            .target == "tag" and .enforcement == "active"
+            and .conditions.ref_name.include == [$tag]
+            and .conditions.ref_name.exclude == []
+            and (.bypass_actors // []) == []
+            and ([.rules[].type] | sort) == ["deletion", "update"]
+          ' >/dev/null
+
+          printf '%s  %s\n' "$manifest" release-input/MANIFEST.json | sha256sum -c -
+          jq -e --arg source "$source" --arg tree "$source_tree" '
+            .version == "0.11.0rc5" and .commit == $source and .tree == $tree
+          ' release-input/MANIFEST.json >/dev/null
+          dist="$RUNNER_TEMP/last7-rc3"
+          mkdir "$dist"
+          for file in last7-0.11.0rc5-py3-none-any.whl last7-0.11.0rc5.tar.gz; do
+            cp "release-input/$file" "$dist/$file"
+            digest="$(jq -er --arg file "$file" '.artifacts[] | select(.file == $file) | .sha256' release-input/MANIFEST.json)"
+            printf '%s  %s\n' "$digest" "$dist/$file" | sha256sum -c -
+            args=(--repo "$repo" --signer-workflow "$repo/.github/workflows/rc-attest.yml"
+                  --signer-digest "$workflow" --source-digest "$workflow"
+                  --source-ref refs/heads/release-infra/0.11.0rc5-attest
+                  --deny-self-hosted-runners --format json)
+
+            gh attestation verify "$dist/$file" "${args[@]}" --predicate-type https://slsa.dev/provenance/v1 |
+              jq -e --arg run "https://github.com/$repo/actions/runs/$run/attempts/1" '
+                any(.[].verificationResult.statement.predicate;
+                    .buildDefinition.buildType == "https://actions.github.io/buildtypes/workflow/v1"
+                    and .runDetails.metadata.invocationId == $run)
+              ' >/dev/null
+            gh attestation verify "$dist/$file" "${args[@]}" \
+              --predicate-type "https://github.com/$repo/attestations/source-binding/v1" |
+              jq -e --arg source "$source" --arg tree "$source_tree" --arg tag "$tag" \
+                   --arg workflow "$workflow" --arg manifest "$manifest" --arg run "$run" \
+                   --arg repo "https://github.com/$repo" '
+                any(.[].verificationResult.statement.predicate;
+                    .sourceRepository == $repo and .sourceCommit == $source
+                    and .sourceTree == $tree and .sourceRef == $tag
+                    and .workflowCommit == $workflow and .approvedManifestSHA256 == $manifest
+                    and .runId == $run and .runAttempt == "1")
+              ' >/dev/null
+          done
+
+      - name: Publish the two verified prerelease files to PyPI
+        uses: pypa/gh-action-pypi-publish@ed0c53931b1dc9bd32cbe73a98c7f6766f8a527e
+        with:
+          packages-dir: ${{ runner.temp }}/last7-rc3/
+
+      - name: Verify the two published PyPI artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PYVERIFY'
+          import hashlib
+          import json
+          from pathlib import Path
+          from urllib.parse import urlparse
+          from urllib.request import urlopen
+
+          manifest = json.loads(Path("release-input/MANIFEST.json").read_text())
+          expected = {item["file"]: item["sha256"] for item in manifest["artifacts"]}
+          with urlopen("https://pypi.org/pypi/last7/0.11.0rc5/json", timeout=30) as response:
+              release = json.load(response)
+          if (release["info"]["name"], release["info"]["version"]) != ("last7", "0.11.0rc5"):
+              raise SystemExit("Unexpected PyPI package identity")
+          files = release["urls"]
+          if len(files) != len(expected) or {item["filename"]: item["digests"]["sha256"] for item in files} != expected:
+              raise SystemExit("Unexpected PyPI release inventory or digest")
+          for item in files:
+              url = item["url"]
+              if urlparse(url).scheme != "https" or urlparse(url).hostname != "files.pythonhosted.org":
+                  raise SystemExit("Unexpected artifact host")
+              with urlopen(url, timeout=30) as response:
+                  digest = hashlib.file_digest(response, "sha256").hexdigest()
+              if digest != expected[item["filename"]]:
+                  raise SystemExit("Downloaded artifact digest mismatch")
+          PYVERIFY

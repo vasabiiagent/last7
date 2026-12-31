@@ -1,0 +1,97 @@
+{
+  "version": "0.11.0rc5",
+  "baseline": "bde5044416518b60e7e8ea969d7254f2ffbd6ae5",
+  "commit": "9f98e192b8d67f9179937d17c184066c55b7b9f6",
+  "tree": "23fbc801e4cd55c31fb324c722f73ecfa15a19b8",
+  "source_date_epoch": 1798715803,
+  "artifacts": [
+    {
+      "file": "last7-0.11.0rc5-py3-none-any.whl",
+      "bytes": 714984,
+      "sha256": "65a4f8a854c42ecf5300c3e1f738eccfdbf33429e3972e4ac8acdbb0dac56ac9"
+    },
+    {
+      "file": "last7-0.11.0rc5.tar.gz",
+      "bytes": 1444028,
+      "sha256": "3e2ea723735f659f54550b01c78b12a76839e202e95c0fdc09d68db1d2f8d850"
+    }
+  ],
+  "patch": {
+    "file": "P5.3-RC5-SOURCE.patch",
+    "sha256": "dd9b916873d8635f85c5f07afbefdcbf50dc61afedac96467fa2640ffd647169"
+  },
+  "changed_files": [
+    "CHANGELOG.md",
+    "README.md",
+    "last7/__init__.py",
+    "last7/code/session.py",
+    "pyproject.toml",
+    "tests/test_code_continuity_controls.py",
+    "tests/test_commercial.py",
+    "tests/test_continuity.py",
+    "tests/test_handoff.py"
+  ],
+  "ci_run": "https://github.com/vasabiiagent/last7/actions/runs/52954867536",
+  "certification_schema": 1,
+  "prior_manifest_sha256": "85220980bc08542c5590c6dde257d0c7ac011b107d3596f6523cad18e5b0a6fd",
+  "rebuild": {
+    "independent_rebuilds": 1,
+    "python": "3.12",
+    "setuptools": "84.2.1",
+    "timezone": "UTC",
+    "umask": "077",
+    "byte_identical": true
+  },
+  "ci": {
+    "id": 52954867536,
+    "passed": 9,
+    "required": 9
+  },
+  "runtime": {
+    "turn_count": 2,
+    "authorization": "ChatGPT subscription",
+    "cli": "0.180.0",
+    "model": "gpt-6.2-sol",
+    "sandbox": "read-only",
+    "same_thread": true,
+    "workspace_clean": true,
+    "scoring_sha256": "36e68d87580dbfa195300fc3bc5038464ea9c6a7085c05f1135f62e21866ad62",
+    "fresh_protocol_sha256": "163c0042b6b3bb35157b5b6e8cb2bda84bd94f077e0c4eadfff554ae3d321ecf",
+    "resume_protocol_sha256": "92ddc27cb09691ecd07acf6e894c0f372dd0b73e621772d281ba658a6f3ae020",
+    "turns": {
+      "fresh": {
+        "context_after": 460,
+        "context_dispatched": 460,
+        "prepare_ns": 15712542,
+        "execution_ns": 12921436667,
+        "attachment": "fresh_metadata_attached",
+        "provider_tokens": {
+          "input_tokens": 42243,
+          "cached_input_tokens": 26929,
+          "output_tokens": 59,
+          "reasoning_output_tokens": 0
+        },
+        "final_answer_passed": true,
+        "checkpoint_verified": true,
+        "selected_memory_records": 1
+      },
+      "resume": {
+        "context_after": 0,
+        "context_dispatched": 0,
+        "prepare_ns": 28000,
+        "execution_ns": 8592182375,
+        "attachment": "resumed_metadata_skipped",
+        "provider_tokens": {
+          "input_tokens": 63491,
+          "cached_input_tokens": 48092,
+          "output_tokens": 71,
+          "reasoning_output_tokens": 0
+        },
+        "final_answer_passed": true,
+        "checkpoint_verified": true
+      }
+    }
+  },
+  "hosted_attestation": null,
+  "pypi_allowed_branch": "release-infra/0.11.0rc3-publish"
+}
